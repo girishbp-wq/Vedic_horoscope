@@ -7069,7 +7069,8 @@ function s23Karakas(ctx, row){
     else note=`For a woman's chart the husband's karaka is ${female}.`;
   }
   return planets.filter(k=>sg[k]!==undefined).map(k=>({planet:k, house:s23HouseOf(ctx.lagna,sg[k]), sign:sg[k], rashi:RASHI[sg[k]].sanskrit,
-    dignity:planetDignity(k, sg[k]+1, ctx.degs[k]).label, combust:s23Combust(ctx,k), retro:!!ctx.retro[k], strength:s23Strength(ctx,k), note,
+    dignity:planetDignity(k, sg[k]+1, ctx.degs[k]).label, combust:s23Combust(ctx,k), retro:!!ctx.retro[k], strength:s23Strength(ctx,k),
+    overall:s23StrengthOverall(ctx,k).word, note,
     malefic_aspects:s23AspectsOn(ctx, sg[k]).filter(a=>S23_STRENGTH_MALEFICS.includes(a.by) && a.by!==k).map(a=>a.by)}));
 }
 function s23AspectNames(ctx, a, b){ return s23AspectSigns(a, ctx.signs[a]).filter(([,t])=>t===ctx.signs[b]).map(([h])=>aspectOrd(a,h)); }
@@ -7112,7 +7113,7 @@ function s23BhavaStep(ctx, h, layer2){
     const y=s23HouseOf(lg,sg[lordP]), entry=layer2.find(e=>e.lord_of===h || e.exchange===h);
     lord={planet:lordP, house:y, sign:sg[lordP], rashi:RASHI[sg[lordP]].sanskrit, placement_line:s23Placement(lg,h,y)[1],
       dignity:planetDignity(lordP, sg[lordP]+1, ctx.degs[lordP]).label, strength:s23Strength(ctx,lordP),
-      text:entry.text, status:entry.status, dictum:s23Dictum(ctx,h)};
+      overall:s23StrengthOverall(ctx,lordP).word, text:entry.text, status:entry.status, dictum:s23Dictum(ctx,h)};
     company=s23WithLord(ctx, lordP);
   }
   return {house:h, sign, rashi:RASHI[sign].sanskrit, sign_line:s23SignLine(sign), occupants, aspecting, lord, with_lord:company};
@@ -7132,8 +7133,9 @@ function s23Summary(bhavas, karakas, pac, link){
     const lord=b.lord;
     if(lord){
       const L=lord.planet;
-      if(lord.strength==="strong") good.push(`The ${H} lord ${L} is strong`);
-      else if(lord.strength==="weak") bad.push(`The ${H} lord ${L} is weak`);
+      // request of 24 Nov 2026: judged by the overall verdict (class of 29 Oct); Session 29's word still picks the lord-in text
+      if(lord.overall==="strong") good.push(`The ${H} lord ${L} is strong overall`);
+      else if(lord.overall==="weak") bad.push(`The ${H} lord ${L} is weak overall`);
       if(lord.dictum) good.push(`The ${H} lord ${L} aspects its own house`);
       if([6,8,12].includes(lord.house)) bad.push(`The ${H} lord ${L} is in the ${ord(lord.house)}, a difficult placement`);
       for(const w of b.with_lord) (benefic(w.planet)?good:bad).push(`${w.planet} (${s23NatureAt(w.planet)}) ${w.how==="with"?"is with":"aspects"} the ${H} lord`);
@@ -7142,8 +7144,8 @@ function s23Summary(bhavas, karakas, pac, link){
   for(const k of karakas){
     if([6,8,12].includes(k.house)) bad.push(`Karaka ${k.planet} is in the ${ord(k.house)}`);
     for(const m of k.malefic_aspects) bad.push(`Karaka ${k.planet} is aspected by ${m}`);
-    if(k.strength==="strong" && ![6,8,12].includes(k.house)) good.push(`Karaka ${k.planet} is strong`);
-    else if(k.strength==="weak") bad.push(`Karaka ${k.planet} is weak`);
+    if(k.overall==="strong" && ![6,8,12].includes(k.house)) good.push(`Karaka ${k.planet} is strong overall`);
+    else if(k.overall==="weak") bad.push(`Karaka ${k.planet} is weak overall`);
   }
   for(const x of (pac||[])) good.push(`PAC link: ${x}`);
   for(const x of (link||[])) good.push(x);

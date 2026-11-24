@@ -308,7 +308,7 @@ class S28Chart3LifeAreas(unittest.TestCase):
     def test_health_supports(self):
         a = self.a(1)
         self.assertIn("The 1st lord Jupiter aspects its own house", a["supports"])
-        self.assertIn("Karaka Sun is strong", a["supports"])
+        self.assertIn("Karaka Sun is strong overall", a["supports"])
 
     def test_aspects_name_the_houses_their_planet_rules(self):
         step = self.a(14)["bhavas"][0]

@@ -1050,7 +1050,11 @@ class LifeAreas(unittest.TestCase):
         # Mars in Makara (6th): exalted but in a dusthana.
         signs = {"Jupiter": 7, "Saturn": 10, "Mars": 9, "Moon": 3}
         a = br.life_area(RULES, br.context(LAGNA, signs, {"Mars": 10, "Moon": 10}), 8)
-        self.assertEqual(a["supports"][:2], ["Jupiter (benefic) in the 4th", "The 4th lord Mars is strong"])
+        self.assertEqual(a["supports"][0], "Jupiter (benefic) in the 4th")
+        # exalted (strong by Session 29) but in a dusthana: mixed overall, so neither list judges its strength (24 Nov)
+        self.assertEqual((a["bhavas"][0]["lord"]["strength"], a["bhavas"][0]["lord"]["overall"]), ("strong", "mixed"))
+        self.assertEqual([x for x in a["supports"] + a["pressure"] if x.startswith("The 4th lord Mars is strong")
+                          or x.startswith("The 4th lord Mars is weak")], [])
         self.assertIn("Saturn (malefic) aspects the 4th", a["pressure"])
         self.assertIn("The 4th lord Mars is in the 6th, a difficult placement", a["pressure"])
         self.assertNotIn("Karaka Moon is strong", a["supports"])            # own sign, but Mars aspects it: mixed (D1)
@@ -1425,12 +1429,29 @@ class BhavaReading(unittest.TestCase):
         self.assertEqual([(a["by"], a["to"]) for a in r9["planet_aspects"]],
                          [("Jupiter", "Sun"), ("Jupiter", "Mars"), ("Jupiter", "Mercury")])
         self.assertEqual(r9["supports"], ["Mercury (benefic) in the 9th", "Jupiter (benefic) aspects the 9th",
-                                          "The 9th lord Mars is strong", "Mercury (benefic) is with the 9th lord",
-                                          "Jupiter (benefic) aspects the 9th lord", "Karaka Sun is strong"])
+                                          "The 9th lord Mars is strong overall", "Mercury (benefic) is with the 9th lord",
+                                          "Jupiter (benefic) aspects the 9th lord"])
         self.assertEqual(r9["pressure"], ["Sun (mild malefic) in the 9th", "Mars (malefic) in the 9th",
-                                          "Sun (mild malefic) is with the 9th lord", "Karaka Jupiter is aspected by Ketu"])
+                                          "Sun (mild malefic) is with the 9th lord", "Karaka Sun is weak overall",
+                                          "Karaka Jupiter is aspected by Ketu"])
         self.assertEqual((r9["rashi"], r9["name"], r9["full_name"]), ("Mesha", "Dharma", "Dharma · Bhagya · Pitru Sthana"))
         self.assertEqual(r9["occupants"][1]["graha_rashi"]["tatwa"], "Agni")
+
+    def test_supports_and_pressure_follow_the_overall_verdict(self):
+        """Request of 24 Nov 2026: Supports/Pressure judge the lord and the kāraka by the overall verdict (class of
+        29 Oct 2026), so an exalted Sun with Mars is not called strong there while its facts say weak overall."""
+        ctx = self.simha()
+        self.assertEqual(br.strength(RULES, ctx, "Sun"), "strong")                       # Session 29: exalted
+        self.assertEqual(br.strength_overall(RULES, ctx, "Sun")["word"], "weak")          # with Mars
+        r1 = br.bhava_reading(RULES, ctx, 1)
+        self.assertIn("The 1st lord Sun is weak overall", r1["pressure"])
+        self.assertIn("Karaka Sun is weak overall", r1["pressure"])
+        self.assertEqual([s for s in r1["supports"] + r1["pressure"] if "Sun is strong" in s], [])
+        self.assertIn("The 9th lord Mars is strong overall", br.bhava_reading(RULES, ctx, 9)["supports"])
+        area = br.life_area(RULES, ctx, 12)                                                # Father: the 9th, karaka Sun
+        lord = area["bhavas"][0]["lord"]
+        self.assertEqual((lord["planet"], lord["strength"], lord["overall"]), ("Mars", "strong", "strong"))
+        self.assertEqual([(k["planet"], k["strength"], k["overall"]) for k in area["karakas"]], [("Sun", "strong", "weak")])
 
     def test_parivartana_on_both_houses(self):
         ctx = _chart_ctx("S28_CHART_3")

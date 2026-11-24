@@ -1000,7 +1000,8 @@ def _karakas(rules, ctx, row):
         out.append({"planet": k, "house": house_of(ctx["lagna"], sg[k]), "sign": sg[k],
                     "rashi": rules["reference"]["RASHI"][sg[k]]["sanskrit"],
                     "dignity": dignity(rules, k, sg[k], ctx["degs"].get(k))["label"], "combust": combust(rules, ctx, k),
-                    "retro": bool(ctx["retro"].get(k)), "strength": strength(rules, ctx, k), "note": note,
+                    "retro": bool(ctx["retro"].get(k)), "strength": strength(rules, ctx, k),
+                    "overall": strength_overall(rules, ctx, k)["word"], "note": note,
                     "malefic_aspects": [a["by"] for a in aspects_on(rules, ctx, sg[k])
                                         if a["by"] in STRENGTH_MALEFICS and a["by"] != k]})
     return out
@@ -1070,8 +1071,8 @@ def _bhava_step(rules, ctx, h, layer2):
         lord = {"planet": lord_p, "house": y, "sign": sg[lord_p], "rashi": rules["reference"]["RASHI"][sg[lord_p]]["sanskrit"],
                 "placement_line": placement(rules, lagna, h, y)[1],
                 "dignity": dignity(rules, lord_p, sg[lord_p], ctx["degs"].get(lord_p))["label"],
-                "strength": strength(rules, ctx, lord_p), "text": entry["text"], "status": entry["status"],
-                "dictum": _dictum(rules, ctx, h)}
+                "strength": strength(rules, ctx, lord_p), "overall": strength_overall(rules, ctx, lord_p)["word"],
+                "text": entry["text"], "status": entry["status"], "dictum": _dictum(rules, ctx, h)}
         company = with_lord(rules, ctx, lord_p)
     return {"house": h, "sign": sign, "rashi": rules["reference"]["RASHI"][sign]["sanskrit"],
             "sign_line": sign_line(rules, sign), "occupants": occ, "aspecting": aspecting, "lord": lord,
@@ -1097,10 +1098,12 @@ def _summary(bhavas, karakas, pac, link):
         lord = b["lord"]
         if lord:
             L = lord["planet"]
-            if lord["strength"] == "strong":
-                good.append(f"The {H} lord {L} is strong")
-            elif lord["strength"] == "weak":
-                bad.append(f"The {H} lord {L} is weak")
+            # request of 24 Nov 2026: judged by the overall verdict (class of 29 Oct), as the planet's facts show it;
+            # Session 29's word (strength) still chooses the lord-in text
+            if lord["overall"] == "strong":
+                good.append(f"The {H} lord {L} is strong overall")
+            elif lord["overall"] == "weak":
+                bad.append(f"The {H} lord {L} is weak overall")
             if lord["dictum"]:
                 good.append(f"The {H} lord {L} aspects its own house")
             if lord["house"] in (6, 8, 12):
@@ -1112,10 +1115,10 @@ def _summary(bhavas, karakas, pac, link):
         if k["house"] in (6, 8, 12):                            # S28 p.10: the karaka in the 6th, the house of quarrels
             bad.append(f"Karaka {k['planet']} is in the {ordinal(k['house'])}")
         bad += [f"Karaka {k['planet']} is aspected by {m}" for m in k["malefic_aspects"]]
-        if k["strength"] == "strong" and k["house"] not in (6, 8, 12):    # §6.2.3: otherwise a strong karaka supports
-            good.append(f"Karaka {k['planet']} is strong")
-        elif k["strength"] == "weak":
-            bad.append(f"Karaka {k['planet']} is weak")
+        if k["overall"] == "strong" and k["house"] not in (6, 8, 12):     # §6.2.3: otherwise a strong karaka supports
+            good.append(f"Karaka {k['planet']} is strong overall")
+        elif k["overall"] == "weak":
+            bad.append(f"Karaka {k['planet']} is weak overall")
     good += [f"PAC link: {x}" for x in pac or []] + list(link or [])
     return good, bad
 

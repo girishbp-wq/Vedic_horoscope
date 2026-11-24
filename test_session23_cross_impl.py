@@ -1450,7 +1450,7 @@ class ExcelLifeAreas(unittest.TestCase):
             if c["signs"] == tc.CHARTS["S28_CHART_3"]["signs"]:
                 checked += 1
                 lines = {6: ("pressure", "Mercury (benefic, debilitated) in the 4th"),
-                         15: ("pressure", "The 12th lord Mars is weak"),
+                         15: ("pressure", "The 12th lord Mars is weak overall"),
                          11: ("pressure", "Karaka Venus is aspected by Rahu"),
                          14: ("supports", "Mars aspects the 11th (rules the 5th and 12th)"),
                          1: ("supports", "The 1st lord Jupiter aspects its own house")}

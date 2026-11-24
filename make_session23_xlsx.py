@@ -881,6 +881,8 @@ H_OWNHIT, H_STRENGTH, H_RULES = 47, 48, 49
 H_ROWS, H_MEAN = 50, 59                                      # per slot: rows (specific, count, general), meanings m1-m3
 H_DEFAULT = 68
 H_R1, H_R2, H_PHRASE = 69, 70, 71                            # the houses a planet rules and "(rules the 5th and 12th)"
+H_OVERALL = 72                                               # the overall strength (class of 29 Oct), from S23_Predict_Calc
+LORD_OVERALL_COL, KARAKA_OVERALL_COL = 34, 12                # the lord's / a karaka's overall word, for Supports/Pressure
 
 # Bhava_Calc (the Prediction read bhāva by bhāva for the house picked in B2); bhava_from_sheet() reads it back and
 # bhava_sheet_view() says what of bhava_rules.bhava_reading it shows.
@@ -986,7 +988,7 @@ def _helper_table(ws, rules):
                               "Aspect 1", "Aspect 2", "Aspect 3", "Falls on 1", "Falls on 2", "Falls on 3", "Name 1", "Name 2",
                               "Name 3", "Her count 1", "Her count 2", "Her count 3", "Aspects own sign?", "Strength (S29)",
                               "Rules houses"], col0=H_NAME)
-    _head(ws, HELP_ROW0 - 1, ["Rules house", "Rules house", "Ruled houses (S28)"], col0=H_R1)
+    _head(ws, HELP_ROW0 - 1, ["Rules house", "Rules house", "Ruled houses (S28)", "Overall (class 29 Oct)"], col0=H_R1)
     for k, p in enumerate(br.PLANET_ORDER):
         r, pr, cr = HELP_ROW0 + k, PREDICT_ROW0 + k, PLANET_ROW0 + k
         cell(r, H_NAME, p)
@@ -1011,6 +1013,7 @@ def _helper_table(ws, rules):
                        for sl in range(len(counts)))
         cell(r, H_OWNHIT, f"=OR({own})")
         cell(r, H_STRENGTH, f"=S23_Predict_Calc!${L(PREDICT_COLS['strength'])}${pr}")
+        cell(r, H_OVERALL, f"=S23_Predict_Calc!${L(PREDICT_COLS['overall'])}${pr}")
         cell(r, H_RULES, "=MID(" + "&".join(f'IF(INDEX({lords},{h})=${L(H_NAME)}{r},", {h}","")' for h in range(1, 13)) + ",3,99)")
         cell(r, H_R1, f"=IFERROR(MATCH(${L(H_NAME)}{r},{lords},0),0)")
         cell(r, H_R2, (f"=IF(COUNTIF({lords},${L(H_NAME)}{r})>1,SUMPRODUCT(({lords}=${L(H_NAME)}{r})"
@@ -1182,7 +1185,11 @@ def _house_block(ws, rules, blk, b0, house_cell, lr_row0):
     hits = ",".join(f'{hf(H_TARGET + sl, B)}={sb}' for sl in range(3))
     cell(lr, 11, (f'=IF({B}="","",IF(AND(OR({hits}),$G${lr}<>"Debilitated",$G${lr}<>"Deep Debilitated"),'
                   f'"The lord aspects its own house, so the "&{H}&" house is strong.",""))'))
-    summary(lr, f'$H${lr}="strong"', f'$H${lr}="weak"', f'"The "&{H}&" lord "&{B}&" is "&$H${lr}')
+    # request of 24 Nov 2026: Supports/Pressure judge the lord by its overall strength (class of 29 Oct); column H
+    # (Session 29) still chooses the lord-in text above
+    cell(lr, LORD_OVERALL_COL, f'=IF({B}="","",{hf(H_OVERALL, B)})')
+    ov = f"${L(LORD_OVERALL_COL)}${lr}"
+    summary(lr, f'{ov}="strong"', f'{ov}="weak"', f'"The "&{H}&" lord "&{B}&" is "&{ov}&" overall"')
     cell(lr + 1, 1, "lord (2)")
     cell(lr + 1, SUPPORT_COL, f'=IF(AND({B}<>"",$K${lr}<>""),"The "&{H}&" lord "&{B}&" aspects its own house","")')
     cell(lr + 1, PRESSURE_COL, f'=IF(AND({B}<>"",OR({C}=6,{C}=8,{C}=12)),"The "&{H}&" lord "&{B}&" is in the "&{_ord(C)}&", a difficult placement","")')
@@ -1234,6 +1241,7 @@ def _karaka_rows(ws, rules, row0, kline_row0, karaka_cells, note_cell):
         cell(r, 10, f'=IF({B}="","",{note_cell})')
         hit_by = lambda m: "OR(" + ",".join(f"${L(H_TARGET + sl)}${HELP_ROW0 + br.PLANET_ORDER.index(m)}=$D${r}"
                                            for sl in range(len(ref["SPECIAL_ASPECTS"][m]))) + ")"
+        cell(r, KARAKA_OVERALL_COL, f'=IF({B}="","",{hf(H_OVERALL, B)})')
         cell(r, 11, '=IF({B}="","",MID({x},3,99))'.format(B=B, x="&".join(
             f'IF(AND({B}<>"{m}",{hit_by(m)}),", {m}","")' for m in br.STRENGTH_MALEFICS)))
         k0 = kline_row0 + i * KLINE_ROWS
@@ -1243,7 +1251,8 @@ def _karaka_rows(ws, rules, row0, kline_row0, karaka_cells, note_cell):
             cell(k0 + 1 + j, 1, "karaka line")
             cell(k0 + 1 + j, PRESSURE_COL, f'=IF(AND({B}<>"",{B}<>"{m}",{hit_by(m)}),"Karaka "&{B}&" is aspected by {m}","")')
         cell(k0 + 6, 1, "karaka line")
-        summary(k0 + 6, f'AND($I${r}="strong",$C${r}<>6,$C${r}<>8,$C${r}<>12)', f'$I${r}="weak"', f'"Karaka "&{B}&" is "&$I${r}')
+        ov = f"${L(KARAKA_OVERALL_COL)}${r}"
+        summary(k0 + 6, f'AND({ov}="strong",$C${r}<>6,$C${r}<>8,$C${r}<>12)', f'{ov}="weak"', f'"Karaka "&{B}&" is "&{ov}&" overall"')
 
 
 def _life_area_sheet(ws, rules):
@@ -1371,7 +1380,8 @@ def life_area_from_sheet(ws):
         lord = None
         if txt(r, 2):
             lord = {"planet": txt(r, 2), "house": num(r, 3), "sign": num(r, 4), "rashi": txt(r, 5), "placement_line": txt(r, 6),
-                    "dignity": txt(r, 7), "strength": txt(r, 8), "text": txt(r, 9), "status": txt(r, 10), "dictum": txt(r, 11)}
+                    "dignity": txt(r, 7), "strength": txt(r, 8), "overall": txt(r, LORD_OVERALL_COL), "text": txt(r, 9),
+                    "status": txt(r, 10), "dictum": txt(r, 11)}
         r += 2
         company = []
         for _ in range(9):
@@ -1391,7 +1401,8 @@ def life_area_from_sheet(ws):
         r = KARAKA_ROW0 + i
         if txt(r, 2):
             karakas.append({"planet": txt(r, 2), "house": num(r, 3), "sign": num(r, 4), "rashi": txt(r, 5), "dignity": txt(r, 6),
-                            "combust": yes(r, 7), "retro": yes(r, 8), "strength": txt(r, 9), "note": txt(r, 10),
+                            "combust": yes(r, 7), "retro": yes(r, 8), "strength": txt(r, 9),
+                            "overall": txt(r, KARAKA_OVERALL_COL), "note": txt(r, 10),
                             "malefic_aspects": [x for x in txt(r, 11).split(", ") if x]})
     for r in range(BLOCK_ROW0, LINK_ROW0 + 3):
         if txt(r, SUPPORT_COL):
@@ -1628,7 +1639,8 @@ def bhava_from_sheet(ws):
         r = BV_KARAKA_ROW0 + i
         if txt(r, 2):
             karakas.append({"planet": txt(r, 2), "house": num(r, 3), "sign": num(r, 4), "rashi": txt(r, 5), "dignity": txt(r, 6),
-                            "combust": yes(r, 7), "retro": yes(r, 8), "strength": txt(r, 9), "note": txt(r, 10),
+                            "combust": yes(r, 7), "retro": yes(r, 8), "strength": txt(r, 9),
+                            "overall": txt(r, KARAKA_OVERALL_COL), "note": txt(r, 10),
                             "malefic_aspects": [x for x in txt(r, 11).split(", ") if x], "facts": facts(txt(r, 2))})
     supports = [txt(x, SUPPORT_COL) for x in range(b0, BV_KLINE_ROW0 + 2 * KLINE_ROWS) if txt(x, SUPPORT_COL)]
     pressure = [txt(x, PRESSURE_COL) for x in range(b0, BV_KLINE_ROW0 + 2 * KLINE_ROWS) if txt(x, PRESSURE_COL)]
