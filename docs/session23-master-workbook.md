@@ -167,6 +167,18 @@ Three of her rules are now part of every bhāva lord's placement line (the page,
 
 The slides she used, "MASTER COPY - Session 28", are the Session 26 and 27 decks, which the app already holds.
 
+## Supports and Pressure by the overall strength (24 Nov 2026) — one-time update
+Supports and Pressure used to call a house's lord or kāraka "strong" or "weak" by Session 29's word alone, while the
+planet's box shows its **overall** strength (the class of 29 Oct 2026). They could disagree: an exalted Sun with Mars
+read "The 1st lord Sun is strong" under Supports and "weak" overall. Both lists now use the overall verdict — "The 1st
+lord Sun is weak overall", "Karaka Sun is strong overall"; a mixed or "depends" verdict adds no line, as before.
+Session 29's word still chooses which of her lord-in texts is shown. The page, Python and the calculator agree.
+
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python make_session23_xlsx.py --install`. No `S23_` data row changes; it rebuilds the calculator sheets, which
+   gain a helper column "Overall (class 29 Oct)" on `S23_LifeArea_Calc` and `S23_Bhava_Calc`.
+3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".
@@ -222,8 +234,21 @@ order — 1 identify the bhāva (classes, significations, people, body), 2 the p
 3 the rāśi of the bhāva (its line, and each planet in that rāśi), 4 the planets aspecting it, 5 where its lord sits
 (Kendra, Trikoṇa, Duṣthāna or Bādhaka, with her lord-in text), 6 the planets with or aspecting the lord, 7 the bhāva
 kāraka and its strength — then Supports and Pressure. It is the same reading as By bhāva, in her order, one house at
-a time; the page remembers the house picked when the chart is redrawn. Only the page has this view: on the workbook,
-`S23_Bhava_Calc` with the house in **B2** holds the same facts.
+a time; the page remembers the house picked when the chart is redrawn. Steps 5 and 7 also show the degree stage of the
+lord and the kāraka (S28 p.17). Each house ends with:
+- **In short** — how many supports and pressures, and the balance: more ease than struggle, more struggle and effort
+  than ease (a malefic brings struggle; it does not deny), or both in equal measure (the stronger planets speak louder);
+- **Putting it together** — one paragraph in her terms: what the planets in it bring, what each aspect brings (Jupiter's
+  growth, blessings and luck, Saturn's effort, focus and responsibility, Mars's protection and change, Ketu's
+  detachment, Rāhu's attachment), where the lord takes the house's matters (the Lagna lord's focus, the 3rd lord's
+  effort, the 8th as tension) and how strong it is overall, its company, a Parivartana, the kāraka's strength, and the
+  daśās in which it shows most;
+- **Remedies** — for the planets pressing on the house (malefics in it or aspecting it, though not on the 11th; the
+  lord unless strong overall or when it sits in a duṣthāna; malefics with or aspecting the lord; a kāraka not strong
+  overall): her remedies for that planet in its house, her general ones and those of Sessions 9-10, then her tips.
+  A planet with none in her lists is named.
+
+Only the page has this view: on the workbook, `S23_Bhava_Calc` with the house in **B2** holds the same facts.
 
 `S23_Bhava_Calc` does the same for the house picked in **B2** (1–12):
 - rows 3–16: the house's rāśi, names, significations, people, body, sign line, kārakas, Supports, Pressure and

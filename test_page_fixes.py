@@ -2462,6 +2462,114 @@ class SevenSteps(unittest.TestCase):
         self.assertEqual(self.r["phone"]["wide"], [])
 
 
+@needs_browser
+class SevenStepsSummary(unittest.TestCase):
+    """Request of 24 Nov 2026: each house of the 7-step view ends with the degree stage of its lord and kāraka (steps 5
+    and 7), an "In short" line, a "Putting it together" paragraph and the remedies for the planets pressing on it."""
+
+    READ = """
+        const read = (lagna, sid) => page.evaluate(([lagna, sid]) => {
+          const {pbr, degs, waxing} = s23Inputs(sid);
+          const ctx = s23Ctx(lagna, pbr, degs, waxing, s23Opts({retro: {Rahu: true, Ketu: true}}));
+          const out = {};
+          for (let h = 1; h <= 12; h++) {
+            const pane = document.getElementById('s23-step-h' + h), want = s23BhavaReading(ctx, h);
+            const li = [...pane.querySelectorAll(':scope > ol.s23-7steps > li')], t = el => el ? el.textContent : null;
+            const stage = p => { const d = s23DegreeStage(p, ctx.degs[p], ctx.age); return d ? d.stage : null; };
+            out[h] = {stage5: [...li[4].querySelectorAll('.s23-step-stage')].map(t), stage7: [...li[6].querySelectorAll('.s23-step-stage')].map(t),
+                      wantStage5: want.lord ? stage(want.lord.planet) : null, wantStage7: want.karakas.map(k => stage(k.planet)),
+                      short: t(pane.querySelector('.s23-step-short')), together: t(pane.querySelector('.s23-together')),
+                      remedies: [...pane.querySelectorAll('.s23-step-remedies [data-planet]')].map(x => x.dataset.planet),
+                      remText: t(pane.querySelector('.s23-step-remedies')),
+                      sup: want.supports.length, pre: want.pressure.length,
+                      occ: want.occupants.length, asp: want.aspecting.map(a => a.by)};
+          }
+          return out;
+        }, [lagna, sid]);
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page(cls.READ + """
+            await setBirth('1990-05-15', '06:30');
+            await pickCity('Bengaluru');
+            await generate();
+            await page.click('#reportNav button:has-text("Bhāvas")');
+            await page.evaluate(sid => renderS23Sections(sid, 5, {retro: {Rahu: true, Ketu: true}}), SIMHA);
+            await page.click('.s23-view-btn[data-view="steps"]');
+            const simha = await read(5, SIMHA);
+            await page.evaluate(sid => renderS23Sections(sid, 9, {retro: {Rahu: true, Ketu: true}}), CHART3);
+            const chart3 = await read(9, CHART3);
+            await page.setViewportSize({width: 375, height: 800});
+            const wide = await page.evaluate(() => {
+              const v = document.getElementById('s23-view-steps'), r = v.getBoundingClientRect(), bad = [];
+              for (const el of v.querySelectorAll('.s23-step-short, .s23-together, .s23-step-remedies, .s23-step-stage'))
+                if (el.getBoundingClientRect().right > r.right + 1) bad.push(el.className);
+              return {bad, scroll: document.documentElement.scrollWidth};
+            });
+            return {simha, chart3, wide};
+        """.replace("SIMHA", json.dumps(SIMHA_SID)).replace("CHART3", json.dumps(S28_CHART_3_SID)))
+
+    def test_degree_stage_of_the_lord_and_the_karaka(self):
+        h1 = self.r["simha"]["1"]
+        self.assertEqual((h1["wantStage5"], h1["wantStage7"]), ("Adult", ["Adult"]))       # the Sun at 11°48′
+        for h, x in self.r["simha"].items():
+            self.assertEqual([s.split(" —")[0] for s in x["stage5"]], [x["wantStage5"]] if x["wantStage5"] else [], h)
+            self.assertEqual([s.split(" —")[0] for s in x["stage7"]], [s for s in x["wantStage7"] if s], h)
+            for s in x["stage5"] + x["stage7"]:
+                self.assertIn("S28 p.17", s)
+
+    def test_in_short_counts_supports_and_pressure(self):
+        for chart in ("simha", "chart3"):
+            for h, x in self.r[chart].items():
+                self.assertTrue(x["short"].startswith("In short: "), (chart, h))
+                self.assertIn(f"{x['sup']} support{'' if x['sup'] == 1 else 's'}, {x['pre']} pressure{'' if x['pre'] == 1 else 's'}",
+                              x["short"], (chart, h))
+                want = ("more ease than struggle" if x["sup"] > x["pre"] else "more struggle and effort than ease"
+                        if x["pre"] > x["sup"] else "ease and struggle in equal measure")
+                self.assertIn(want, x["short"], (chart, h))
+        self.assertIn("more struggle and effort than ease", self.r["simha"]["1"]["short"])    # 3 supports, 4 pressures
+
+    def test_putting_it_together_for_the_lagna(self):
+        t = self.r["simha"]["1"]["together"]
+        for frag in ("Jupiter in the 1st brings ease and comfort to its matters.",
+                     "Ketu's 2nd (anti-clockwise) aspect brings detachment.",
+                     "Its lord Sun sits in the 9th, the house of fortune & luck", "the person's focus goes there.",
+                     "The 9th is a Trikoṇa (tied to destiny) and the Bādhaka house (which obstructs).",
+                     "Sun is weak overall (with Mars), though exalted, in a Trikoṇa (the 9th), with Mercury and aspected by Jupiter.",
+                     "Mercury (with it) and Jupiter (aspecting it) help it; Mars (with it) presses on it.",
+                     "Sun is also its kāraka, so its strength counts twice.",
+                     "These matters show most in the daśā–bhukti of Jupiter and Sun."):
+            self.assertIn(frag, t)
+
+    def test_putting_it_together_edge_cases(self):
+        self.assertIn("Its lord Mars sits in it, in its own house, which protects and strengthens it.",
+                      self.r["simha"]["9"]["together"])
+        h11 = self.r["simha"]["11"]                                                    # nothing in it, nothing aspects it
+        self.assertEqual((h11["occ"], h11["asp"]), (0, []))
+        self.assertIn("No planet sits in the 11th: its lord and the planets aspecting it carry its matters.", h11["together"])
+        self.assertIn("No planet aspects it.", h11["together"])
+        c11 = self.r["chart3"]["11"]                                                    # Mars aspects her Chart 3's 11th
+        self.assertIn("Mars", c11["asp"])
+        self.assertIn("On the 11th every aspect brings gains", c11["together"])
+        self.assertNotIn("Mars", c11["remedies"])
+
+    def test_remedies_for_the_planets_pressing_on_the_house(self):
+        h1 = self.r["simha"]["1"]
+        self.assertEqual(h1["remedies"], ["Ketu"])              # Ketu aspects it; the Sun (weak lord, kāraka) and Mars (with
+        self.assertIn("Pray to Lord Gaṇeśa, and feed street dogs.", h1["remText"])     # the lord) have none in her lists
+        self.assertIn("Her lists have no remedy for Sun or Mars", h1["remText"])
+        self.assertIn("you need not do every remedy", h1["remText"])
+        for chart in ("simha", "chart3"):
+            for h, x in self.r[chart].items():
+                self.assertNotIn("Kuja", x["remedies"], (chart, h))
+                self.assertEqual(len(x["remedies"]), len(set(x["remedies"])), (chart, h))
+
+    def test_fits_a_phone(self):
+        self.assertEqual(self.r["wide"]["bad"], [])
+        self.assertLessEqual(self.r["wide"]["scroll"], 375)
+
+
 # Sidereal positions from the Swiss Ephemeris 2.10 (pyswisseph, Moshier ephemeris, calc_ut with SEFLG_SIDEREAL):
 # 60 random moments 1900-2100 in Lahiri, and Kusuma's chart (22 Feb 1975 16:30 IST) in Lahiri and KP-New, whose Mars
 # sits 57" short of Capricorn in KP-New.

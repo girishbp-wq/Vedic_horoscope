@@ -643,6 +643,11 @@ ol.s23-7steps > li { margin: 10px 0 14px; overflow-wrap: anywhere; }
 .s23-step-title { font-weight: 700; color: var(--maroon); margin: 0 0 2px; }
 .s23-step-hint { font-size: 13px; color: var(--muted); font-style: italic; margin: 0 0 6px; }
 .s23-bv-step-rashi { margin: 6px 0; font-size: 14px; }
+.s23-step-short { margin: 12px 0 6px; padding: 8px 12px; border-left: 3px solid var(--saffron); background: #fffdf7; font-size: 15px; overflow-wrap: anywhere; }
+.s23-together { margin: 4px 0 12px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.s23-rem-why { font-size: 13px; color: var(--muted); }
+.s23-step-remedies ul.s23-remedies { padding-left: 18px; margin: 4px 0 8px; }
+.s23-step-remedies ul.s23-remedies > li { margin: 6px 0; overflow-wrap: anywhere; }
 .s23-bv-planets td, .s23-bv-planets th { white-space: nowrap; }
 .s23-bv-jump { position: sticky; top: 0; z-index: 40; background: var(--parchment); display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; padding: 6px 0; margin: 12px 0; border-bottom: 1px solid var(--line); }
@@ -5783,7 +5788,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-11-21 · 7-step view";
+const TOOL_VERSION = "2026-11-24 · 7 steps: summary and remedies";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
@@ -7443,7 +7448,7 @@ function s23BuildPredictions(sid, lagnaN, extra){
   h+=`<div class="s23-view-btns">`+[["bhava","By bhāva"],["layer","By layer"],["steps","7 steps"]].map(([v,t])=>`<button type="button" class="s23-view-btn${s23ViewShown===v?" active":""}" data-view="${v}">${t}</button>`).join("")+`</div>`;
   const layer2=s23BhavaBhava(ctx), houses=[1,2,3,4,5,6,7,8,9,10,11,12].map(x=>s23BhavaReading(ctx, x, layer2));
   h+=`<div class="s23-view-pane" id="s23-view-bhava"${s23ViewShown==="bhava"?"":` style="display:none"`}>${s23BuildBhavaView(ctx, houses)}</div>`;
-  h+=`<div class="s23-view-pane" id="s23-view-steps"${s23ViewShown==="steps"?"":` style="display:none"`}>${s23BuildStepsView(houses)}</div>`;
+  h+=`<div class="s23-view-pane" id="s23-view-steps"${s23ViewShown==="steps"?"":` style="display:none"`}>${s23BuildStepsView(ctx, houses)}</div>`;
   h+=`<div class="s23-view-pane" id="s23-view-layer"${s23ViewShown==="layer"?"":` style="display:none"`}>${s23BuildLayerView(sid, lagnaN, extra)}</div>`;
   return h;
 }
@@ -7650,7 +7655,111 @@ let s23StepHouse = 1;
 function s23Step(title, hint, inner){
   return `<li><p class="s23-step-title">${title}</p><p class="s23-step-hint">${hint}</p>${inner}</li>`;
 }
-function s23StepsPane(b){
+/* Request of 24 Nov 2026: the lord's and kāraka's degree stage, "In short", "Putting it together" and the remedies */
+function s23StageLine(ctx, p){
+  const ds=s23DegreeStage(p, ctx.degs[p], ctx.age);
+  return ds ? `<p class="s23-bv-note s23-step-stage"><strong>${_esc(ds.stage)}</strong> — ${ds.lines.map(_esc).join(" ")}`
+    +`${ds.age_note?` <em>${_esc(ds.age_note)}</em>`:""}${s23Src("S28 p.17")}</p>` : "";
+}
+function s23And(xs){ return xs.length<2 ? (xs[0]||"") : xs.slice(0,-1).join(", ")+" and "+xs[xs.length-1]; }
+function s23Or(xs){ return xs.length<2 ? (xs[0]||"") : xs.slice(0,-1).join(", ")+" or "+xs[xs.length-1]; }
+function s23Cap(t){ return t ? t[0].toUpperCase()+t.slice(1) : t; }
+function s23SigShort(h){ const t=s23Clean(BHAVA_INFO[h].sig).split(", ").slice(0,3).join(", "); return t[0].toLowerCase()+t.slice(1); }
+function s23Weak(p, facts){ return s23NatureClass(p)!=="benefic" || (facts && facts.dignity.flag==="debilitated"); }
+function s23OverallPhrase(o){
+  const low=r=>S23.dignity_effect[r] ? r.toLowerCase() : r;          // "Exalted" → "exalted"; Kendra, planets as they are
+  const st=s23And(o.stronger.map(low)), wk=s23And(o.weaker.map(low));
+  if(o.word==="strong") return `strong overall${st?` (${st})`:""}`;
+  if(o.word==="weak") return `weak overall${wk?` (${wk})`:""}${st?`, though ${st}`:""}`;
+  if(o.word==="mixed") return `mixed overall (stronger: ${st}; weaker: ${wk})`;
+  return "neither strong nor weak overall";
+}
+/* her meaning of an aspect, shortened (S27 pp.2-4 and 18; classes of 12 and 19 Nov 2026) */
+const S23_ASPECT_GIST = {"Jupiter 5":"makes it grow, thanks to pūrva puṇya", "Jupiter 7":"brings Jupiter's blessings",
+  "Jupiter 9":"brings luck — things come by grace", "Saturn 3":"asks for a lot of effort",
+  "Saturn 7":"makes it an area of life to focus on", "Saturn 10":"brings a karmic responsibility that cannot be avoided",
+  "Mars 4":"makes the person protective of it, with conflicts over it", "Mars 8":"calls for a change there, or brings disputes",
+  "Rahu":"brings attachment", "Ketu":"brings detachment"};
+function s23AspectGist(a){ return S23_ASPECT_GIST[`${a.by} ${parseInt(a.aspect,10)}`] || S23_ASPECT_GIST[a.by] || `brings ${a.by}'s karakatwas`; }
+function s23InShort(b){
+  const n=b.supports.length, m=b.pressure.length, pl=(k,w)=>`${k} ${w}${k===1?"":"s"}`;
+  const bal = !n && !m ? "nothing marks it either way; read it from the rest of the chart"
+    : n>m ? "more ease than struggle in its matters"
+    : m>n ? "more struggle and effort than ease (a malefic brings struggle; it does not deny)"
+    : "ease and struggle in equal measure (the stronger planets speak louder)";
+  return `<p class="s23-step-short"><strong>In short:</strong> ${pl(n,"support")}, ${pl(m,"pressure")} — ${bal}.</p>`;
+}
+function s23Together(b){
+  const H=ord(b.house), L=b.lord, out=[];
+  const easy=b.occupants.filter(o=>!s23Weak(o.planet, o.facts)).map(o=>o.planet);
+  const hard=b.occupants.filter(o=>s23Weak(o.planet, o.facts)).map(o=>o.planet+(s23NatureClass(o.planet)==="benefic"?" (debilitated)":""));
+  const verb=xs=>xs.length===1?"brings":"bring";
+  if(!b.occupants.length) out.push(`No planet sits in the ${H}: its lord and the planets aspecting it carry its matters.`);
+  else if(!hard.length) out.push(`${s23And(easy)} in the ${H} ${verb(easy)} ease and comfort to its matters.`);
+  else if(!easy.length) out.push(`${s23And(hard)} in the ${H} ${verb(hard)} struggle and effort to its matters — not denial.`);
+  else out.push(`${s23And(easy)} in the ${H} ${verb(easy)} ease and ${s23And(hard)} struggle: there is more ease in the benefic's daśā and more struggle in the malefic's, and the stronger planet speaks louder.`);
+  if(!b.aspecting.length) out.push("No planet aspects it.");
+  else if(b.house===11) out.push(`On the 11th every aspect brings gains — from ${s23And(b.aspecting.map(a=>[a.by, s23RuledPhrase(a.rules)].filter(Boolean).join(" ")))}.`);
+  else out.push(s23Cap(b.aspecting.map(a=>`${a.by}'s ${a.aspect} aspect ${s23AspectGist(a)}`).join("; "))+".");
+  if(L){
+    if(L.house===b.house) out.push(`Its lord ${L.planet} sits in it, in its own house, which protects and strengthens it.`);
+    else {
+      const M=ord(L.house), where=`${M}, the house of ${s23SigShort(L.house)}`;
+      out.push(b.house===1 ? `Its lord ${L.planet} sits in the ${where}: the person's focus goes there.`
+        : b.house===3 ? `Its lord ${L.planet} sits in the ${where}: the person puts effort there.`
+        : `Its lord ${L.planet} takes its matters to the ${where}: blend the two houses.`);
+      const cls={Kendra:"a Kendra (highly active)", Trikona:"a Trikoṇa (tied to destiny)",
+        Dusthana:"a duṣthāna (a difficult placement)", Badhaka:"the Bādhaka house (which obstructs)"};
+      const is=L.facts.classes.filter(c=>cls[c]).map(c=>cls[c]);
+      if(is.length) out.push(`The ${M} is ${s23And(is)}.`);
+      if(L.house===8) out.push(`The 8th is tension: the matters of the ${H} become a source of tension.`);
+    }
+    out.push(`${L.planet} is ${s23OverallPhrase(L.facts.overall)}.`);
+    const how=w=>`${w.planet} (${w.how==="with"?"with it":"aspecting it"})`;
+    const help=b.lord_company.filter(w=>!s23Weak(w.planet)).map(how), press=b.lord_company.filter(w=>s23Weak(w.planet)).map(how);
+    const parts=[];
+    if(help.length) parts.push(`${s23And(help)} ${help.length===1?"helps":"help"} it`);
+    if(press.length) parts.push(`${s23And(press)} ${press.length===1?"presses":"press"} on it`);
+    if(parts.length) out.push(parts.join("; ")+".");
+    if(L.exchange) out.push(`It exchanges signs with the ${ord(L.exchange)} lord (Parivartana), which binds the two houses together.`);
+  }
+  for(const k of b.karakas){
+    if(L && k.planet===L.planet){ out.push(`${k.planet} is also its kāraka, so its strength counts twice.`); continue; }
+    const how={strong:"well", mixed:"only in part", weak:"weakly"}[k.facts.overall.word];
+    out.push(`Its kāraka ${k.planet}, in the ${ord(k.house)}${k.malefic_aspects.length?` and aspected by ${s23And(k.malefic_aspects)}`:""}, is `
+      +`${s23OverallPhrase(k.facts.overall)}${how?`, so it supports the house ${how}`:""}.`);
+  }
+  const who=[...new Set([...b.occupants.map(o=>o.planet), ...(L?[L.planet]:[]), ...b.karakas.map(k=>k.planet)])];
+  if(who.length) out.push(`These matters show most in the daśā–bhukti of ${s23And(who)}.`);
+  return `<p class="s23-sub">Putting it together</p><p class="s23-together">${_esc(out.join(" "))}</p>`;
+}
+/* the planets pressing on the house, each with her remedies for it in its house, her general ones and Sessions 9-10's */
+function s23StepRemedies(ctx, b){
+  const H=ord(b.house), L=b.lord, who=new Map(), add=(p, why)=>{ if(!who.has(p)) who.set(p, why); };
+  for(const o of b.occupants) if(s23Weak(o.planet, o.facts)) add(o.planet, `in the ${H}`);
+  if(b.house!==11) for(const a of b.aspecting) if(s23Weak(a.by)) add(a.by, `aspects the ${H}`);
+  if(L && (L.facts.overall.word!=="strong" || [6,8,12].includes(L.house))) add(L.planet, `the ${H} lord, in the ${ord(L.house)}, ${L.facts.overall.word} overall`);
+  for(const w of b.lord_company) if(s23Weak(w.planet)) add(w.planet, `${w.how==="with"?"with":"aspects"} the ${H} lord`);
+  for(const k of b.karakas) if(k.facts.overall.word!=="strong") add(k.planet, `the kāraka, ${k.facts.overall.word} overall`);
+  const tip=`<p class="dig-note">Her tips: you need not do every remedy — choose the ones that resonate with you; a planet's effect is stronger in its daśā, and doing its remedies in that daśā–bhukti reduces the negative effects.${s23Src("Class 12 Nov 2026")}</p>`;
+  if(!who.size) return `<div class="s23-step-remedies"><p class="s23-sub">Remedies</p><p class="s23-bv-none">No planet presses on this house.</p></div>`;
+  const items=[], without=[];
+  for(const [p, why] of who){
+    const hp=s23HouseOf(ctx.lagna, ctx.signs[p]);
+    const taught=S23.remedies.filter(r=>r.topic===p && (!(r.houses||[]).length || r.houses.includes(hp)));
+    const old=GRAHA_REMEDIES[p] || [];
+    if(!taught.length && !old.length){ without.push(p); continue; }
+    items.push(`<li data-planet="${p}"><strong>${GLYPH9[p]} ${p}</strong> <span class="s23-rem-why">— ${_esc(why)}</span><ul>`
+      +old.map(r=>`<li>${_esc(r)}</li>`).join("")
+      +taught.map(r=>`<li>${s23Para(r.text)}${(r.houses||[]).length?` <span class="dig-note">— for ${p} in the ${ord(hp)}</span>`:""}${s23Src(r.source)}</li>`).join("")
+      +`</ul></li>`);
+  }
+  return `<div class="s23-step-remedies"><p class="s23-sub">Remedies</p>`
+    +(items.length?`<ul class="s23-remedies">${items.join("")}</ul>`:"")
+    +(without.length?`<p class="s23-bv-none">Her lists have no remedy for ${s23Or(without)}${items.length?"":" — the planets pressing on this house"}.</p>`:"")
+    +tip+`</div>`;
+}
+function s23StepsPane(ctx, b){
   const H=ord(b.house), L=b.lord, none=t=>`<p class="s23-bv-none">${t}</p>`;
   const meet=b.conjunctions.length ? `<p class="s23-sub">Planets meeting here</p><ul class="s23-bv-pairs">${b.conjunctions.map(c=>`<li data-a="${c.a}" data-b="${c.b}">`
     +`<strong>${GLYPH9[c.a]} ${c.a} + ${GLYPH9[c.b]} ${c.b}</strong> ${s23Tag(c.status)}<br>${_esc(c.text)}`
@@ -7659,13 +7768,14 @@ function s23StepsPane(b){
     return `<div class="s23-bv-step-rashi" data-planet="${o.planet}"><span class="s23-bv-lbl">${GLYPH9[o.planet]} ${o.planet} in ${b.rashi}</span> ${s23Tag(g.status)} ${s23Para(g.text)}</div>`; }).join("");
   const lord=L ? `<div class="s23-bv-planet" data-planet="${L.planet}" data-role="lord">${s23BvHead(L.facts)}${s23BvFacts(L.facts, false)}`
       +`<p class="s23-bv-note">The ${H} lord sits in the ${ord(L.house)} (${L.rashi}).${L.exchange?` <span class="s23-chip s23-exchange">Parivartana with the ${ord(L.exchange)}</span>`:""} ${_esc(L.placement_line)}</p>`
+      +s23StageLine(ctx, L.planet)
       +`<div class="s23-bv-text">${s23Tag(L.status)}${s23Src(L.source)}${s23BvRest(L.text)}</div>`
       +(L.dictum?`<p class="s23-dictum"><strong>${_esc(L.dictum)}</strong></p>`:"")+`</div>` : none("Its lord's sign is not known.");
   const company=b.lord_company.length ? b.lord_company.map(w=>`<div class="s23-bv-planet" data-planet="${w.planet}" data-role="company">`
       +`${GLYPH9[w.planet]} <strong>${w.planet}</strong> ${w.how==="with"?"is with the lord":`aspects the lord (${w.aspect} aspect)`}${w.rules.length?" · "+s23RuledPhrase(w.rules):""}`
       +`${s23MeaningList(w.meanings)}${s23ReadingList(w.readings, "s23-readings")}</div>`).join("") : none(L ? `No planet is with ${L.planet} or aspects it.` : "—");
   const karaka=b.karakas.length ? b.karakas.map(k=>`<div class="s23-bv-planet" data-planet="${k.planet}" data-role="karaka">${s23BvHead(k.facts)}`
-      +`<p class="s23-bv-note">In the ${ord(k.house)} (${k.rashi}).${k.malefic_aspects.length?` Aspected by ${k.malefic_aspects.join(", ")}.`:""}</p>${s23BvFacts(k.facts, false)}</div>`).join("")
+      +`<p class="s23-bv-note">In the ${ord(k.house)} (${k.rashi}).${k.malefic_aspects.length?` Aspected by ${k.malefic_aspects.join(", ")}.`:""}</p>${s23StageLine(ctx, k.planet)}${s23BvFacts(k.facts, false)}</div>`).join("")
       : none("Not placed in this chart.");
   return `<section class="s23-step-pane" id="s23-step-h${b.house}" data-house="${b.house}"${s23StepHouse===b.house?"":` style="display:none"`}>`
     +`<h4 class="pane-h">${b.house} · ${_esc(b.name)} <small>· ${b.rashi}</small></h4><ol class="s23-7steps">`
@@ -7681,12 +7791,13 @@ function s23StepsPane(b){
     +s23Step("Planets with or aspecting the lord", "Their karakatwas colour the lord.", company)
     +s23Step("The bhāva karaka and its strength", "Exalted, own sign, a friend's or an enemy's sign, debilitated, combust — how well it can support the house.", karaka)
     +`</ol><div class="s23-sumgrid"><div class="s23-bv-sup"><p class="s23-sub">Supports</p>${s23BvList(b.supports, "s23-bv-supports")}</div>`
-    +`<div class="s23-bv-pre"><p class="s23-sub">Pressure</p>${s23BvList(b.pressure, "s23-bv-pressure")}</div></div></section>`;
+    +`<div class="s23-bv-pre"><p class="s23-sub">Pressure</p>${s23BvList(b.pressure, "s23-bv-pressure")}</div></div>`
+    +s23InShort(b)+s23Together(b)+s23StepRemedies(ctx, b)+`</section>`;
 }
-function s23BuildStepsView(houses){
+function s23BuildStepsView(ctx, houses){
   return `<p class="rnote">Session 28 (class of 19 Nov 2026): pick the bhāva the question is about and go through her seven steps in order — one placement alone never gives the answer.</p>`
     +`<div class="s23-step-btns">${houses.map(b=>`<button type="button" class="s23-step-btn${s23StepHouse===b.house?" active":""}" data-house="${b.house}"><b>${b.house}</b> ${_esc(b.name)}</button>`).join("")}</div>`
-    +houses.map(s23StepsPane).join("");
+    +houses.map(b=>s23StepsPane(ctx, b)).join("");
 }
 function s23WirePredictions(el){
   el.onclick=e=>{
