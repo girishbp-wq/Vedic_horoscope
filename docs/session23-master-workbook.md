@@ -179,6 +179,41 @@ Session 29's word still chooses which of her lord-in texts is shown. The page, P
    gain a helper column "Overall (class 29 Oct)" on `S23_LifeArea_Calc` and `S23_Bhava_Calc`.
 3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
 
+## Class of 28 Nov 2026 — one-time update
+In this class (Session 29) she read real charts bhāva by bhāva — the S27 chart's 4th and 7th, the Tula-Lagna chart
+(S27 Chart 2) and her Chart 3 (S28) — then the assignment chart's Lagna. Her slides repeat the S27 and S28 decks the app
+already holds; what is new is what she said.
+
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python make_session23_xlsx.py --install`. It upgrades your `S23_` data sheets:
+   - `S23_GrahaInBhava`: her points after the points already there (Extra) for Ketu and Rāhu in the 1st, the Sun,
+     Venus and Ketu in the 4th, Jupiter in the 3rd, Mars and the Sun in the 5th, Venus in the 6th, the Moon, Rāhu
+     and Jupiter in the 7th, Saturn in the 9th and the Moon in the 12th;
+   - `S23_BhavaLordIn`: her explanation of the 2nd lord in the 5th, the 6th lord in the 3rd and the 8th lord in the
+     12th as new rows, and after the slides' text for the Lagna lord in the 12th, the 2nd lord in the 9th (Vāk
+     siddhi), the 4th lord in the 7th, the 6th lord in the 6th, the 7th lord in the 10th and the 9th lord in the 5th;
+   - `S23_AspectMeaning`: her meaning after Saturn's and Jupiter's aspects in general, and new rows for the aspects of
+     Mars (a fall, a cut or a surgery), Rāhu, Ketu, the Moon and Venus;
+   - `S23_ChartReadings`: 20 new readings of a planet in or aspecting a bhāva, a lord or a planet (Saturn, the Moon
+     and Ketu on the Lagna; Mars and Rāhu on the 2nd; the handwriting from the 3rd; Venus, Jupiter and Rāhu on the
+     4th; the Moon with Rāhu in the 7th; Saturn on the Moon, on Venus and on the Sun …), and her words after two;
+   - `S23_GrahaPair`: her lines on the Moon with Rāhu, Jupiter with Rāhu (Guru Chaṇḍāla yoga) and the Sun with
+     Saturn;
+   - `S23_Remedies`: her answers as `Tip` rows — one bhāva at a time; a planet influences a house only by sitting in
+     it or aspecting it; a house with no planet; the rāśi's karakatwas; the bhāva kāraka changes with the question;
+     health from the 1st, 6th, 8th and 12th; a combust and a retrograde planet; the yogakāraka; Mandi; longevity.
+
+   It also rebuilds the calculator sheets. A row you edited is kept and listed.
+3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
+
+One of her rules is now part of every bhāva lord's placement line (the page, Python and the calculator): wherever the
+**8th lord** sits, that bhāva becomes the source of worry and tension (her Chart 3: the 8th lord in the 12th —
+worry about expenditure). On the page her readings sit with her S28 example readings, under "Her example charts".
+
+Not taken in: her answer that a Parivartana removes the effect of debilitation (a Q&A answer on strength, which your
+ruling of 20 Nov 2026 leaves out), and the yogakāraka as a role in the Daśā section — she will teach the yogas in a
+later class, so her line is a tip for now.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".

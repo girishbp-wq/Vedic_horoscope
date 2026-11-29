@@ -1140,6 +1140,7 @@ def _house_block(ws, rules, blk, b0, house_cell, lr_row0):
                  f'&$X${lr}&IF(OR({C}=6,{C}=8,{C}=12)," A difficult placement.","")'
                  # class of 19 Nov 2026: where the Lagna lord and the 3rd lord sit; a lord in the 8th
                  f'&IF({hb}=1," {br.LAGNA_LORD_RULE}","")&IF({hb}=3," {br.THIRD_LORD_RULE}","")'
+                 f'&IF({hb}=8," {br.EIGHTH_LORD_RULE}","")'  # class of 28 Nov 2026: where the 8th lord sits
                  f'&IF({C}=8," The 8th is tension, problems and suffering: the matters of the "&{_ord(hb)}&" house become the source of tension.","")))'))
     cell(lr, 7, f'=IF({B}="","",{hf(H_DIG, B)})')
     cell(lr, 8, f'=IF({B}="","",{hf(H_STRENGTH, B)})')
@@ -1748,7 +1749,7 @@ def shipped_versions():
     Sessions 28-29 (apply_s28_29), then the classes of 22 Oct 2026 (apply_s24_class) and 29 Oct 2026
     (apply_s25_class), then the classes of 4 and 12 Nov 2026 as first shipped, with class 27 not yet dated, and
     as dated (apply_s26_class, apply_s27_class), then the class of 19 Nov 2026 as first shipped, with the tip
-    since withdrawn (apply_s28_class)."""
+    since withdrawn, and without it (apply_s28_class) — the data until the class of 28 Nov 2026."""
     import apply_teacher_slides as a
     first = json.loads(PREVIOUS_JSON.read_text(encoding="utf-8"))
     s23_27 = a.apply(first)
@@ -1758,7 +1759,7 @@ def shipped_versions():
     s26 = a.apply_s26_class(s25)
     s27 = a.apply_s27_class(s26)
     return [first, s23_27, s28_29, s24, s25, a.apply_s27_class(s26, source="Class 27, Nov 2026"), s27,
-            a.apply_s28_class(s27, withdrawn=True)]
+            a.apply_s28_class(s27, withdrawn=True), a.apply_s28_class(s27)]
 
 
 def _from_before_new_columns(name, row, missing):

@@ -27,6 +27,16 @@ def rules():
     return json.loads(JSON_PATH.read_text(encoding="utf-8"))
 
 
+def rules_before_s29():
+    """The rules as the release before the class of 28 Nov 2026 shipped them: the tests of the earlier classes read
+    these (S29ClassTexts in test_teacher_slides checks what that class adds, and TeacherRows that the JSON is the
+    whole chain)."""
+    import apply_teacher_slides as a
+    prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
+    return a.apply_s28_class(a.apply_s27_class(a.apply_s26_class(a.apply_s25_class(a.apply_s24_class(
+        a.apply_s28_29(a.apply(prev)))))))
+
+
 class RuleSheets(unittest.TestCase):
     def test_classes_have_the_confirmed_houses(self):
         got = {c["name"]: c["houses"] for c in rules()["classes"]}
@@ -141,7 +151,7 @@ class CuratedContent(unittest.TestCase):
         import session25_class_texts as t25
         import session26_class_texts as t26
         import session27_class_texts as t27
-        for x in rules()["graha_in_bhava"]:
+        for x in rules_before_s29()["graha_in_bhava"]:
             self.assertEqual(x["status"], "taught", (x["planet"], x["house"]))
             if x["planet"] != "Sun":
                 src, text = ts.GRAHA_IN_BHAVA[(x["planet"], x["house"])]
@@ -216,7 +226,7 @@ class TeacherRows(unittest.TestCase):
 
     def test_new_keys_equal_the_teacher_module(self):
         import session23_teacher_slides as ts
-        r = rules()
+        r = rules_before_s29()
         self.assertEqual(r["bhava_nature"][:len(ts.BHAVA_NATURE)],               # the class of 19 Nov 2026 adds a row after
                          [dict(house=h, nature=n, planet=p, text=t, status="taught", source=s) for h, n, p, t, s in ts.BHAVA_NATURE])
         import session28_class_texts as t28c                                    # her class of 19 Nov 2026 explains six
@@ -240,7 +250,7 @@ class TeacherRows(unittest.TestCase):
 
     def test_lord_in_and_graha_rashi_rows_follow_the_shipped_ones(self):
         import session23_teacher_slides as ts
-        r = rules()
+        r = rules_before_s29()
         self.assertEqual(r["bhava_lord_in"][0]["lord_of"], 2)                  # the Session 23 row stays first
         self.assertEqual(r["bhava_lord_in"][1:1 + len(ts.LORD_IN)],
                          [dict(lord_of=a, sits_in=b, text=t, status="taught", source=s, condition=c, exchange=x)
@@ -253,9 +263,9 @@ class TeacherRows(unittest.TestCase):
         import apply_teacher_slides
         prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
         both = apply_teacher_slides.apply_all(prev)
-        self.assertEqual(both, apply_teacher_slides.apply_s28_class(apply_teacher_slides.apply_s27_class(
-            apply_teacher_slides.apply_s26_class(apply_teacher_slides.apply_s25_class(apply_teacher_slides.apply_s24_class(
-                apply_teacher_slides.apply_s28_29(apply_teacher_slides.apply(prev))))))))
+        self.assertEqual(both, apply_teacher_slides.apply_s29_class(apply_teacher_slides.apply_s28_class(
+            apply_teacher_slides.apply_s27_class(apply_teacher_slides.apply_s26_class(apply_teacher_slides.apply_s25_class(
+                apply_teacher_slides.apply_s24_class(apply_teacher_slides.apply_s28_29(apply_teacher_slides.apply(prev)))))))))
         # the reference tables come from the master workbook's own sheets, not from the slides
         drop = lambda r: {k: v for k, v in r.items() if k != "reference"}
         self.assertEqual(drop(both), drop(rules()))
@@ -269,7 +279,7 @@ class TeacherRows(unittest.TestCase):
 
     def test_s24_class_rows_present(self):
         import session24_class_texts as t
-        r = rules()
+        r = rules_before_s29()
         for row in r["graha_in_bhava"]:
             key = (row["planet"], row["house"])
             if key in t.GRAHA_IN_BHAVA_EXTRA:
@@ -286,7 +296,7 @@ class TeacherRows(unittest.TestCase):
     def test_s25_class_rows_present(self):
         import session25_class_texts as t
         import session26_class_texts as t26
-        r = rules()
+        r = rules_before_s29()
         for row in r["graha_in_bhava"]:
             key = (row["planet"], row["house"])
             if row["planet"] in ("Venus", "Saturn"):
@@ -309,7 +319,7 @@ class TeacherRows(unittest.TestCase):
     def test_s26_s27_class_rows_present(self):
         import session26_class_texts as t26
         import session27_class_texts as t27
-        r = rules()
+        r = rules_before_s29()
         for row in r["graha_in_bhava"]:
             key = (row["planet"], row["house"])
             for t in (t26, t27):
@@ -331,7 +341,7 @@ class TeacherRows(unittest.TestCase):
 
     def test_s28_class_rows_present(self):
         import session28_class_texts as t
-        r = rules()
+        r = rules_before_s29()
         self.assertEqual(r["bhava_lord_in"][-len(t.LORD_IN):],
                          [dict(lord_of=a, sits_in=b, text=x, status="taught", source=t.SOURCE, condition="", exchange=False)
                           for a, b, x in t.LORD_IN])
@@ -350,7 +360,7 @@ class TeacherRows(unittest.TestCase):
 
     def test_relation_column(self):
         import session26_class_texts as t
-        rel = {(x["a"], x["b"]): x["relation"] for x in rules()["graha_pair"]}
+        rel = {(x["a"], x["b"]): x["relation"] for x in rules_before_s29()["graha_pair"]}
         self.assertEqual(rel[("Venus", "Saturn")], t.RELATION_FRIENDS.format(a="Venus", b="Saturn"))
         self.assertEqual(rel[("Sun", "Saturn")], t.RELATION_ENEMIES.format(a="Sun", b="Saturn"))
         self.assertEqual(rel[("Moon", "Mercury")], t.RELATION_ENEMIES.format(a="Moon", b="Mercury"))  # Mercury counts the Moon an enemy
@@ -361,7 +371,7 @@ class TeacherRows(unittest.TestCase):
 
     def test_round1_rows_present(self):
         import session28_29_teacher_texts as t
-        r = rules()
+        r = rules_before_s29()
         import session28_class_texts as t28c
         end = len(r["bhava_lord_in"]) - len(t28c.LORD_IN)                     # the class of 19 Nov 2026's rows follow
         self.assertEqual(r["bhava_lord_in"][end - len(t.LORD_IN):end],

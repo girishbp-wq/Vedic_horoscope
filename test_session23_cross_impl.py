@@ -1844,6 +1844,25 @@ class ExcelFormulaLimits(unittest.TestCase):
             self.assertGreater(count, 3000)
 
 
+# What the class of 28 Nov 2026 adds to and updates in the data sheets (checked in S29Counts): 3 lord-in rows,
+# 5 aspect meanings, 20 readings and 15 tips are new; 14 graha-in-bhāva rows, 6 lord-in rows, 2 aspect meanings,
+# 2 readings and 3 pairs take her words.
+S29_ADDED, S29_UPDATED = 43, 27
+
+
+class S29Counts(unittest.TestCase):
+    def test_the_counts_are_the_rows_that_differ(self):
+        import apply_teacher_slides as a
+        prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
+        s28 = a.apply_s28_class(a.apply_s27_class(a.apply_s26_class(a.apply_s25_class(a.apply_s24_class(
+            a.apply_s28_29(a.apply(prev)))))))
+        s29 = a.apply_s29_class(s28)
+        tables = [k for k, v in s29.items() if isinstance(v, list)]
+        added = sum(len(s29[k]) - len(s28[k]) for k in tables)
+        updated = sum(x != y for k in tables for x, y in zip(s28[k], s29[k]))
+        self.assertEqual((added, updated), (S29_ADDED, S29_UPDATED))
+
+
 @unittest.skipUnless(openpyxl, "openpyxl is needed for the workbook checks")
 class MasterWorkbookInstall(unittest.TestCase):
     """`make_session23_xlsx.py --install` adds the S23_ sheets to the master workbook and touches nothing else."""
@@ -2015,7 +2034,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         import build_session23 as b23
         import session25_class_texts as t
         self.install_s24_release()
-        self.assertEqual(len(self.mx.shipped_versions()), 8)
+        self.assertEqual(len(self.mx.shipped_versions()), 9)
         wb = openpyxl.load_workbook(self.master)
         ws = wb["S23_Remedies"]
         mars = next(i for i in range(2, ws.max_row + 1) if ws.cell(row=i, column=1).value == "Mars")
@@ -2056,7 +2075,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         import session26_class_texts as t26
         import session27_class_texts as t27
         self.install_s25_release()
-        self.assertEqual(len(self.mx.shipped_versions()), 8)
+        self.assertEqual(len(self.mx.shipped_versions()), 9)
         wb = openpyxl.load_workbook(self.master)
         ws = wb["S23_GrahaPair"]
         vs = next(i for i in range(2, ws.max_row + 1) if (ws.cell(row=i, column=1).value, ws.cell(row=i, column=2).value)
@@ -2092,7 +2111,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb = openpyxl.load_workbook(self.master)
         b23.write_data_sheets(wb, a.apply_s27_class(a.apply_s26_class(s25), source="Class 27, Nov 2026"))
         wb.save(self.master)
-        self.assertEqual(len(self.mx.shipped_versions()), 8)
+        self.assertEqual(len(self.mx.shipped_versions()), 9)
         up = self.mx.install_in_master(self.master)["upgrade"]
         import session28_class_texts as t28c
         new = len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES)
@@ -2139,12 +2158,41 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb = openpyxl.load_workbook(self.master)
         b23.write_data_sheets(wb, a.apply_s28_class(s27, withdrawn=True))
         wb.save(self.master)
-        self.assertEqual(len(self.mx.shipped_versions()), 8)
+        self.assertEqual(len(self.mx.shipped_versions()), 9)
         up = self.mx.install_in_master(self.master)["upgrade"]
-        self.assertEqual((up["kept"], up["added"], up["updated"]), ([], 0, 0))
+        self.assertEqual((up["kept"], up["added"], up["updated"]), ([], S29_ADDED, S29_UPDATED))   # and the class of 28 Nov
         got = b23.read_workbook(self.master)
         self.assertEqual(got["remedies"], RULES["remedies"])
         self.assertNotIn(t28c.WITHDRAWN[0][1], [r["text"] for r in got["remedies"]])
+
+    def test_upgrade_from_the_21_nov_release_brings_the_class_of_28_nov(self):
+        import apply_teacher_slides as a
+        import build_session23 as b23
+        import session29_class_texts as t
+        prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
+        s28 = a.apply_s28_class(a.apply_s27_class(a.apply_s26_class(a.apply_s25_class(a.apply_s24_class(
+            a.apply_s28_29(a.apply(prev)))))))
+        self.assertEqual(self.mx.shipped_versions()[-1], s28)
+        wb = openpyxl.load_workbook(self.master)
+        b23.write_data_sheets(wb, s28)
+        ws = wb["S23_GrahaInBhava"]
+        r = next(i for i in range(2, ws.max_row + 1) if (ws.cell(row=i, column=1).value, ws.cell(row=i, column=2).value) == ("Ketu", 4))
+        ws.cell(row=r, column=4, value="My own note on Ketu in the 4th.")
+        wb.save(self.master)
+        up = self.mx.install_in_master(self.master)["upgrade"]
+        self.assertEqual(up["kept"], [("S23_GrahaInBhava", ("Ketu", 4))])
+        self.assertEqual((up["added"], up["updated"]), (S29_ADDED, S29_UPDATED - 1))    # her Ketu-in-the-4th points wait
+        got = b23.read_workbook(self.master)
+        want = {k: v for k, v in RULES.items() if k not in ("reference", "meta")}
+        for k in ("bhava_lord_in", "aspect_meaning", "chart_readings", "graha_pair", "remedies"):
+            self.assertEqual(got[k], want[k], k)
+        mine = next(x for x in got["graha_in_bhava"] if (x["planet"], x["house"]) == ("Ketu", 4))
+        self.assertEqual(mine["extra"], ["My own note on Ketu in the 4th."])                  # kept as edited
+        self.assertEqual([x for x in got["graha_in_bhava"] if x is not mine],
+                         [x for x in want["graha_in_bhava"] if (x["planet"], x["house"]) != ("Ketu", 4)])
+        self.assertIn(t.EIGHTH_LORD_RULE, open(ROOT / "make_session23_xlsx.py", encoding="utf-8").read() + br.EIGHTH_LORD_RULE)
+        again = self.mx.install_in_master(self.master)["upgrade"]
+        self.assertEqual((again["updated"], again["added"]), (0, 0))
 
     def test_user_remedy_rows_do_not_hide_her_new_rows(self):
         # her rows join existing topics (the Moon) and a topic the user may already use (Mars): a row the user added

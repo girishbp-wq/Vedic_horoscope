@@ -951,12 +951,18 @@ class LayerTwo(unittest.TestCase):
         self.assertIsNone(next(r for r in rows if r["lord_of"] == 5)["exchange"])   # 5L Saturn in the 11th: no exchange
 
     def test_parivartana_without_her_text_is_a_blend_of_both_houses(self):
-        rows = br.bhava_bhava(RULES, br.context(0, {"Venus": 4, "Sun": 1}))       # Mesha: 2L Venus in Simha, 5L Sun in Vrishabha
+        rows = br.bhava_bhava(RULES, br.context(0, {"Venus": 5, "Mercury": 1}))   # Mesha: 2L Venus in Kanya, 6L Mercury in Vrishabha
         two = next(r for r in rows if r["lord_of"] == 2)
-        self.assertEqual((two["exchange"], two["status"]), (5, "blend"))
-        self.assertTrue(two["text"].startswith("Parivartana: the lords of the 2nd and 5th houses have exchanged signs."))
-        self.assertNotIn(5, [r["lord_of"] for r in rows])
+        self.assertEqual((two["exchange"], two["status"]), (6, "blend"))
+        self.assertTrue(two["text"].startswith("Parivartana: the lords of the 2nd and 6th houses have exchanged signs."))
+        self.assertNotIn(6, [r["lord_of"] for r in rows])
         self.assertIn(7, [r["lord_of"] for r in rows])                       # Venus also rules the 7th: no exchange there
+
+    def test_parivartana_with_her_line_for_one_direction(self):
+        import session29_class_texts as t
+        rows = br.bhava_bhava(RULES, br.context(0, {"Venus": 4, "Sun": 1}))       # Mesha: 2L Venus in Simha, 5L Sun in Vrishabha
+        two = next(r for r in rows if r["lord_of"] == 2)                      # the class of 28 Nov: the 2nd lord in the 5th
+        self.assertEqual((two["exchange"], two["status"], two["text"]), (5, "taught", dict(((a, b), x) for a, b, x in t.LORD_IN)[(2, 5)]))
 
 
 class Aspects(unittest.TestCase):
@@ -979,11 +985,20 @@ class Aspects(unittest.TestCase):
         self.assertIn("karmic responsibility", got[0])
         self.assertEqual(got[1], self.row("Saturn", None, None))
 
-    def test_venus_7th_uses_the_default(self):
-        self.assertEqual([m["text"] for m in br.aspect_meaning(RULES, "Venus", 7, 1)], [self.row("any", None, None)])
+    def test_sun_7th_uses_the_default(self):
+        self.assertEqual([m["text"] for m in br.aspect_meaning(RULES, "Sun", 7, 1)], [self.row("any", None, None)])
+
+    def test_her_general_meanings_of_the_class_of_28_nov(self):
+        # Venus, Mars, the Moon and the nodes have her meaning in place of the default (S27 p.18)
+        for planet, h in (("Venus", 7), ("Mars", 7), ("Moon", 7), ("Ketu", 7)):
+            got = [m["text"] for m in br.aspect_meaning(RULES, planet, h, 1)]
+            self.assertEqual(got, [self.row(planet, None, None)], planet)
+            self.assertTrue(got[0].startswith("In class: "), planet)
+        self.assertEqual([m["text"] for m in br.aspect_meaning(RULES, "Mars", 4)],
+                         [self.row("Mars", 4, None), self.row("Mars", None, None)])
 
     def test_rahu_counts_anticlockwise(self):
-        self.assertEqual([m["text"] for m in br.aspect_meaning(RULES, "Rahu", 9)], [self.row("any", None, None)])
+        self.assertEqual([m["text"] for m in br.aspect_meaning(RULES, "Rahu", 9)], [self.row("Rahu", None, None)])
 
     def test_layers_carry_meanings(self):
         gg = br.graha_graha(RULES, LAGNA, SIGNS)
@@ -1086,10 +1101,10 @@ class ParivartanaKeepsHerText(unittest.TestCase):
         self.assertEqual(one["text"], "\n\n".join([self.row(1, 6)["text"], self.row(1, 6, "strong")["text"], self.row(1, 6, "weak")["text"]]))
 
     def test_exchange_without_any_taught_row_is_still_a_blend(self):
-        rows = br.bhava_bhava(RULES, br.context(0, {"Venus": 4, "Sun": 1}))        # 2nd <-> 5th: no taught row either way
+        rows = br.bhava_bhava(RULES, br.context(0, {"Venus": 5, "Mercury": 1}))    # 2nd <-> 6th: no taught row either way
         two = next(r for r in rows if r["lord_of"] == 2)
-        self.assertEqual((two["exchange"], two["status"]), (5, "blend"))
-        self.assertTrue(two["text"].startswith("Parivartana: the lords of the 2nd and 5th houses"))
+        self.assertEqual((two["exchange"], two["status"]), (6, "blend"))
+        self.assertTrue(two["text"].startswith("Parivartana: the lords of the 2nd and 6th houses"))
 
 
 class MildOnlyOnMaleficLines(unittest.TestCase):
@@ -1238,7 +1253,23 @@ class ChartReadings(unittest.TestCase):
     def test_aspects_planet(self):
         c3 = br.chart_readings(RULES, _chart_ctx("S28_CHART_3"))
         hit = [x for x in c3 if x["kind"] == "aspects planet"]
-        self.assertEqual([(x["on"], x["with"]) for x in hit], [(["Rahu"], ["Venus"])])
+        self.assertEqual([(x["on"], x["with"]) for x in hit], [(["Rahu"], ["Venus"]), (["Saturn"], ["Venus"])])   # 28 Nov
+
+    def test_her_readings_of_28_nov_hold_on_the_charts_she_read(self):
+        """The class of 28 Nov 2026 read the Tula-Lagna chart (S27 Chart 2) and her Chart 3 house by house: each of her
+        new readings holds on the chart she read it from."""
+        import session29_class_texts as t
+        mine = lambda chart: {(x["kind"], x["house"], tuple(x["on"]), tuple(x["with"]))
+                              for x in br.chart_readings(RULES, _chart_ctx(chart)) if t.SOURCE in x["source"]}
+        tula, c3 = mine("S27_CHART_2"), mine("S28_CHART_3")
+        for want in (("aspects", 1, ("Moon",), ()), ("aspects", 1, ("Saturn",), ()),   # Moon and Saturn on her Lagna
+                     ("in", 7, ("Moon",), ("Rahu",)), ("aspects", 7, ("Jupiter",), ()),   # the 7th: Moon with Rahu, Jupiter
+                     ("aspects", 6, ("Rahu",), ()), ("aspects lord", 2, ("Saturn",), ())):  # Rahu's 2nd on the 6th; 2L Mars
+            self.assertIn(want, tula, want)
+        for want in (("aspects", 2, ("Mars",), ()), ("aspects", 2, ("Rahu",), ()), ("aspects", 3, ("Saturn",), ()),
+                     ("aspects", 3, ("Mars",), ()), ("aspects", 3, ("Ketu",), ()), ("aspects", 3, ("Jupiter",), ()),
+                     ("aspects planet", None, ("Saturn",), ("Venus",)), ("aspects lord", 11, ("Moon",), ())):
+            self.assertIn(want, c3, want)
 
     def test_partial_chart_no_raise(self):
         for signs in ({}, {"Moon": 3}, {"Rahu": 0, "Ketu": 6}):
@@ -1336,9 +1367,11 @@ class DignityClaims(unittest.TestCase):
         self.assertEqual((e[9]["sits_in"], e[9]["status"]), (5, "blend"))     # the 9th lord sits in the 5th, not exalted
 
     def test_parivartana_text_needs_the_12th_lord_debilitated(self):
+        import session29_class_texts as t
         e = self.bb(0, PROBE_M2)[8]                                # 12th lord Jupiter in Vrischika: a friend's sign
-        self.assertEqual((e["exchange"], e["status"]), (12, "blend"))
-        self.assertTrue(e["text"].startswith("Parivartana: the lords of the 8th and 12th"), e["text"][:80])
+        self.assertNotIn("12 th lord Mars is debilitated", e["text"])     # her S28 exchange text does not hold
+        # her line of 28 Nov for the 8th lord in the 12th holds whatever the dignity, so the exchange reads it
+        self.assertEqual((e["exchange"], e["status"], e["text"]), (12, "taught", dict(((a, b), x) for a, b, x in t.LORD_IN)[(8, 12)]))
         e = self.bb(6, PROBE_T1)[8]                                # Tula: 8th lord Venus debilitated, 12th lord Mercury not
         self.assertEqual(e["exchange"], 12)
         self.assertNotIn("12 th lord Mars is debilitated", e["text"])
@@ -1679,6 +1712,16 @@ class Session25Class(unittest.TestCase):
         self.assertEqual(br.placement(RULES, 0, 8, 8)[1],
                          "The lord sits in its own bhava, so the matters of this house are protected and strengthened.")
 
+    def test_the_8th_lord_makes_its_bhava_the_source_of_worry(self):
+        # class of 28 Nov 2026: wherever the 8th lord sits, that bhāva becomes the source of worry and tension
+        import session29_class_texts as t
+        line = br.placement(RULES, 8, 8, 12)[1]                    # Dhanu Lagna: the 8th lord Moon in the 12th (her Chart 3)
+        self.assertTrue(line.endswith(" A difficult placement. " + t.EIGHTH_LORD_RULE), line)
+        self.assertTrue(br.placement(RULES, 0, 8, 10)[1].endswith(". " + t.EIGHTH_LORD_RULE))
+        self.assertNotIn(t.EIGHTH_LORD_RULE, br.placement(RULES, 0, 7, 8)[1])
+        self.assertNotIn(t.EIGHTH_LORD_RULE, br.placement(RULES, 0, 8, 8)[1])       # in its own house: protected
+        self.assertEqual(br.EIGHTH_LORD_RULE, t.EIGHTH_LORD_RULE)
+
     def test_her_lord_in_rows_read(self):
         import session28_class_texts as t
         signs = dict(SIGNS)
@@ -1693,8 +1736,9 @@ class Session25Class(unittest.TestCase):
         conj = br.graha_graha(RULES, 0, {"Venus": 4, "Saturn": 4, "Sun": 4, "Rahu": 4, "Ketu": 10})["conjunctions"]
         rel = {(c["a"], c["b"]): c["relation"] for c in conj}
         self.assertEqual(rel[("Venus", "Saturn")], t.RELATION_FRIENDS.format(a="Venus", b="Saturn"))
-        self.assertEqual(rel[("Sun", "Saturn")], t.RELATION_ENEMIES.format(a="Sun", b="Saturn"))
-        self.assertEqual(rel[("Saturn", "Rahu")], "")                            # a node: nothing
+        import session29_class_texts as t29
+        self.assertEqual(rel[("Sun", "Saturn")], t.RELATION_ENEMIES.format(a="Sun", b="Saturn") + " " + t29.RELATION_ADD[("Sun", "Saturn")])
+        self.assertEqual(rel[("Saturn", "Rahu")], "")                            # a node, and no line of hers: nothing
         reading = br.bhava_reading(RULES, br.context(0, {"Venus": 4, "Saturn": 4}), 5)
         self.assertEqual([c["relation"] for c in reading["conjunctions"]], [rel[("Venus", "Saturn")]])
 

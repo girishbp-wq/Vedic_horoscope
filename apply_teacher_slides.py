@@ -21,6 +21,7 @@ import session25_class_texts as t25
 import session26_class_texts as t26
 import session27_class_texts as t27
 import session28_class_texts as t28c
+import session29_class_texts as t29c
 import session28_29_teacher_texts as t28
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -224,9 +225,56 @@ def apply_s28_class(rules, withdrawn=False):
     return rules
 
 
+def _add_or_extend(rows, same, new, source):
+    """`new` as a row of its own, or, when a row with its key is there (the sheet keeps one row per key), its text
+    after that row's text and `source` after that row's source."""
+    old = next((r for r in rows if same(r)), None)
+    if old is None:
+        rows.append(new)
+    else:
+        old["text"] += " " + new["text"]
+        old["source"] += "; " + source
+
+
+def apply_s29_class(rules):
+    """A copy of `rules` (as apply_s28_class() returns them) with the class of 28 Nov 2026 (Session 29): her points
+    for a planet in a bhāva after the points already there, her explanations of lords in bhāvas as new
+    S23_BhavaLordIn rows, her meaning of the aspects (after the Saturn and Jupiter rows, and new rows for Mars, Rāhu,
+    Ketu, the Moon and Venus), what she read from the charts as new S23_ChartReadings rows, her lines on three pairs
+    of planets, and her answers as tips."""
+    rules = copy.deepcopy(rules)
+    t = t29c
+    row = lambda **kw: dict(kw, status="taught", source=t.SOURCE)
+    for g in rules["graha_in_bhava"]:
+        add = t.GRAHA_IN_BHAVA_EXTRA.get((g["planet"], g["house"]))
+        if add:
+            g["extra"] = list(g.get("extra", [])) + list(add)
+            g["source"] += "; " + t.SOURCE
+    for a, b, x in t.LORD_IN:                  # a key the sheet already has (one row per key) takes her line after its own
+        _add_or_extend(rules["bhava_lord_in"], lambda r: (r["lord_of"], r["sits_in"], r["condition"], r["exchange"]) ==
+                       (a, b, "", False), dict(lord_of=a, sits_in=b, text=x, status="taught", source=t.SOURCE,
+                                               condition="", exchange=False), t.SOURCE)
+    for m in rules["aspect_meaning"]:
+        add = t.ASPECT_ADD.get((m["planet"], m["aspect"])) if m["from_house"] is None else None
+        if add:
+            m["text"] += " " + add
+            m["source"] += "; " + t.SOURCE
+    rules["aspect_meaning"] += [row(planet=p, aspect=a, from_house=None, text=x) for p, a, x in t.ASPECT_NEW]
+    for k, p, w, h, c, x in t.CHART_READINGS:
+        _add_or_extend(rules["chart_readings"], lambda r: (r["kind"], r["planet"], r["with"], r["house"], r["condition"]) ==
+                       (k, p, w, h, c), row(kind=k, planet=p, **{"with": w}, house=h, condition=c, text=x), t.SOURCE)
+    for g in rules["graha_pair"]:
+        add = t.RELATION_ADD.get((g["a"], g["b"]))
+        if add:
+            g["relation"] = (g["relation"] + " " + add).strip()
+    _insert_remedies(rules["remedies"], [dict(topic=a, text=b, source=d, houses=list(c)) for a, b, c, d in t.REMEDIES])
+    return rules
+
+
 def apply_all(previous):
     """Every release step on `previous`, in order: what session23_rules.json holds (bar the reference tables)."""
-    return apply_s28_class(apply_s27_class(apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous)))))))
+    return apply_s29_class(apply_s28_class(apply_s27_class(apply_s26_class(apply_s25_class(apply_s24_class(
+        apply_s28_29(apply(previous))))))))
 
 
 def main():

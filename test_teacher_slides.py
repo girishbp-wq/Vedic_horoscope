@@ -1,8 +1,14 @@
 """The teacher's texts from Sessions 23 (2024 deck) to 27 (python3 -m unittest -v test_teacher_slides)."""
+import json
+import pathlib
 import re
 import unittest
 
+import apply_teacher_slides
+import bhava_rules as br
 import session23_teacher_slides as ts
+
+ROOT = pathlib.Path(__file__).resolve().parent
 
 PLANETS8 = ["Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
 DECK = r"(S23-2024|S23|S24|S25|S26|S27)"
@@ -300,6 +306,110 @@ class S26ClassTexts(unittest.TestCase):
             self.assertIn("{a} and {b}", text)
         self.assertIn("smoother", self.t.RELATION_FRIENDS)
         self.assertIn("two contrasting energies", self.t.RELATION_ENEMIES)
+
+
+class S29ClassTexts(unittest.TestCase):
+    """The class of 28 Nov 2026 (Session 29): her bhāva-by-bhāva readings of real charts and her answers."""
+
+    @classmethod
+    def setUpClass(cls):
+        import session29_class_texts as t
+        cls.t = t
+
+    def test_points_add_to_the_points_already_there(self):
+        _check_points(self, self.t.GRAHA_IN_BHAVA_EXTRA)
+        r = apply_teacher_slides.apply_s29_class(self.before())
+        old = {(g["planet"], g["house"]): g for g in self.before()["graha_in_bhava"]}
+        for g in r["graha_in_bhava"]:
+            key = (g["planet"], g["house"])
+            if key in self.t.GRAHA_IN_BHAVA_EXTRA:
+                self.assertEqual(g["extra"], old[key]["extra"] + self.t.GRAHA_IN_BHAVA_EXTRA[key], key)
+                self.assertTrue(g["source"].endswith("; Class 28 Nov 2026"), key)
+            else:
+                self.assertEqual(g, old[key])
+        self.assertIn("Owns things such as a vehicle but hardly uses them", " ".join(self.t.GRAHA_IN_BHAVA_EXTRA[("Ketu", 4)]))
+
+    def test_lord_in_rows(self):
+        keys = [(a, b) for a, b, _ in self.t.LORD_IN]
+        self.assertEqual(len(keys), len(set(keys)))
+        for a, b, text in self.t.LORD_IN:
+            self.assertTrue(1 <= a <= 12 and 1 <= b <= 12, (a, b))
+            self.assertTrue(text.startswith(self.t.PREFIX) and text.endswith("."), text)
+        before, r = self.before()["bhava_lord_in"], apply_teacher_slides.apply_s29_class(self.before())["bhava_lord_in"]
+        key = lambda x: (x["lord_of"], x["sits_in"], x["condition"], x["exchange"])
+        self._added_or_extended(before, r, key, [((a, b, "", False), x) for a, b, x in self.t.LORD_IN],
+                                lambda a, b, _c, _e, x: dict(lord_of=a, sits_in=b, text=x, status="taught",
+                                                     source="Class 28 Nov 2026", condition="", exchange=False))
+        extended = {key(x) for x in r if x["source"].endswith("; Class 28 Nov 2026")}
+        self.assertEqual(extended, {(1, 12, "", False), (2, 9, "", False), (4, 7, "", False), (6, 6, "", False),
+                                    (7, 10, "", False), (9, 5, "", False)})
+
+    def test_aspect_meanings(self):
+        rows = self.before()["aspect_meaning"]
+        general = {r["planet"] for r in rows if r["aspect"] is None and r["from_house"] is None}
+        self.assertEqual(set(self.t.ASPECT_ADD), {("Saturn", None), ("Jupiter", None)})
+        self.assertTrue({p for p, _ in self.t.ASPECT_ADD} <= general)
+        self.assertFalse({p for p, _, _ in self.t.ASPECT_NEW} & general)
+        for text in list(self.t.ASPECT_ADD.values()) + [x for _, _, x in self.t.ASPECT_NEW]:
+            self.assertTrue(text.startswith("In class: ") and text.endswith("."), text)
+        r = apply_teacher_slides.apply_s29_class(self.before())
+        sat = next(x for x in r["aspect_meaning"] if (x["planet"], x["aspect"], x["from_house"]) == ("Saturn", None, None))
+        self.assertTrue(sat["text"].endswith(self.t.ASPECT_ADD[("Saturn", None)]))
+        self.assertEqual(sat["source"], "S27 p.3; Class 28 Nov 2026")
+        mars = [x for x in r["aspect_meaning"] if (x["planet"], x["aspect"]) == ("Mars", None)]
+        self.assertEqual([x["source"] for x in mars], ["Class 28 Nov 2026"])
+
+    def test_chart_readings(self):
+        kinds = {"in", "aspects", "aspects lord", "aspects planet"}
+        planets = set(br.PLANET_ORDER) | {"benefic", "malefic"}
+        for kind, planet, with_, house, cond, text in self.t.CHART_READINGS:
+            self.assertIn(kind, kinds, text)
+            self.assertIn(planet, planets, text)
+            self.assertTrue(with_ == "" or with_ in planets, text)
+            self.assertEqual(house is None, kind == "aspects planet", text)
+            self.assertEqual(cond, "", text)
+            self.assertTrue(text.startswith(self.t.PREFIX) and text.endswith("."), text)
+        before, r = self.before()["chart_readings"], apply_teacher_slides.apply_s29_class(self.before())["chart_readings"]
+        key = lambda x: (x["kind"], x["planet"], x["with"], x["house"], x["condition"])
+        self._added_or_extended(before, r, key, [((k, p, w, h, c), x) for k, p, w, h, c, x in self.t.CHART_READINGS],
+                                lambda k, p, w, h, c, x: dict(kind=k, planet=p, **{"with": w}, house=h, condition=c,
+                                                              text=x, status="taught", source="Class 28 Nov 2026"))
+        self.assertEqual({key(x) for x in r if x["source"].endswith("; Class 28 Nov 2026")},
+                         {("aspects", "Ketu", "", 3, ""), ("aspects", "Rahu", "", 6, "")})
+
+    def _added_or_extended(self, before, after, key, items, make):
+        """Her line extends the row with its key (one row per key on the sheet), or comes as a new row, in order."""
+        old = {key(x): x for x in before}
+        new = [k for k, _ in items if k not in old]
+        self.assertEqual([key(x) for x in after[len(before):]], new)
+        self.assertEqual(len(new), len(set(new)))
+        got = {key(x): x for x in after}
+        for k, text in items:
+            if k in old:
+                self.assertEqual(got[k]["text"], old[k]["text"] + " " + text, k)
+                self.assertEqual(got[k]["source"], old[k]["source"] + "; Class 28 Nov 2026", k)
+            else:
+                self.assertEqual(got[k], make(*k, text), k)
+
+    def test_relations_and_tips(self):
+        pairs = {(g["a"], g["b"]) for g in self.before()["graha_pair"]}
+        self.assertTrue(set(self.t.RELATION_ADD) <= pairs)
+        r = apply_teacher_slides.apply_s29_class(self.before())
+        rel = {(g["a"], g["b"]): g["relation"] for g in r["graha_pair"]}
+        self.assertEqual(rel[("Moon", "Rahu")], self.t.RELATION_ADD[("Moon", "Rahu")])       # it had no line
+        self.assertTrue(rel[("Sun", "Saturn")].endswith(" " + self.t.RELATION_ADD[("Sun", "Saturn")]))
+        _check_remedies(self, self.t.REMEDIES, "Class 28 Nov 2026")
+        self.assertEqual({x[0] for x in self.t.REMEDIES}, {"Tip"})
+        tips = [x["text"] for x in r["remedies"] if x["source"] == "Class 28 Nov 2026"]
+        self.assertEqual(tips, [x[1] for x in self.t.REMEDIES])
+        # not taken in: her Q&A answer that a Parivartana removes debilitation (the user's ruling of 20 Nov 2026)
+        self.assertFalse([x for x in tips if "debilitat" in x])
+
+    def before(self):
+        prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
+        a = apply_teacher_slides
+        return a.apply_s28_class(a.apply_s27_class(a.apply_s26_class(a.apply_s25_class(a.apply_s24_class(
+            a.apply_s28_29(a.apply(prev)))))))
 
 
 class S28ClassTexts(unittest.TestCase):
