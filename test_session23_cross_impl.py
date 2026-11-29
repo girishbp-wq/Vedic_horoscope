@@ -16,6 +16,7 @@ import sys
 import unittest
 
 import bhava_rules as br
+import session29_class_texts as t29
 
 ROOT = pathlib.Path(__file__).resolve().parent
 INDEX = ROOT / "index.html"
@@ -2007,7 +2008,9 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
         self.assertEqual(up["kept"], [("S23_GrahaInBhava", ("Moon", 1))])
-        self.assertEqual((up["updated"], up["added"], up["deleted"]), (102, 87, []))     # the five classes' rows
+        # the five classes' rows, then the class of 28 Nov 2026's: its new rows, and the 17 rows it changes that the
+        # earlier classes had not (the others they had changed already)
+        self.assertEqual((up["updated"], up["added"], up["deleted"]), (102 + 17, 87 + S29_ADDED, []))
         got = b23.read_workbook(self.master)
         want = {k: v for k, v in RULES.items() if k not in ("reference", "meta")}
         self.assertEqual(got["remedies"], want["remedies"])
@@ -2015,8 +2018,8 @@ class MasterWorkbookInstall(unittest.TestCase):
             key = (row["planet"], row["house"])
             if key == ("Moon", 1):
                 self.assertEqual(row["extra"], ["My own note from the class."])
-            elif key in t.GRAHA_IN_BHAVA_EXTRA:
-                self.assertEqual(row["extra"], t.GRAHA_IN_BHAVA_EXTRA[key], key)
+            elif key in t.GRAHA_IN_BHAVA_EXTRA:                              # then the class of 28 Nov's points
+                self.assertEqual(row["extra"], t.GRAHA_IN_BHAVA_EXTRA[key] + t29.GRAHA_IN_BHAVA_EXTRA.get(key, []), key)
 
     def install_s24_release(self):
         """The master as the class-of-22-Oct release left it: every data sheet, but GrahaInBhava without IfWeak and
@@ -2043,7 +2046,8 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
         self.assertEqual(up["kept"], [("S23_Remedies", ("Mars", "My own wording of her Mars remedy.", 0))])
-        self.assertEqual((up["added"], up["deleted"]), (75, [("S23_Remedies", ("Mars", hers, 0))]))   # 25 + November's 50
+        self.assertEqual((up["added"], up["deleted"]),                         # 25 + November's 50 + 28 Nov's
+                         (75 + S29_ADDED, [("S23_Remedies", ("Mars", hers, 0))]))
         wb = openpyxl.load_workbook(self.master)
         self.assertEqual([c.value for c in wb["S23_GrahaInBhava"][1]][6:8], ["IfWeak", "IfStrong"])
         self.assertEqual(wb["S23_Remedies"].cell(row=1, column=4).value, "Houses")
@@ -2055,8 +2059,9 @@ class MasterWorkbookInstall(unittest.TestCase):
         self.assertEqual([r for r in got["remedies"] if r is not mine], [r for r in want["remedies"] if r["text"] != hers])
         for row in got["graha_in_bhava"]:
             key = (row["planet"], row["house"])
-            if key in t.GRAHA_IN_BHAVA_EXTRA:
-                self.assertEqual((row["extra"], row["if_weak"]), (t.GRAHA_IN_BHAVA_EXTRA[key], t.IF_WEAK.get(key, [])))
+            if key in t.GRAHA_IN_BHAVA_EXTRA:                                # then the class of 28 Nov's points
+                self.assertEqual((row["extra"], row["if_weak"]),
+                                 (t.GRAHA_IN_BHAVA_EXTRA[key] + t29.GRAHA_IN_BHAVA_EXTRA.get(key, []), t.IF_WEAK.get(key, [])))
         again = self.mx.install_in_master(self.master)["upgrade"]
         self.assertEqual((again["updated"], again["added"]), (0, 0))
 
@@ -2086,7 +2091,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         self.assertEqual(up["kept"], [("S23_GrahaPair", ("Venus", "Saturn"))])
         import session28_class_texts as t28c
         self.assertEqual(up["added"], len(t26.REMEDIES) + len(t27.REMEDIES)
-                         + len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES))
+                         + len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED)
         wb = openpyxl.load_workbook(self.master)
         self.assertEqual(wb["S23_GrahaPair"].cell(row=1, column=7).value, "Relation")
         got = b23.read_workbook(self.master)
@@ -2114,10 +2119,10 @@ class MasterWorkbookInstall(unittest.TestCase):
         self.assertEqual(len(self.mx.shipped_versions()), 9)
         up = self.mx.install_in_master(self.master)["upgrade"]
         import session28_class_texts as t28c
-        new = len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES)
-        self.assertEqual((up["kept"], up["added"]), ([], new))                  # the class of 19 Nov's rows
+        new = len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED
+        self.assertEqual((up["kept"], up["added"]), ([], new))                  # the classes of 19 and 28 Nov's rows
         self.assertEqual(up["updated"], len(t27.REMEDIES) + len(t28c.ASPECT_ADD) + len(t28c.KARAKA_FEMALE)
-                         + len(t28c.RELATION_ADD))                                 # class 27 takes its date
+                         + len(t28c.RELATION_ADD) + S29_UPDATED)                   # class 27 takes its date
         got = b23.read_workbook(self.master)
         self.assertEqual(got["remedies"], RULES["remedies"])
         self.assertNotIn("Class 27, Nov 2026", {r["source"] for r in got["remedies"]})
@@ -2136,8 +2141,9 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
         self.assertEqual(up["kept"], [("S23_AspectMeaning", ("Mars", 8, ""))])
-        self.assertEqual(up["added"], len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES))
-        self.assertEqual(up["updated"], len(t28c.ASPECT_ADD) - 1 + len(t28c.KARAKA_FEMALE) + len(t28c.RELATION_ADD))
+        self.assertEqual(up["added"], len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED)
+        self.assertEqual(up["updated"], len(t28c.ASPECT_ADD) - 1 + len(t28c.KARAKA_FEMALE) + len(t28c.RELATION_ADD)
+                         + S29_UPDATED)                                    # the class of 28 Nov changes other rows
         got = b23.read_workbook(self.master)
         want = {k: v for k, v in RULES.items() if k not in ("reference", "meta")}
         for k in ("bhava_lord_in", "life_areas", "bhava_nature", "remedies", "graha_pair"):
@@ -2208,7 +2214,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         ws.append(["Mars", "My own Mars remedy.", "me"])
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
-        self.assertEqual((up["updated"], up["added"]), (103, 87))
+        self.assertEqual((up["updated"], up["added"]), (103 + 17, 87 + S29_ADDED))   # as from the S28-29 release, above
         self.assertEqual(sorted(k[1] for sheet, k in up["kept"] if sheet == "S23_Remedies"),
                          ["My own Mars remedy.", "My own Moon remedy."])
         got = [(r["topic"], r["text"]) for r in b23.read_workbook(self.master)["remedies"]]
