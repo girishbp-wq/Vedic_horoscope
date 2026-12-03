@@ -646,6 +646,10 @@ ol.s23-7steps > li { margin: 10px 0 14px; overflow-wrap: anywhere; }
 .s23-step-short { margin: 12px 0 6px; padding: 8px 12px; border-left: 3px solid var(--saffron); background: #fffdf7; font-size: 15px; overflow-wrap: anywhere; }
 .s23-together { margin: 4px 0 12px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
 .s23-rem-why { font-size: 13px; color: var(--muted); }
+.s23-love-check { border: 1px solid var(--line); border-left: 3px solid var(--saffron); border-radius: 8px; background: #fffdf7; padding: 10px 14px; margin: 10px 0 16px; overflow-wrap: anywhere; }
+.s23-love-verdict { margin: 4px 0 8px; font-size: 15px; }
+.s23-love-conds, .s23-love-related { padding-left: 18px; margin: 4px 0 8px; font-size: 14px; }
+.s23-love-conds > li, .s23-love-related > li { margin: 5px 0; }
 .s23-step-remedies ul.s23-remedies { padding-left: 18px; margin: 4px 0 8px; }
 .s23-step-remedies ul.s23-remedies > li { margin: 6px 0; overflow-wrap: anywhere; }
 .s23-bv-planets td, .s23-bv-planets th { white-space: nowrap; }
@@ -5788,7 +5792,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-11-29 · Class 28 Nov 2026";
+const TOOL_VERSION = "2026-12-03 · Love marriage check";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
@@ -7167,7 +7171,65 @@ function s23LifeArea(ctx, no){
     link=row.karakas.length>=2 ? s23PlanetLink(ctx, row.karakas[0], row.karakas[1]) : [];
   }
   const [supports, pressure]=s23Summary(bhavas, karakas, pac, link);
-  return {no, area:row.area, houses:row.houses.slice(), link:row.link, source:row.source, bhavas, karakas, pac, planet_link:link, supports, pressure};
+  return {no, area:row.area, houses:row.houses.slice(), link:row.link, source:row.source, bhavas, karakas, pac, planet_link:link, supports, pressure,
+    love_check: pac!==null ? s23LoveCheck(ctx, row) : null};
+}
+/* The love-marriage check (request of 3 Dec 2026): mirrors love_check() */
+const S23_LOVE_WORDS=["love affair","love marriage","love life","falls in love"], S23_CASTE_WORDS=["caste","culture","region","country"];
+const S23_LOVE_LINES=8, S23_DASHA_TIP="Her tip: a planet's effect is stronger in its daśā.";
+function s23ExtraLines(planet, house, words){
+  const row=S23.graha_in_bhava.find(g=>g.planet===planet && g.house===house);
+  if(!row) return [[], ""];
+  const lines=(row.extra||[]).slice(0, S23_LOVE_LINES).map(x=>x.split(" ").filter(Boolean).join(" "));
+  return [lines.filter(x=>words.some(w=>x.toLowerCase().includes(w))), row.source];
+}
+function s23LoveCheck(ctx, row){
+  const lg=ctx.lagna, sg=ctx.signs, [a,b]=row.houses, A=ord(a), B=ord(b);
+  const at=p=>sg[p]!==undefined ? s23HouseOf(lg, sg[p]) : null, la=s23HouseLord(lg,a), lb=s23HouseLord(lg,b);
+  const pac=s23PacLinks(ctx, a, b);
+  const d1=pac.length ? pac.join("; ") : (sg[la]!==undefined && sg[lb]!==undefined)
+    ? `The ${A} lord ${la} sits in the ${ord(at(la))} and the ${B} lord ${lb} in the ${ord(at(lb))}; no position, aspect or conjunction links them.`
+    : "The lords' signs are not known.";
+  const [p,q]=[...row.karakas, "", ""].slice(0,2), link=p && q ? s23PlanetLink(ctx, p, q) : [];
+  const d2=link.length ? link.join("; ") : (sg[p]!==undefined && sg[q]!==undefined)
+    ? `${p} sits in the ${ord(at(p))} and ${q} in the ${ord(at(q))}; neither is with or aspects the other.` : `${p}'s or ${q}'s sign is not known.`;
+  const hv=at("Venus"), d3=hv ? `Venus sits in the ${ord(hv)}.` : "Venus's sign is not known.";
+  const conditions=[{name:`The ${A} and the ${B} linked (PAC)`, met:pac.length>0, detail:d1, source:row.source},
+    {name:`${p} and ${q} combined`, met:link.length>0, detail:d2, source:row.source},
+    {name:`Venus in the ${B}`, met:hv===b, detail:d3, source:"Class 4 Nov 2026"}];
+  const related=[];
+  if(hv && hv!==b){ const [lines, src]=s23ExtraLines("Venus", hv, S23_LOVE_WORDS); for(const x of lines) related.push({text:`Venus in the ${ord(hv)}: ${x}`, source:src}); }
+  for(const n of ["Rahu","Ketu"]) if(at(n)===b){ const [lines, src]=s23ExtraLines(n, b, S23_CASTE_WORDS); for(const x of lines) related.push({text:`${n} in the ${B}: ${x}`, source:src}); }
+  if(sg.Rahu!==undefined && at("Rahu")!==b){
+    const hows=s23AspectsSign(sg, "Rahu", s23HouseSign(lg, b)) ? [`aspects the ${B}`] : [];
+    if(sg[lb]!==undefined && lb!=="Rahu"){
+      if(sg[lb]===sg.Rahu) hows.push(`is with the ${B} lord`);
+      else if(s23AspectsSign(sg, "Rahu", sg[lb])) hows.push(`aspects the ${B} lord`);
+    }
+    const m=S23.aspect_meaning.find(x=>x.planet==="Rahu" && x.aspect===null && x.from_house===null);
+    if(hows.length && m) related.push({text:`Rahu ${hows.join(" and ")}. `+m.text.split("In class: ").join(""), source:m.source});
+  }
+  const l1=s23HouseLord(lg, 1);
+  if(at(l1)===a) related.push({text:`The Lagna lord ${l1} sits in the ${A}, the house of love and romance: ${S23_LAGNA_LORD_RULE}`, source:"Class 19 Nov 2026"});
+  const maha=ctx.maha, bhukti=ctx.bhukti;
+  if(maha && bhukti){
+    const tied=(x,h)=>at(x)===h || s23HouseLord(lg,h)===x;
+    const why=x=>[a,b].flatMap(h=>[[`in the ${ord(h)}`, at(x)===h], [`lord of the ${ord(h)}`, s23HouseLord(lg,h)===x]]).filter(([,ok])=>ok).map(([w])=>w);
+    const fmt=x=>x+(why(x).length ? ` (${why(x).join(", ")})` : "");
+    if([[maha,bhukti],[bhukti,maha],[maha,maha],[bhukti,bhukti]].some(([x,y])=>tied(x,a) && tied(y,b)))
+      related.push({text:`The running daśā joins the ${A} and the ${B}: ${fmt(maha)} – ${fmt(bhukti)}. ${S23_DASHA_TIP}`, source:"Class 12 Nov 2026"});
+  }
+  const others=conditions.slice(1).filter(c=>c.met).map(c=>c.name);
+  const verdict=pac.length ? `Indicated by her main rule: the ${A} and the ${B} are linked.`
+    : others.length ? `Her main rule (the ${A} and the ${B} linked) does not hold; ${others.join("; ")}.` : "Her conditions for a love marriage do not hold.";
+  return {conditions, related, verdict};
+}
+function s23LoveCheckBox(c){
+  return `<div class="s23-love-check"><p class="s23-sub">Love marriage check</p><p class="s23-love-verdict"><strong>${_esc(c.verdict)}</strong></p>`
+    +`<ul class="s23-love-conds">${c.conditions.map(x=>`<li class="s23-love-cond" data-met="${x.met?"yes":"no"}"><span class="s23-chip ${x.met?"active":"lost"}">${x.met?"met":"not met"}</span> `
+      +`<strong>${_esc(x.name)}</strong>${s23Src(x.source)} — ${_esc(x.detail)}</li>`).join("")}</ul>`
+    +(c.related.length?`<p class="s23-sub">Related signs in her texts</p><ul class="s23-love-related">${c.related.map(x=>`<li>${_esc(x.text)}${s23Src(x.source)}</li>`).join("")}</ul>`:"")
+    +`</div>`;
 }
 function s23LifeAreas(ctx){ return S23.life_areas.map(r=>s23LifeArea(ctx, r.no)); }
 
@@ -7858,6 +7920,7 @@ function s23AreaPane(a){
   const multi=a.bhavas.length>1;
   let h=`<h4 class="pane-h">${a.no} · ${_esc(a.area)}</h4>`
     +`<p class="rnote">Ready Reckoner: ${a.houses.map(ord).join(" and ")} house${multi?"s":""} and lord${multi?"s":""} · karaka ${S23.life_areas.find(r=>r.no===a.no).karakas.join(" + ")}${s23Src(a.source)}</p>`;
+  if(a.love_check) h+=s23LoveCheckBox(a.love_check);
   h+=a.bhavas.map(b=>s23AreaBhava(b, multi)).join("");
   h+=`<ol class="s23-steps" start="6"><li><strong>The karaka.</strong> `+(a.karakas.length ? `<ul>${a.karakas.map(k=>`<li>${s23PlanetLine(k.planet)} in the ${ord(k.house)} house, ${s23RashiCell(k.sign)} · ${k.dignity} · <span class="s23-chip">${k.strength==="depends"?"strength depends":k.strength==="mixed"?"mixed — malefic aspect":k.strength}</span>`
       +(k.combust?` <span class="s23-chip lost">combust</span>`:"")+(k.retro?` <span class="section-flag flag-retro">℞ Retro</span>`:"")

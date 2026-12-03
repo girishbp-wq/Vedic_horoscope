@@ -1388,6 +1388,13 @@ class ExcelLifeAreas(unittest.TestCase):
                                gender=None, areas=areas, claims=True))
         charts.append(dict(tc.CHARTS["S28_CHART_3"], signs=dict(tc.CHARTS["S28_CHART_3"]["signs"], Sun=1),
                            birth=datetime.datetime(1985, 6, 15, 10, 0), gender="Male", areas=(1,), claims=True))
+        # the love-marriage check (3 Dec 2026), on invented charts: no 5th-7th link but Venus's love line, Rahu on the
+        # 7th and its lord, the Lagna lord in the 5th and a daśā (Jupiter–Sun) that joins them; and a 5th-7th exchange
+        # with Ketu in the 7th
+        charts.append(dict(lagna=11, signs=tb.LOVE_NO_PAC, degs=degs, retro={}, birth=datetime.datetime(1982, 3, 3, 3, 0),
+                           gender="Male", areas=(16,)))
+        charts.append(dict(lagna=0, signs=tb.LOVE_EXCHANGE, degs=degs, retro={}, birth=datetime.datetime(1982, 3, 3, 3, 0),
+                           gender="Female", areas=(16,)))
         # the Parivartana row edited in the workbook (Condition weak): its rule still follows the house pair
         charts.append(dict(lagna=0, signs=tb.PROBE_M2, degs=degs, retro={}, birth=datetime.datetime(1991, 3, 3, 3, 0),
                            gender=None, areas=(15,), claims=True, edit={"condition": "weak"}))
@@ -1463,6 +1470,21 @@ class ExcelLifeAreas(unittest.TestCase):
                     self.assertTrue(any(x["readings"] for x in step["with_lord"]), name)
         self.assertEqual(checked, 5)
 
+
+    def test_love_check_reaches_every_part(self):
+        import test_bhava_rules as tb
+        seen = []
+        for c, no, name in self.cases:
+            if no != 16 or c["signs"] not in (tb.LOVE_NO_PAC, tb.LOVE_EXCHANGE):
+                continue
+            wb = openpyxl.load_workbook(self.out / name, data_only=True)
+            got = self.mx.life_area_from_sheet(wb[self.mx.PREFIX + "LifeArea_Calc"])["love_check"]
+            seen.append(([x["met"] for x in got["conditions"]], [x["text"].split(":")[0].split(".")[0] for x in got["related"]]))
+        self.assertEqual(seen, [([False, True, False], ["Venus in the 8th", "Rahu aspects the 7th and is with the 7th lord",
+                                                      "The Lagna lord Jupiter sits in the 5th, the house of love and romance",
+                                                      "The running daśā joins the 5th and the 7th"]),
+                                ([True, False, False], ["Venus in the 5th", "Venus in the 5th", "Ketu in the 7th",
+                                                      "Rahu aspects the 7th lord"])])
 
     def test_dignity_claims_in_excel(self):
         """Her sentences that state a dignity show in Excel only when it holds, as in Python (spec 2026-10-13)."""

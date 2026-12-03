@@ -2570,6 +2570,51 @@ class SevenStepsSummary(unittest.TestCase):
         self.assertLessEqual(self.r["wide"]["scroll"], 375)
 
 
+@needs_browser
+class LoveMarriageCheckPage(unittest.TestCase):
+    """Request of 3 Dec 2026: the Love marriage area opens with her conditions, each met or not, her related lines and
+    a verdict (an invented chart: Mīna Lagna, the Lagna lord in the 5th, the 7th lord in the 8th with Venus and Rāhu)."""
+
+    SID = {"Sun": 165, "Moon": 45, "Mars": 195, "Mercury": 200, "Jupiter": 100, "Venus": 205, "Saturn": 10,
+           "Rahu": 190, "Ketu": 10}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-05-15', '06:30');
+            await pickCity('Bengaluru');
+            await generate();
+            await page.evaluate(sid => renderS23Sections(sid, 12, {retro: {Rahu: true, Ketu: true}}), SID);
+            await page.click('#reportNav button:has-text("Life areas")').catch(() => {});
+            return await page.evaluate(() => {
+              const box = document.querySelector('#s23-area-16 .s23-love-check'), t = el => el ? el.textContent : null;
+              const want = (() => { const {pbr, degs, waxing} = s23Inputs(SIDS); return s23LifeArea(s23Ctx(12, pbr, degs, waxing, s23Opts({})), 16).love_check; })();
+              return {verdict: t(box && box.querySelector('.s23-love-verdict')),
+                      rows: box ? [...box.querySelectorAll('.s23-love-cond')].map(li => [li.dataset.met, t(li)]) : null,
+                      related: box ? [...box.querySelectorAll('.s23-love-related li')].map(t) : null,
+                      others: document.querySelectorAll('.s23-area-pane:not(#s23-area-16) .s23-love-check').length,
+                      first: box ? box === document.querySelector('#s23-area-16 > :nth-child(3)') : null, want};
+            });
+        """.replace("SIDS", json.dumps(cls.SID)).replace("SID", json.dumps(cls.SID)))
+
+    def test_verdict_conditions_and_related_lines(self):
+        r, want = self.r, self.r["want"]
+        self.assertEqual(r["verdict"], want["verdict"])
+        self.assertEqual([m for m, _ in r["rows"]], ["no", "yes", "no"])
+        for (_, text), c in zip(r["rows"], want["conditions"]):
+            self.assertIn(c["name"], text)
+            self.assertIn(c["detail"], text)
+            self.assertIn(c["source"], text)
+        self.assertEqual(len(r["related"]), len(want["related"]))
+        for text, x in zip(r["related"], want["related"]):
+            self.assertIn(x["text"], text)
+        self.assertTrue(any("secret love affair" in x for x in r["related"]))
+
+    def test_only_on_the_love_marriage_area_and_first(self):
+        self.assertEqual(self.r["others"], 0)
+        self.assertTrue(self.r["first"])
+
+
 # Sidereal positions from the Swiss Ephemeris 2.10 (pyswisseph, Moshier ephemeris, calc_ut with SEFLG_SIDEREAL):
 # 60 random moments 1900-2100 in Lahiri, and Kusuma's chart (22 Feb 1975 16:30 IST) in Lahiri and KP-New, whose Mars
 # sits 57" short of Capricorn in KP-New.

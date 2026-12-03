@@ -214,6 +214,25 @@ Not taken in: her answer that a Parivartana removes the effect of debilitation (
 ruling of 20 Nov 2026 leaves out), and the yogakāraka as a role in the Daśā section — she will teach the yogas in a
 later class, so her line is a tip for now.
 
+## Love marriage check (3 Dec 2026) — one-time update
+Life areas → **Love marriage** now opens with a **Love marriage check**: each of her conditions marked met or not
+met, with what the chart shows —
+- **the 5th and the 7th linked (PAC)** — her main rule (S27 p.13): a lord in the other's house, an exchange, the
+  lords together, or a lord aspecting the other house or lord;
+- **Mercury and Ketu combined** (S27 p.13): together, or one aspecting the other;
+- **Venus in the 7th** (class of 4 Nov 2026: "an early or a love marriage");
+
+then **related signs in her texts** that hold: Venus's points when they speak of love (in the 8th, "a secret love
+affair is possible"), Rāhu's or Ketu's points in the 7th on a spouse from another caste, culture or country, Rāhu
+aspecting the 7th or with or aspecting its lord (her meaning of 28 Nov), the Lagna lord in the 5th (her rule of
+19 Nov: the focus goes there), and a running daśā whose lords sit in or rule the 5th and the 7th (her tip of 12 Nov);
+and one line: indicated by her main rule, or which of her other conditions hold, or none. The page, Python and the
+calculator agree (`S23_LifeArea_Calc`, rows 202-232).
+
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python make_session23_xlsx.py --install`. No `S23_` data row changes; it rebuilds the calculator sheets.
+3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".

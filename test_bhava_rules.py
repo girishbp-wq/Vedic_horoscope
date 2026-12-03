@@ -1014,6 +1014,86 @@ class Aspects(unittest.TestCase):
         self.assertEqual(ketu["meanings"], [m["text"] for m in br.aspect_meaning(RULES, "Ketu", 5, 6)])
 
 
+# Invented charts for the love-marriage check (request of 3 Dec 2026; no person's chart)
+LOVE_NO_PAC = {"Sun": 5, "Moon": 1, "Mars": 6, "Mercury": 6, "Jupiter": 3, "Venus": 6, "Saturn": 0, "Rahu": 6, "Ketu": 0}
+LOVE_EXCHANGE = {"Sun": 6, "Venus": 4, "Ketu": 6, "Rahu": 0, "Mercury": 7, "Moon": 2, "Mars": 9, "Jupiter": 10, "Saturn": 3}
+
+
+class LoveMarriageCheck(unittest.TestCase):
+    """Request of 3 Dec 2026: the Love marriage area says, for each of her conditions, whether it holds — the 5th and
+    7th linked (PAC, S27 p.13), Mercury and Ketu combined (S27 p.13), Venus in the 7th (class of 4 Nov 2026) — and
+    lists her related lines that hold, with a one-line verdict."""
+
+    def check(self, lagna, signs, **kw):
+        return br.life_area(RULES, br.context(lagna, signs, {}, **kw), 16)["love_check"]
+
+    def test_only_the_love_marriage_area_has_it(self):
+        ctx = br.context(0, LOVE_EXCHANGE, {})
+        self.assertEqual([a["no"] for a in br.life_areas(RULES, ctx) if a["love_check"] is not None], [16])
+
+    def test_the_main_rule_holds_with_an_exchange(self):
+        c = self.check(0, LOVE_EXCHANGE)                     # Mesha: 5L Sun in Tula, 7L Venus in Simha
+        self.assertEqual([(x["name"], x["met"], x["source"]) for x in c["conditions"]],
+                         [("The 5th and the 7th linked (PAC)", True, "S27 p.13"),
+                          ("Mercury and Ketu combined", False, "S27 p.13"),
+                          ("Venus in the 7th", False, "Class 4 Nov 2026")])
+        self.assertEqual(c["conditions"][0]["detail"],
+                         "5th lord in the 7th; 7th lord in the 5th; Exchange between the 5th and 7th lords")
+        self.assertEqual(c["conditions"][1]["detail"],
+                         "Mercury sits in the 8th and Ketu in the 7th; neither is with or aspects the other.")
+        self.assertEqual(c["conditions"][2]["detail"], "Venus sits in the 5th.")
+        self.assertEqual(c["verdict"], "Indicated by her main rule: the 5th and the 7th are linked.")
+        rel = [x["text"] for x in c["related"]]
+        row = lambda p, h: next(x for x in RULES["graha_in_bhava"] if (x["planet"], x["house"]) == (p, h))
+        love = [x for x in row("Venus", 5)["extra"] if "falls in love" in x or "love affair" in x]
+        caste = next(x for x in row("Ketu", 7)["extra"] if "caste" in x)
+        self.assertEqual(len(love), 2)                                        # her two lines of 4 Nov 2026
+        self.assertEqual(rel[:2], ["Venus in the 5th: " + x for x in love])
+        self.assertEqual(rel[2], "Ketu in the 7th: " + caste)               # her line of 12 Nov 2026
+        self.assertTrue(rel[3].startswith("Rahu aspects the 7th lord. Rāhu is desire"), rel[3])       # 28 Nov
+        self.assertEqual(len(rel), 4)
+
+    def test_no_main_rule_but_the_karakas_and_related_signs(self):
+        # Mīna: the Lagna lord Jupiter in the 5th; the 7th lord Mercury in the 8th with Venus and Rāhu; Ketu in the 2nd
+        c = self.check(11, LOVE_NO_PAC, maha="Jupiter", bhukti="Mercury")
+        self.assertEqual([x["met"] for x in c["conditions"]], [False, True, False])
+        self.assertEqual(c["conditions"][0]["detail"],
+                         "The 5th lord Moon sits in the 3rd and the 7th lord Mercury in the 8th; no position, aspect or "
+                         "conjunction links them.")
+        self.assertEqual(c["conditions"][1]["detail"], "Mercury aspects Ketu (7th aspect)")
+        self.assertEqual(c["verdict"], "Her main rule (the 5th and the 7th linked) does not hold; "
+                                       "Mercury and Ketu combined.")
+        rel = c["related"]
+        self.assertEqual([x["text"].split(":")[0].split(".")[0] for x in rel],
+                         ["Venus in the 8th", "Rahu aspects the 7th and is with the 7th lord",
+                          "The Lagna lord Jupiter sits in the 5th, the house of love and romance",
+                          "The running daśā joins the 5th and the 7th"])
+        self.assertIn("secret love affair", rel[0]["text"])
+        self.assertEqual(rel[2]["source"], "Class 19 Nov 2026")
+        self.assertEqual(rel[3]["text"], "The running daśā joins the 5th and the 7th: Jupiter (in the 5th) – Mercury "
+                                         "(lord of the 7th). Her tip: a planet's effect is stronger in its daśā.")
+        self.assertEqual(rel[3]["source"], "Class 12 Nov 2026")
+        # without a running daśā, no daśā line
+        self.assertEqual(len(self.check(11, LOVE_NO_PAC)["related"]), 3)
+
+    def test_venus_in_the_7th_alone(self):
+        c = self.check(0, {"Venus": 6, "Sun": 1, "Mercury": 1, "Ketu": 3, "Rahu": 9})
+        self.assertEqual([x["met"] for x in c["conditions"]], [False, False, True])
+        self.assertEqual(c["conditions"][2]["detail"], "Venus sits in the 7th.")
+        self.assertEqual(c["verdict"], "Her main rule (the 5th and the 7th linked) does not hold; Venus in the 7th.")
+        self.assertEqual(c["related"], [])
+
+    def test_nothing_holds(self):
+        c = self.check(0, {"Venus": 1, "Sun": 2, "Mercury": 2, "Ketu": 5, "Rahu": 11})
+        self.assertEqual([x["met"] for x in c["conditions"]], [False, False, False])
+        self.assertEqual(c["verdict"], "Her conditions for a love marriage do not hold.")
+
+    def test_unknown_signs(self):
+        c = self.check(0, {"Venus": 1})
+        self.assertEqual([x["detail"] for x in c["conditions"]],
+                         ["The lords' signs are not known.", "Mercury's or Ketu's sign is not known.", "Venus sits in the 2nd."])
+
+
 class LifeAreas(unittest.TestCase):
     """The 7-step method for the 16 Ready Reckoner areas (S27 pp.5-16)."""
 
@@ -1026,7 +1106,7 @@ class LifeAreas(unittest.TestCase):
         for a in got:
             self.assertEqual([b["house"] for b in a["bhavas"]], a["houses"])
             self.assertEqual(sorted(a), sorted(["no", "area", "houses", "link", "source", "bhavas", "karakas", "pac",
-                                                "planet_link", "supports", "pressure"]))
+                                                "planet_link", "supports", "pressure", "love_check"]))
 
     def test_foreign_travel_has_two_bhavas_and_rahu(self):
         a = br.life_area(RULES, self.ctx(), 15)

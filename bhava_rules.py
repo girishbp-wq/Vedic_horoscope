@@ -1141,7 +1141,98 @@ def life_area(rules, ctx, no):
         link = planet_link(rules, ctx, *row["karakas"][:2]) if len(row["karakas"]) >= 2 else []
     supports, pressure = _summary(bhavas, karakas, pac, link)
     return {"no": no, "area": row["area"], "houses": list(row["houses"]), "link": row["link"], "source": row["source"],
-            "bhavas": bhavas, "karakas": karakas, "pac": pac, "planet_link": link, "supports": supports, "pressure": pressure}
+            "bhavas": bhavas, "karakas": karakas, "pac": pac, "planet_link": link, "supports": supports, "pressure": pressure,
+            "love_check": love_check(rules, ctx, row) if pac is not None else None}
+
+
+# The love-marriage check (request of 3 Dec 2026): her conditions, each met or not, and her related lines that hold
+LOVE_WORDS = ("love affair", "love marriage", "love life", "falls in love")      # a Venus line that speaks of love
+CASTE_WORDS = ("caste", "culture", "region", "country")                         # a node's 7th-house line on the spouse
+LOVE_LINES = 8                                                                   # lines read from an Extra cell
+VENUS_7TH_SOURCE, LAGNA_LORD_SOURCE, DASHA_TIP_SOURCE = "Class 4 Nov 2026", "Class 19 Nov 2026", "Class 12 Nov 2026"
+DASHA_TIP = "Her tip: a planet's effect is stronger in its daśā."
+
+
+def _extra_lines(rules, planet, house, words):
+    """The lines of her Extra points for `planet` in `house` that contain one of `words` (any case), with the row's
+    source. Spaces are tidied as Excel's TRIM does, and only the first LOVE_LINES lines are read, as on the sheet."""
+    row = next((g for g in rules["graha_in_bhava"] if (g["planet"], g["house"]) == (planet, house)), None)
+    if row is None:
+        return [], ""
+    lines = [" ".join(w for w in x.split(" ") if w) for x in row.get("extra", [])[:LOVE_LINES]]
+    return [x for x in lines if any(w in x.lower() for w in words)], row["source"]
+
+
+def love_check(rules, ctx, row):
+    """Love marriage (S27 p.13): her three conditions — the two houses linked (PAC), the two karakas combined, Venus in
+    the 7th (class of 4 Nov 2026) — each with whether it holds and what the chart shows; her related lines that hold
+    (Venus's line on love, a node's line on a spouse from another caste or culture, Rahu on the 7th or its lord, the
+    Lagna lord in the 5th, a running daśā that joins the two houses); and a one-line verdict."""
+    lagna, sg = ctx["lagna"], ctx["signs"]
+    a, b = row["houses"]
+    A, B = ordinal(a), ordinal(b)
+    at = lambda p: house_of(lagna, sg[p]) if p in sg else None
+    la, lb = house_lord(rules, lagna, a), house_lord(rules, lagna, b)
+    pac = pac_links(rules, ctx, a, b)
+    if pac:
+        d1 = "; ".join(pac)
+    elif la in sg and lb in sg:
+        d1 = (f"The {A} lord {la} sits in the {ordinal(at(la))} and the {B} lord {lb} in the {ordinal(at(lb))}; "
+              "no position, aspect or conjunction links them.")
+    else:
+        d1 = "The lords' signs are not known."
+    p, q = (list(row["karakas"]) + ["", ""])[:2]
+    link = planet_link(rules, ctx, p, q) if p and q else []
+    if link:
+        d2 = "; ".join(link)
+    elif p in sg and q in sg:
+        d2 = f"{p} sits in the {ordinal(at(p))} and {q} in the {ordinal(at(q))}; neither is with or aspects the other."
+    else:
+        d2 = f"{p}'s or {q}'s sign is not known."
+    hv = at("Venus")
+    d3 = f"Venus sits in the {ordinal(hv)}." if hv else "Venus's sign is not known."
+    conditions = [dict(name=f"The {A} and the {B} linked (PAC)", met=bool(pac), detail=d1, source=row["source"]),
+                  dict(name=f"{p} and {q} combined", met=bool(link), detail=d2, source=row["source"]),
+                  dict(name=f"Venus in the {B}", met=hv == b, detail=d3, source=VENUS_7TH_SOURCE)]
+    related = []
+    if hv and hv != b:
+        lines, src = _extra_lines(rules, "Venus", hv, LOVE_WORDS)
+        related += [dict(text=f"Venus in the {ordinal(hv)}: {x}", source=src) for x in lines]
+    for n in ("Rahu", "Ketu"):
+        if at(n) == b:
+            lines, src = _extra_lines(rules, n, b, CASTE_WORDS)
+            related += [dict(text=f"{n} in the {B}: {x}", source=src) for x in lines]
+    if "Rahu" in sg and at("Rahu") != b:
+        hows = [f"aspects the {B}"] if _aspects_sign(rules, sg, "Rahu", house_sign(lagna, b)) else []
+        if lb in sg and lb != "Rahu":
+            if sg[lb] == sg["Rahu"]:
+                hows.append(f"is with the {B} lord")
+            elif _aspects_sign(rules, sg, "Rahu", sg[lb]):
+                hows.append(f"aspects the {B} lord")
+        m = next((x for x in rules["aspect_meaning"] if (x["planet"], x["aspect"], x["from_house"]) == ("Rahu", None, None)), None)
+        if hows and m:
+            related.append(dict(text=f"Rahu {' and '.join(hows)}. " + m["text"].replace("In class: ", ""), source=m["source"]))
+    l1 = house_lord(rules, lagna, 1)
+    if at(l1) == a:
+        related.append(dict(text=f"The Lagna lord {l1} sits in the {A}, the house of love and romance: {LAGNA_LORD_RULE}",
+                            source=LAGNA_LORD_SOURCE))
+    maha, bhukti = ctx.get("maha"), ctx.get("bhukti")
+    if maha and bhukti:
+        tied = lambda x, h: at(x) == h or house_lord(rules, lagna, h) == x
+        why = lambda x: [w for h in (a, b) for w, ok in ((f"in the {ordinal(h)}", at(x) == h),
+                                                        (f"lord of the {ordinal(h)}", house_lord(rules, lagna, h) == x)) if ok]
+        fmt = lambda x: x + (f" ({', '.join(why(x))})" if why(x) else "")
+        if any(tied(x, a) and tied(y, b) for x, y in ((maha, bhukti), (bhukti, maha), (maha, maha), (bhukti, bhukti))):
+            related.append(dict(text=f"The running daśā joins the {A} and the {B}: {fmt(maha)} – {fmt(bhukti)}. {DASHA_TIP}",
+                                source=DASHA_TIP_SOURCE))
+    if pac:
+        verdict = f"Indicated by her main rule: the {A} and the {B} are linked."
+    elif any(c["met"] for c in conditions[1:]):
+        verdict = (f"Her main rule (the {A} and the {B} linked) does not hold; "
+                   + "; ".join(c["name"] for c in conditions[1:] if c["met"]) + ".")
+    else:
+        verdict = "Her conditions for a love marriage do not hold."
+    return {"conditions": conditions, "related": related, "verdict": verdict}
 
 
 def life_areas(rules, ctx):

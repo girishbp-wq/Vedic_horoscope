@@ -105,7 +105,11 @@ KARAKA_ROW0 = BLOCK_ROW0 + 2 * BLOCK_ROWS + 1
 KLINE_ROW0, KLINE_ROWS = KARAKA_ROW0 + 3, 7  # per karaka: in a Dusthana, aspected by each of 5 malefics, strong / weak
 PAC_ROW0 = KLINE_ROW0 + 2 * KLINE_ROWS + 1
 LINK_ROW0 = PAC_ROW0 + 9
-LR_ROW0 = LINK_ROW0 + 6                      # LifeArea_Calc: running counts of the readings per house, one row per reading
+LOVE_ROW0 = LINK_ROW0 + 4                    # LifeArea_Calc: the love-marriage check (3 Dec 2026): her three conditions,
+LOVE_REL_ROW0 = LOVE_ROW0 + 3                # then her related lines: Venus's, Rahu's and Ketu's points (8 rows each),
+LOVE_REL_ROWS = 3 * br.LOVE_LINES + 3        # Rahu on the 7th or its lord, the Lagna lord in the 5th, the running daśā
+LOVE_VERDICT_ROW = LOVE_REL_ROW0 + LOVE_REL_ROWS
+LR_ROW0 = LOVE_VERDICT_ROW + 2               # LifeArea_Calc: running counts of the readings per house, one row per reading
 SUPPORT_COL, PRESSURE_COL = 19, 20
 
 HEAD_FILL = PatternFill("solid", fgColor="6B1D2B")
@@ -1345,10 +1349,109 @@ def _life_area_sheet(ws, rules):
         cell(r, 1, "link")
         cell(r, 2, f'=IF({on},IF({cond},{text},""),"")')
         cell(r, SUPPORT_COL, f'=$B{r}&""')
+    _love_check_rows(ws, a, b, A, Bo, lords, hits_sign, sign_of_house)
     for c in range(3, 19):
         ws.column_dimensions[L(c)].width = 18
     for c in (SUPPORT_COL, PRESSURE_COL):
         ws.column_dimensions[L(c)].width = 40
+
+
+def _love_check_rows(ws, a, b, A, Bo, lords, hits_sign, sign_of_house):
+    """The love-marriage check (request of 3 Dec 2026) — equal to bhava_rules.love_check: her three conditions (rows
+    LOVE_ROW0…: name, met, detail, source), her related lines that hold (LOVE_REL_ROW0…: text, source; helper cells in
+    columns F-H) and the verdict (LOVE_VERDICT_ROW)."""
+    cell = lambda r, c, v: ws.cell(row=r, column=c, value=v)
+    hf = _hf
+    on = f'AND($B$6="PAC",{b}<>"")'
+    hh = lambda x: hf(H_HOUSE, x)
+    known = lambda x: f"ISNUMBER({hf(H_SIGN, x)})"
+    la, lb, l1 = f"INDEX({lords},{a})", f"INDEX({lords},{b})", f"INDEX({lords},1)"
+    c1, c2, c3 = LOVE_ROW0, LOVE_ROW0 + 1, LOVE_ROW0 + 2
+    join = lambda rows: "MID(" + "&".join(f'IF($B${r}<>"","; "&$B${r},"")' for r in rows) + ",3,999)"
+    # 1 · the two houses linked (PAC, S27 p.13)
+    cell(c1, 2, f'=IF({on},"The "&{A}&" and the "&{Bo}&" linked (PAC)","")')
+    cell(c1, 3, f'=IF({on},SUMPRODUCT(--(LEN($B${PAC_ROW0}:$B${PAC_ROW0 + 7})>0))>0,FALSE)')
+    cell(c1, 4, (f'=IF({on},IF($C${c1},{join(range(PAC_ROW0, PAC_ROW0 + 8))},IF(AND({known(la)},{known(lb)}),'
+                 f'"The "&{A}&" lord "&{la}&" sits in the "&{_ord(hh(la))}&" and the "&{Bo}&" lord "&{lb}&" in the "&{_ord(hh(lb))}'
+                 f'&"; no position, aspect or conjunction links them.","The lords"&CHAR(39)&" signs are not known.")),"")'))
+    cell(c1, 5, f'=IF({on},$B$7,"")')
+    # 2 · the two karakas combined (S27 p.13)
+    pp, qq = "$B$12", "$B$13"
+    cell(c2, 2, f'=IF({on},{pp}&" and "&{qq}&" combined","")')
+    cell(c2, 3, f'=IF({on},SUMPRODUCT(--(LEN($B${LINK_ROW0}:$B${LINK_ROW0 + 2})>0))>0,FALSE)')
+    cell(c2, 4, (f'=IF({on},IF($C${c2},{join(range(LINK_ROW0, LINK_ROW0 + 3))},IF(AND({pp}<>"",{qq}<>"",{known(pp)},{known(qq)}),'
+                 f'{pp}&" sits in the "&{_ord(hh(pp))}&" and "&{qq}&" in the "&{_ord(hh(qq))}&"; neither is with or aspects the other.",'
+                 f'{pp}&CHAR(39)&"s or "&{qq}&CHAR(39)&"s sign is not known.")),"")'))
+    cell(c2, 5, f'=IF({on},$B$7,"")')
+    # 3 · Venus in the 7th (class of 4 Nov 2026)
+    hv = hh('"Venus"')
+    cell(c3, 2, f'=IF({on},"Venus in the "&{Bo},"")')
+    cell(c3, 3, f'=IF({on},IF({known(chr(34) + "Venus" + chr(34))},{hv}={b},FALSE),FALSE)')
+    cell(c3, 4, f'=IF({on},IF({known(chr(34) + "Venus" + chr(34))},"Venus sits in the "&{_ord(hv)}&".","Venus"&CHAR(39)&"s sign is not known."),"")')
+    cell(c3, 5, f'=IF({on},"{br.VENUS_7TH_SOURCE}","")')
+    for r in (c1, c2, c3):
+        cell(r, 1, "love condition")
+    # related lines: a planet's Extra points (looked up once per group in F/G, split into lines in H)
+    gib = lambda c: f"S23_GrahaInBhava!${c}$2:${c}$400"
+    has = lambda words, x: "OR(" + ",".join(f'ISNUMBER(SEARCH("{w}",{x}))' for w in words) + ")"
+    groups = [('"Venus"', hv, f'AND({known(chr(34) + "Venus" + chr(34))},{hv}<>{b})', br.LOVE_WORDS, f'"Venus in the "&{_ord(hv)}&": "')]
+    for n in ("Rahu", "Ketu"):
+        hn = hh(f'"{n}"')
+        groups.append((f'"{n}"', b, f'IF({known(chr(34) + n + chr(34))},{hn}={b},FALSE)', br.CASTE_WORDS, f'"{n} in the "&{Bo}&": "'))
+    for g, (planet, house, cond, words, prefix) in enumerate(groups):
+        r0 = LOVE_REL_ROW0 + g * br.LOVE_LINES
+        row_no = f"SUMPRODUCT(({gib('A')}={planet})*({gib('B')}={house})*ROW({gib('A')}))"
+        cell(r0, 6, f'=IF({on},IF({cond},{row_no},0),0)')
+        cell(r0, 7, f'=IF($F${r0}>0,INDEX(S23_GrahaInBhava!$D:$D,$F${r0})&"","")')
+        src = f'IF($F${r0}>0,INDEX(S23_GrahaInBhava!$F:$F,$F${r0})&"","")'
+        for j in range(br.LOVE_LINES):
+            r = r0 + j
+            G = f"$G${r0}"
+            cell(r, 1, "love related")
+            cell(r, 8, f'=TRIM(MID(SUBSTITUTE({G},CHAR(10),REPT(" ",LEN({G}))),{j}*LEN({G})+1,LEN({G})))')
+            cell(r, 2, f'=IF(AND($H${r}<>"",{has(words, f"$H${r}")}),{prefix}&$H${r},"")')
+            cell(r, 3, f'=IF($B${r}<>"",{src},"")')
+    # Rahu aspecting the 7th, or with or aspecting its lord (class of 28 Nov 2026)
+    r = LOVE_REL_ROW0 + 3 * br.LOVE_LINES
+    rahu = '"Rahu"'
+    am = lambda c: f"S23_AspectMeaning!${c}$2:${c}$300"
+    lb_ok = f'AND({known(lb)},{lb}<>"Rahu")'
+    hows = (f'MID(IF({hits_sign(rahu, sign_of_house(b))}," and aspects the "&{Bo},"")'
+            f'&IF({lb_ok},IF({hf(H_SIGN, lb)}={hf(H_SIGN, rahu)}," and is with the "&{Bo}&" lord",'
+            f'IF({hits_sign(rahu, hf(H_SIGN, lb))}," and aspects the "&{Bo}&" lord","")),""),6,999)')
+    cell(r, 1, "love related")
+    cell(r, 8, f'=IF({on},IF({known(rahu)},IF({hh(rahu)}<>{b},{hows},""),""),"")')
+    cell(r, 6, f'=SUMPRODUCT(({am("A")}="Rahu")*({am("B")}="")*({am("C")}="")*ROW({am("A")}))')
+    cell(r, 2, f'=IF(AND($H${r}<>"",$F${r}>0),"Rahu "&$H${r}&". "&SUBSTITUTE(INDEX(S23_AspectMeaning!$D:$D,$F${r}),"In class: ",""),"")')
+    cell(r, 3, f'=IF($B${r}<>"",INDEX(S23_AspectMeaning!$F:$F,$F${r})&"","")')
+    # the Lagna lord in the 5th (class of 19 Nov 2026)
+    r += 1
+    cell(r, 1, "love related")
+    cell(r, 2, (f'=IF({on},IF({known(l1)},IF({hh(l1)}={a},"The Lagna lord "&{l1}&" sits in the "&{A}'
+                f'&", the house of love and romance: {br.LAGNA_LORD_RULE}",""),""),"")'))
+    cell(r, 3, f'=IF($B${r}<>"","{br.LAGNA_LORD_SOURCE}","")')
+    # the running daśā joins the two houses (her tip of 12 Nov 2026)
+    r += 1
+    dc = PREFIX + "Dasha_Calc"
+    m, k = f"{dc}!$B${DASHA_CUR_ROW}", f"{dc}!$B${DASHA_CUR_ROW + 1}"
+    tied = lambda x, h: f'OR({hh(x)}={h},INDEX({lords},{h})={x})'
+    why = lambda x: (f'MID(IF({hh(x)}={a},", in the "&{A},"")&IF(INDEX({lords},{a})={x},", lord of the "&{A},"")'
+                     f'&IF({hh(x)}={b},", in the "&{Bo},"")&IF(INDEX({lords},{b})={x},", lord of the "&{Bo},""),3,999)')
+    joined = (f"OR(AND({tied(m, a)},{tied(k, b)}),AND({tied(k, a)},{tied(m, b)}),AND({tied(m, a)},{tied(m, b)}),"
+              f"AND({tied(k, a)},{tied(k, b)}))")
+    cell(r, 1, "love related")
+    cell(r, 6, f'=IF(AND({on},{dc}!$B${DASHA_CUR_ROW + 3}),{why(m)},"")')
+    cell(r, 7, f'=IF(AND({on},{dc}!$B${DASHA_CUR_ROW + 3}),{why(k)},"")')
+    cell(r, 2, (f'=IF(AND({on},{dc}!$B${DASHA_CUR_ROW + 3}),IF({joined},"The running daśā joins the "&{A}&" and the "&{Bo}&": "'
+                f'&{m}&IF($F${r}<>""," ("&$F${r}&")","")&" – "&{k}&IF($G${r}<>""," ("&$G${r}&")","")&". {br.DASHA_TIP}",""),"")'))
+    cell(r, 3, f'=IF($B${r}<>"","{br.DASHA_TIP_SOURCE}","")')
+    # the verdict
+    v = LOVE_VERDICT_ROW
+    cell(v, 1, "love verdict")
+    cell(v, 2, (f'=IF({on},IF($C${c1},"Indicated by her main rule: the "&{A}&" and the "&{Bo}&" are linked.",'
+                f'IF(OR($C${c2},$C${c3}),"Her main rule (the "&{A}&" and the "&{Bo}&" linked) does not hold; "'
+                f'&MID(IF($C${c2},"; "&$B${c2},"")&IF($C${c3},"; "&$B${c3},""),3,999)&".",'
+                f'"Her conditions for a love marriage do not hold.")),"")'))
 
 
 def life_area_from_sheet(ws):
@@ -1412,8 +1515,16 @@ def life_area_from_sheet(ws):
             pressure.append(txt(r, PRESSURE_COL))
     pac = [txt(PAC_ROW0 + i, 2) for i in range(8) if txt(PAC_ROW0 + i, 2)] if link == "PAC" else None
     plink = [txt(LINK_ROW0 + i, 2) for i in range(3) if txt(LINK_ROW0 + i, 2)] if link == "PAC" else None
+    love = None
+    if link == "PAC":
+        love = {"conditions": [dict(name=txt(r, 2), met=yes(r, 3), detail=txt(r, 4), source=txt(r, 5))
+                               for r in range(LOVE_ROW0, LOVE_ROW0 + 3)],
+                "related": [dict(text=txt(r, 2), source=txt(r, 3)) for r in range(LOVE_REL_ROW0, LOVE_REL_ROW0 + LOVE_REL_ROWS)
+                            if txt(r, 2)],
+                "verdict": txt(LOVE_VERDICT_ROW, 2)}
     return {"no": num(4, 2), "area": txt(2, 2), "houses": houses, "link": link, "source": txt(7, 2), "bhavas": bhavas,
-            "karakas": karakas, "pac": pac, "planet_link": plink, "supports": supports, "pressure": pressure}
+            "karakas": karakas, "pac": pac, "planet_link": plink, "supports": supports, "pressure": pressure,
+            "love_check": love}
 
 
 def _bv_pasp_rows(rules):
