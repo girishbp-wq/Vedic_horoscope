@@ -3126,3 +3126,98 @@ class YogasPage(unittest.TestCase):
     def test_fits_a_phone_and_waits_for_a_chart(self):
         self.assertLessEqual(self.r["width"], 390)
         self.assertIn("Lagna", self.r["empty"])
+
+
+@needs_browser
+class MuhurtaS31(unittest.TestCase):
+    """Her Muhūrta class of 2024 (S31, 26/09/2024) on the Muhūrta pane: for the chosen day and place, the tithi at
+    sunrise with her group, lord and uses and whether it suits a muhūrta; kṣaya and vṛddhi tithis (her examples of
+    4 Jan and 14 May 2021); the weekday; her notes on the day's star; Tārā bala and Chandra bala (Chandrāṣṭama) from
+    the birth star and sign; Uttarāyaṇa or Dakṣiṇāyana."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await pickCurCity('Bengaluru');
+            await page.fill('#f-curdate', '2021-01-04');
+            await page.dispatchEvent('#f-curdate', 'change');
+            await setBirth('1990-05-15', '06:30');
+            await pickCity('Bengaluru');
+            await generate();
+            const out = {};
+            out.days = await page.evaluate(() => {
+              const c = CITIES.find(x => x[0] === 'Bengaluru');
+              const day = (y, m, d, j) => s31Day(c, y, m, d, j, 'lahiri');
+              return {jan4: day(2021, 1, 4, null), jan5: day(2021, 1, 5, null), may14: day(2021, 5, 14, null),
+                      may15: day(2021, 5, 15, null), magha: day(2022, 10, 21, {nak: 20, rashi: 9}),
+                      ashtama: day(2022, 10, 21, {nak: 20, rashi: 10})};
+            });
+            out.tithis = await page.evaluate(() => Array.from({length: 30}, (_, i) => s31Tithi(i + 1)));
+            out.panchanga = await page.evaluate(() => { computeMhPanchanga(); return document.getElementById('mh-panchanga').textContent; });
+            out.pane = await page.evaluate(() => document.getElementById('pane-muhurta').textContent);
+            return out;
+        """)
+        cls.d = cls.r["days"]
+
+    def test_her_kshaya_example(self):
+        """S31 p.16: on 4 Jan 2021 Shashthi began after sunrise and ended before the next one — avoid that day."""
+        jan4, jan5 = self.d["jan4"], self.d["jan5"]
+        self.assertEqual(jan4["tithi"]["name"], "Krishna Panchami")
+        self.assertEqual(jan4["kshaya"], "Krishna Shashthi")
+        self.assertFalse(jan4["vriddhi"])
+        self.assertEqual((jan5["tithi"]["name"], jan5["kshaya"], jan5["vriddhi"]), ("Krishna Saptami", None, False))
+
+    def test_her_vriddhi_example(self):
+        """S31 p.16: Tritiya began before sunrise on 14 May 2021 and ended after the sunrise of the 15th."""
+        for day in ("may14", "may15"):
+            self.assertEqual(self.d[day]["tithi"]["name"], "Shukla Tritiya", day)
+            self.assertTrue(self.d[day]["vriddhi"], day)
+            self.assertIsNone(self.d[day]["kshaya"], day)
+
+    def test_her_tithi_table(self):
+        """S31 pp.12-17: five groups with their lords; suitable tithis, and the Kṛṣṇa ones she does not prefer."""
+        t = self.r["tithis"]
+        self.assertEqual([x["num"] for x in t if x["suitable"]], [2, 3, 5, 7, 10, 13, 15, 17, 18, 20])
+        self.assertEqual([(x["group"], x["lord"]) for x in t[:5]], [("Nanda", "Venus"), ("Bhadra", "Mercury"),
+                                                                    ("Jaya", "Mars"), ("Rikta", "Saturn"),
+                                                                    ("Poorna", "Jupiter")])
+        self.assertEqual([x["group"] for x in t[5:10]], ["Nanda", "Bhadra", "Jaya", "Rikta", "Poorna"])
+        self.assertEqual((t[29]["name"], t[29]["group"]), ("Amavasya", "Poorna"))
+        self.assertEqual((t[14]["name"], t[14]["suitable"]), ("Shukla Purnima", True))
+        for n in (22, 25, 28):
+            self.assertFalse(t[n - 1]["suitable"])
+            self.assertIn("weak in Kṛṣṇa Pakṣa", t[n - 1]["why"])
+        self.assertIn("Dwitiya of Shukla Pakṣa", t[1]["why"])
+        self.assertIn("marriage", t[1]["uses"])
+
+    def test_weekday_and_ayana(self):
+        """S31 p.19 (Wednesday to Friday auspicious, Monday average, the rest not) and p.5 (Uttarāyaṇa)."""
+        d = self.d
+        self.assertEqual([(d[k]["weekday"], d[k]["vara"]) for k in ("jan4", "may14", "magha")],
+                         [("Monday", "average"), ("Friday", "auspicious"), ("Friday", "auspicious")])
+        self.assertEqual([d[k]["ayana"]["name"] for k in ("jan4", "may14", "magha")],
+                         ["Dakṣiṇāyana", "Uttarāyaṇa", "Dakṣiṇāyana"])
+        self.assertTrue(d["may14"]["ayana"]["good"])
+
+    def test_star_tara_and_chandra(self):
+        """S31 p.22 (Ketu stars excellent, Venus stars not good), p.26 (Pūrvāṣāḍhā to Maghā is Parama Mitra) and
+        pp.30-31 (Dhanur to Simha counts 9: no Chandra bala; from Makara it is the 8th, Chandrāṣṭama)."""
+        m = self.d["magha"]
+        self.assertEqual((m["star"]["name"], m["star"]["lord"], m["star"]["good"]), ("Magha", "Ketu", True))
+        self.assertIn("excellent", m["star"]["note"])
+        jan4 = self.d["jan4"]["star"]
+        self.assertEqual((jan4["name"], jan4["lord"], jan4["good"]), ("Purva Phalguni", "Venus", False))
+        self.assertEqual((m["tara"]["count"], m["tara"]["name"], m["tara"]["good"]), (18, "Parama Mitra", True))
+        self.assertEqual((m["chandra"]["count"], m["chandra"]["kind"]), (9, "none"))
+        a = self.d["ashtama"]["chandra"]
+        self.assertEqual((a["count"], a["kind"]), (8, "chandrashtama"))
+        self.assertIsNone(self.d["jan4"]["chandra"])
+
+    def test_on_the_pane(self):
+        pan, pane = self.r["panchanga"], self.r["pane"]
+        for part in ("Her Muhūrta checks", "Kṣaya tithi", "Krishna Shashthi", "Krishna Panchami", "Monday", "average",
+                     "Dakṣiṇāyana", "Chandra bala", "Tārā bala", "S31"):
+            self.assertIn(part, pan)
+        for part in ("Tithis for a muhūrta", "Nanda", "ceremonies of gods", "Wednesday, Thursday and Friday",
+                     "Bharani, Purva Phalguni and Purva Ashadha", "Chandrāṣṭama"):
+            self.assertIn(part, pane)

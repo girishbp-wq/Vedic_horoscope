@@ -6297,6 +6297,9 @@ function computeMhPanchanga(){
   h+=`<tr><td>Gulika Kāla</td><td>${seg(GULIKA_PART[w])}</td><td>Neutral to inauspicious</td></tr>`;
   h+=`</tbody></table>`;
   h+=`<p class="rnote">Sunrise/sunset by the NOAA algorithm for the selected city, shown in that city's local clock time (${_esc(fmtUtcOffset(tz))}, daylight saving included). The daytime is split into eight equal parts for Rāhu Kāla, Yamaganda and Gulika; Abhijit is the 8th of the 15 day-muhūrtas — solar noon ± one-thirtieth of the day length. Accurate to within a few minutes — for a precise muhūrta confirm against a local pañcāṅga.</p>`;
+  try{ const ay=(document.getElementById("f-ayanamsa")||{}).value||"lahiri";
+    const janma=(currentChart&&currentChart.chart)?{nak:janmaNakIndex(),rashi:rashiOf(currentChart.chart.sidereal.Moon).n}:null;
+    h+=s31DayHtml(s31Day(c,y,mo,d,janma,ay)); }catch(e){ console.warn('s31',e); }
   box.innerHTML=h;
 }
 
@@ -6351,6 +6354,122 @@ function computeChoghadiya(){
   box.innerHTML=h;
 }
 
+/* ===== Her Muhūrta class of 2024 (S31, 26/09/2024): tithi groups, kṣaya and vṛddhi tithis, vāra, her notes on the
+   stars, Chandra bala and the ayana — for the day and place picked as the current location ===== */
+const S31_TITHI_GROUPS = [   // S31 pp.12-14: by the tithi's place in its pakṣa (1, 6, 11 Nanda … 5, 10, 15 Poorna)
+  { n:"Nanda",  m:"Happiness",  lord:"Venus",
+    uses:"ceremonies of gods or household ceremonies, furnishing, decoration, singing, dancing, agricultural acts, putting on new clothes or ornaments, or using other articles of comfort and luxury" },
+  { n:"Bhadra", m:"Prosperity", lord:"Mercury",
+    uses:"marriage, vehicle purchase, travels, learning arts and crafts, taking an oath for any higher position" },
+  { n:"Jaya",   m:"Victory",    lord:"Mars",
+    uses:"war, preparing weapons, starting a quarrel, litigation, eviction from property, medicines, trades" },
+  { n:"Rikta",  m:"Emptiness",  lord:"Saturn",
+    uses:"acts of violence, giving poison, killing, cheating, bluffing, harming others" },
+  { n:"Poorna", m:"Complete",   lord:"Jupiter",
+    uses:"marriage, travel, shāntikaraṇa, puṣṭikaraṇa, starting the construction of houses and buildings, getting vehicles; on Amāvāsyā, pitṛ karma" }
+];
+const S31_VARA = ["inauspicious","average","inauspicious","auspicious","auspicious","auspicious","inauspicious"];   // Sun … Sat (S31 p.19)
+const S31_STAR_NOTES = {     // S31 p.22, by the star's lord
+  Venus:  { good:false, text:"All Venus stars (Bharani, Purva Phalguni and Purva Ashadha) are not good for Muhūrta." },
+  Saturn: { good:true,  text:"All Saturn stars (Pushya, Anuradha and Uttara Bhadrapada) are good for Muhūrta; Pushya is good for all muhūrtas except marriage." },
+  Mars:   { good:true,  text:"All Mars stars (Mrigashira, Chitra and Dhanishta) are good for Muhūrta." },
+  Ketu:   { good:true,  text:"All Ketu stars (Ashwini, Magha and Mula) are excellent for Muhūrta." }
+};
+const S31_CHANDRA_GOOD = [1,3,6,7,10,11];   // S31 p.30: counted from the Janma Rāśi; the 8th is Chandrāṣṭama
+function s31Tithi(n){        // n = 1..30
+  const half = ((n - 1) % 15) + 1, shukla = n <= 15, g = S31_TITHI_GROUPS[(half - 1) % 5];
+  const name = n === 30 ? "Amavasya" : (shukla ? "Shukla " : "Krishna ") + TITHI_NAMES[half - 1];
+  let suitable = false, why = "Not among her tithis for a muhūrta (S31 pp.12, 17).";
+  if (shukla && half === 2) { suitable = true; why = "Dwitiya of Shukla Pakṣa is also auspicious for a muhūrta (her note on the table, S31 p.12)."; }
+  else if (shukla && [3,5,7,10,13].includes(half)) { suitable = true; why = "One of her auspicious tithis (S31 p.17)."; }
+  else if (shukla && half === 15) { suitable = true; why = "Marked suitable for muhūrtas in her table (S31 p.12)."; }
+  else if (!shukla && [2,3,5].includes(half)) { suitable = true; why = "Good for a muhūrta in Kṛṣṇa Pakṣa too, as the Moon is strong for a few days after Pournami (S31 p.17)."; }
+  else if (!shukla && [7,10,13].includes(half)) { why = "Not preferred: the Moon becomes weak in Kṛṣṇa Pakṣa (S31 p.17)."; }
+  return { num:n, name, paksha: shukla ? "Shukla" : "Krishna", group:g.n, meaning:g.m, lord:g.lord, uses:g.uses, suitable, why };
+}
+function s31Day(c, y, mo, d, janma, ay){
+  // The day's tithi, star, Moon and Sun are read at its sunrise (the vāra and the tithi of the day begin then).
+  const sky = k => {
+    const t = new Date(Date.UTC(y, mo - 1, d + k)), yy = t.getUTCFullYear(), mm = t.getUTCMonth() + 1, dd = t.getUTCDate();
+    const tz = cityUtcOffset(c, yy, mm, dd, 12, 0, 0), st = sunTimes(c[2], c[3], tz, yy, mm, dd);
+    if (!st) return null;
+    return { rise: st.rise, s: computeChart(julianDay(yy, mm, dd, st.rise / 60 - tz), ay).sidereal };
+  };
+  const now = sky(0), prev = sky(-1), next = sky(1);
+  if (!now || !prev || !next) return null;
+  const tn = x => computeTithi(x.s.Sun, x.s.Moon).tithiNum;
+  const t0 = tn(now), gap = ((tn(next) - t0) % 30 + 30) % 30;
+  const w = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const sunN = rashiOf(now.s.Sun).n, moonN = rashiOf(now.s.Moon).n, nk = nakshatraOf(now.s.Moon), note = S31_STAR_NOTES[nk.lord];
+  const uttara = [10,11,12,1,2,3].includes(sunN);
+  let tara = null, chandra = null;
+  if (janma) {
+    const r = taraFor(janma.nak, nk.index);
+    tara = { count:r.count, name:r.info.n, good:r.info.good, meaning:r.info.m };
+    const count = ((moonN - janma.rashi + 12) % 12) + 1;
+    chandra = { count, janma:getRashi(janma.rashi).sanskrit,
+                kind: count === 8 ? "chandrashtama" : S31_CHANDRA_GOOD.includes(count) ? "chandrabala" : "none" };
+  }
+  return { date:_dmy(y, mo, d), rise:_hm(now.rise), weekday:days[w], vara:S31_VARA[w], tithi:s31Tithi(t0),
+           kshaya: gap >= 2 ? s31Tithi(t0 % 30 + 1).name : null, vriddhi: tn(next) === t0 || tn(prev) === t0,
+           star:{ name:nk.name, lord:nk.lord, note: note ? note.text : null, good: note ? note.good : null },
+           moonRashi:getRashi(moonN).sanskrit,
+           ayana:{ name: uttara ? "Uttarāyaṇa" : "Dakṣiṇāyana", good: uttara, sun:getRashi(sunN).sanskrit }, tara, chandra };
+}
+function s31DayHtml(x){
+  if (!x) return "";
+  const mark = v => v === true ? "✅" : v === false ? "⛔" : "•";
+  const row = (k, v, ok, rule) => `<tr><th>${k}</th><td>${mark(ok)} ${v}</td><td class="rnote">${rule}</td></tr>`;
+  const t = x.tithi;
+  let h = `<h5 class="pane-h" style="margin-top:10px">Her Muhūrta checks for this day (S31, 26/09/2024)</h5>`;
+  h += `<p class="rnote">Read at sunrise (${x.rise}): the vāra and the day's tithi begin at sunrise, not at midnight.</p>`;
+  h += `<div class="table-scroll"><table class="rtable s31-day"><thead><tr><th>Check</th><th>This day</th><th>Her rule</th></tr></thead><tbody>`;
+  h += row("Tithi", `<strong>${_esc(t.name)}</strong> — ${_esc(t.group)} tithi (${_esc(t.meaning)}), ruled by ${_esc(t.lord)}`, t.suitable,
+           `${_esc(t.why)} ${_esc(t.group)} tithis suit ${_esc(t.uses)} (S31 p.14).`);
+  if (x.kshaya) h += row("Kṣaya tithi", `${_esc(x.kshaya)} begins after this sunrise and ends before the next`, false,
+                         "A tithi that does not prevail at either sunrise is a Kṣaya tithi: avoid the day for any auspicious muhūrta (S31 pp.15-16).");
+  if (x.vriddhi) h += row("Vṛddhi tithi", `${_esc(t.name)} prevails at two sunrises`, false,
+                          "A tithi that starts before one sunrise and ends after the next is a Vṛddhi tithi: also not auspicious for a muhūrta (S31 pp.15-16).");
+  if (!x.kshaya && !x.vriddhi) h += row("Kṣaya / Vṛddhi", "neither", true, "Kṣaya and Vṛddhi tithis are not auspicious for a muhūrta (S31 p.15).");
+  h += row("Vāra", `${x.weekday} — ${x.vara}`, x.vara === "auspicious" ? true : x.vara === "average" ? null : false,
+           "Wednesday, Thursday and Friday are auspicious; Monday is average; Tuesday, Saturday and Sunday are inauspicious (S31 p.19).");
+  h += row("Nakṣatra", `${_esc(x.star.name)} (lord ${_esc(x.star.lord)})`, x.star.good,
+           x.star.note ? `${_esc(x.star.note)} (S31 p.22)` : "She gives no general note for this star's lord (S31 p.22); see its nature below.");
+  if (x.tara) h += row("Tārā bala", `${_esc(x.tara.name)} tārā (count ${x.tara.count} from your Janma Nakṣatra) — ${_esc(x.tara.meaning)}`, x.tara.good,
+                       "Count from your birth star to the day's star and divide by 9; Sampat, Kshema, Sadhaka, Mitra and Parama Mitra are good (S31 pp.25-27).");
+  if (x.chandra) {
+    const c = x.chandra, v = c.kind === "chandrashtama" ? "<strong>Chandrāṣṭama</strong> — avoid at any cost"
+                            : c.kind === "chandrabala" ? "Chandra bala present" : "no Chandra bala";
+    h += row("Chandra bala", `Moon in ${_esc(x.moonRashi)}, the ${c.count}${c.count === 1 ? "st" : c.count === 2 ? "nd" : c.count === 3 ? "rd" : "th"} from your Janma Rāśi ${_esc(c.janma)}: ${v}`,
+             c.kind === "chandrabala" ? true : c.kind === "chandrashtama" ? false : null,
+             "Counted from the Janma Rāśi: 1, 3, 6, 7, 10 or 11 gives Chandra bala; the 8th is Chandrāṣṭama (S31 p.30).");
+  }
+  h += row("Ayana", `${x.ayana.name} (Sun in ${_esc(x.ayana.sun)})`, x.ayana.good ? true : null,
+           "Uttarāyaṇa (Sun from Makara to Mithuna) is generally good for all auspicious events; Dakṣiṇāyana runs from Karkataka to Dhanur (S31 p.5).");
+  h += `</tbody></table></div>`;
+  h += `<p class="rnote">${t.paksha === "Shukla" ? "Shukla Pakṣa: people generally see Tārā bala" : "Kṛṣṇa Pakṣa: people generally see Chandra bala"} (S31 p.30). Then hold the event in the Amṛta ghaṭis of the star and avoid its Viṣa ghaṭis (S31 p.23).</p>`;
+  return h;
+}
+function s31RulesHtml(){
+  let h = `<details class="s31-ref"><summary><strong>Her Muhūrta rules (S31, 26/09/2024)</strong></summary>`;
+  h += `<h5 class="pane-h">Tithis for a muhūrta (S31 pp.12-17)</h5><div class="table-scroll"><table class="rtable"><thead><tr><th>Group</th><th>Lord</th><th>Tithis</th><th>Used for</th></tr></thead><tbody>`;
+  S31_TITHI_GROUPS.forEach((g, i) => {
+    const nums = [i + 1, i + 6, i + 11];
+    const names = nums.map(n => TITHI_NAMES[n - 1] + (n === 15 ? " / Amavasya" : "")).join(", ");
+    h += `<tr><td><strong>${g.n}</strong> (${g.m})</td><td>${g.lord}</td><td>${names}</td><td>${_esc(g.uses)}</td></tr>`;
+  });
+  h += `</tbody></table></div>`;
+  h += `<p class="rnote">Suitable for a muhūrta: Dwitiya, Tritiya, Panchami, Saptami, Dashami, Trayodashi and Pournami of Shukla Pakṣa, and Dwitiya, Tritiya and Panchami of Kṛṣṇa Pakṣa, as the Moon is strong for a few days after Pournami; Saptami, Dashami and Trayodashi of Kṛṣṇa Pakṣa are not preferred, as the Moon is weak then. A Kṣaya tithi (starts after one sunrise and ends before the next) and a Vṛddhi tithi (prevails at two sunrises) are not auspicious.</p>`;
+  h += `<h5 class="pane-h">Vāra (S31 p.19)</h5><p class="rnote">Wednesday, Thursday and Friday are auspicious; Monday is average; Tuesday, Saturday and Sunday are inauspicious. The Vedic day begins at sunrise; the night runs from sunset to the next sunrise.</p>`;
+  h += `<h5 class="pane-h">Her notes on the stars (S31 pp.22-23)</h5><ul class="rnote">` +
+       ["Venus","Saturn","Mars","Ketu"].map(l => `<li>${_esc(S31_STAR_NOTES[l].text)}</li>`).join("") +
+       `<li>Choose the star prescribed for the event (marriage, Upanayana, Nāmakaraṇa …), check that it gives the person a good Tārā bala, and hold the event in its Amṛta ghaṭis, not its Viṣa ghaṭis.</li></ul>`;
+  h += `<h5 class="pane-h">Chandra bala (S31 p.30)</h5><p class="rnote">Count from the Janma Rāśi to the rāśi of the Moon on the day: 1, 3, 6, 7, 10 or 11 gives Chandra bala; the 8th is Chandrāṣṭama — avoid it at any cost. People generally see Tārā bala for Shukla Pakṣa and Chandra bala for Kṛṣṇa Pakṣa.</p>`;
+  h += `<h5 class="pane-h">Ayana (S31 p.5)</h5><p class="rnote">Uttarāyaṇa runs from the Sun's entry into Makara until it leaves Mithuna, and is generally considered good for all auspicious events; Dakṣiṇāyana from Karkataka to Dhanur.</p>`;
+  return h + `</details>`;
+}
+
 function renderMuhurtaPane(){
   const el=document.getElementById("pane-muhurta"); if(!el) return;
   const J=janmaNakIndex(); if(!J){ el.innerHTML=""; return; }
@@ -6369,6 +6488,7 @@ function renderMuhurtaPane(){
   for(const g of MUKHA_GROUPS){
     h+=`<tr><td><strong>${_esc(g.label)}</strong></td><td>${_esc(g.act)}</td><td>${g.naks.map(n=>_tbMark(n,J)).join(", ")}</td></tr>`; }
   h+=`</tbody></table></div>`;
+  h+=s31RulesHtml();
   h+=`<h4 class="pane-h">Abhijit Muhūrta — the daily victory window</h4>`;
   h+=`<p>The 8th of the day's 15 muhūrtas, centred on <strong>local solar noon</strong> — one-fifteenth of the daytime (about 48 minutes on a 12-hour day; longer in summer, shorter in winter), auspicious for almost any new start — journeys, ventures, negotiations, study — and able to override many minor blemishes. <strong>Exception:</strong> on a <em>Wednesday</em> the Abhijit window is held to be weak and is usually avoided for new ventures.</p>`;
   h+=`<p class="rnote">Abhijit is also the “invisible” 28th nakṣatra (6°40′–10°53′20″ of Makara), which is different from Abhijit Muhūrta. The exact daily window is computed above from your current-city sunrise/sunset.</p>`;
