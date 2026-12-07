@@ -73,9 +73,10 @@ SHEETS = {
     PREFIX + "Remedies": ["Topic", "Text", "Source", "Houses"],
     PREFIX + "ChartReadings": ["Kind", "Planet", "With", "House", "Condition", "Text", "Status", "Source"],
     PREFIX + "DegreeStages": ["From", "To", "Stage", "Applies", "AfterAge", "Text", "Source"],
+    PREFIX + "Yogas": ["Key", "Name", "Group", "Definition", "Results", "Source"],
 }
 LONG_COLUMNS = ("Nature", "Rule", "Text", "Points", "Extra", "Conjunction", "Aspect", "Source", "OtherNames", "IfWeak",
-                "IfStrong", "Relation")
+                "IfStrong", "Relation", "Definition", "Results")
 
 README_LINES = [
     "Session 23 rules — editable source of truth (sheets whose names start with S23_)",
@@ -100,6 +101,9 @@ README_LINES = [
     "planet's card lists the rows of its topic whose Houses include its house (S23_Predict_Calc, Remedies column); a "
     "blank Houses is a general remedy. The Kuja rows show on the page's Kuja Dosha section when the dosha is present "
     "and not cancelled. S23_GrahaPair's Relation is her line for the two planets in one bhava (friends, or not).",
+    "Yogas (her 2024 decks, S29 and S30): S23_Yogas holds each yoga's Name, Group, Definition and Results; Key is the "
+    "yoga the engines look for (one row each, keep the Key as it is) or 'about' for her lines on yogas in general "
+    "(Results only). S23_Yoga_Calc shows which yogas the chart on S23_Chart has.",
 ]
 
 
@@ -142,6 +146,9 @@ def rules_to_rows(rules):
                                     r["source"]] for r in rules.get("chart_readings", [])],
         PREFIX + "DegreeStages": [[r["from"], r["to"], r["stage"], r["applies"], r["after_age"], r["text"], r["source"]]
                                   for r in rules.get("degree_stages", [])],
+        PREFIX + "Yogas": [[br.YOGA_ABOUT_KEY, "", "", "", r["text"], r["source"]] for r in rules.get("yoga_about", [])]
+                          + [[r["key"], r["name"], r["group"], r["definition"], r["results"], r["source"]]
+                             for r in rules.get("yogas", [])],
     }
 
 
@@ -491,6 +498,16 @@ def read_workbook(path_or_wb):
         for (a0, a1, an), (b0, b1, bn) in zip(bands, bands[1:]):
             if b0 < a1:
                 rd.bad(PREFIX + "DegreeStages", None, f"bands overlap: {an} ({a0}–{a1}) and {bn} ({b0}–{b1})")
+    out["yoga_about"], out["yogas"] = [], []
+    for sh, i, r in rd.rows("Yogas"):
+        key = rd.pick(sh, i, "Key", _s(r[0]), [br.YOGA_ABOUT_KEY, *br.YOGA_KEYS])
+        if key == br.YOGA_ABOUT_KEY:
+            out["yoga_about"].append({"text": rd.text(sh, i, "Results", r[4]), "source": _s(r[5])})
+        else:
+            out["yogas"].append({"key": key, "name": rd.text(sh, i, "Name", r[1]), "group": rd.text(sh, i, "Group", r[2]),
+                                 "definition": rd.text(sh, i, "Definition", r[3]),
+                                 "results": rd.text(sh, i, "Results", r[4]), "source": _s(r[5])})
+    _expect(rd, PREFIX + "Yogas", [x["key"] for x in out["yogas"]], br.YOGA_KEYS, lambda k: f"the yoga {k}")
     swaps = [frozenset((x["lord_of"], x["sits_in"])) for x in out["bhava_lord_in"] if x["exchange"]]
     for k in sorted({k for k in swaps if swaps.count(k) > 1}, key=sorted):
         a, b = sorted(k)

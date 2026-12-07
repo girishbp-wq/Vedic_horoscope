@@ -263,9 +263,10 @@ class TeacherRows(unittest.TestCase):
         import apply_teacher_slides
         prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
         both = apply_teacher_slides.apply_all(prev)
-        self.assertEqual(both, apply_teacher_slides.apply_s29_class(apply_teacher_slides.apply_s28_class(
-            apply_teacher_slides.apply_s27_class(apply_teacher_slides.apply_s26_class(apply_teacher_slides.apply_s25_class(
-                apply_teacher_slides.apply_s24_class(apply_teacher_slides.apply_s28_29(apply_teacher_slides.apply(prev)))))))))
+        self.assertEqual(both, apply_teacher_slides.apply_2024_yogas(apply_teacher_slides.apply_s29_class(
+            apply_teacher_slides.apply_s28_class(apply_teacher_slides.apply_s27_class(apply_teacher_slides.apply_s26_class(
+                apply_teacher_slides.apply_s25_class(apply_teacher_slides.apply_s24_class(apply_teacher_slides.apply_s28_29(
+                    apply_teacher_slides.apply(prev))))))))))
         # the reference tables come from the master workbook's own sheets, not from the slides
         drop = lambda r: {k: v for k, v in r.items() if k != "reference"}
         self.assertEqual(drop(both), drop(rules()))
@@ -642,6 +643,29 @@ class SheetValidation(unittest.TestCase):
         msg = self.build_after(edit)
         self.assertIn("S23_DegreeStages row 4: From and To must be degrees from 0 to 30, From before To", msg)
         self.assertIn("S23_DegreeStages row 5: AfterAge 'x' is not a whole number", msg)
+
+    def test_yoga_rows(self):
+        def edit(wb):
+            ws = wb["S23_Yogas"]
+            self.hamsa = self.find(wb, "Yogas", 1, "hamsa")
+            ws.cell(row=self.hamsa, column=1, value="hamsaa")
+            ws.cell(row=self.find(wb, "Yogas", 1, "sakata"), column=4, value="")
+            sasa = self.find(wb, "Yogas", 1, "sasa")
+            for c in range(1, 7):                                   # a second Gaja Kesari row in place of Śaśa
+                ws.cell(row=sasa, column=c, value=ws.cell(row=self.find(wb, "Yogas", 1, "gaja_kesari"), column=c).value)
+        msg = self.build_after(edit)
+        self.assertIn(f"S23_Yogas row {self.hamsa}: Key 'hamsaa' is not one of about, gaja_kesari", msg)
+        self.assertIn("S23_Yogas: no row for the yoga hamsa", msg)
+        self.assertIn("S23_Yogas: no row for the yoga sasa", msg)
+        self.assertIn("S23_Yogas: 2 rows for the yoga gaja_kesari (keep one)", msg)
+        self.assertRegex(msg, r"S23_Yogas row \d+: Definition is empty")
+
+    def test_yoga_about_rows_need_only_a_text(self):
+        def edit(wb):
+            ws = wb["S23_Yogas"]
+            ws.cell(row=2, column=5, value="")
+        msg = self.build_after(edit)
+        self.assertIn("S23_Yogas row 2: Results is empty", msg)
 
     def test_class_rule_bad_when(self):
         def edit(wb):

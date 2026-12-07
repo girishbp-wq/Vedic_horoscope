@@ -1411,3 +1411,13 @@ def five_step(rules, lagna, signs, house):
             "lord_house": house_of(lagna, signs[lord]) if lord in signs else None,
             "occupants": occupants(lagna, signs)[house], "aspecting": aspecting,
             "karakas": [{"planet": k, "house": house_of(lagna, signs[k])} for k in info["karaka"] if k in signs]}
+
+
+# ---------------------------------------------------------------- yogas (her 2024 decks: S29 pp.16-49, S30 pp.2-57)
+# The yogas the engines detect, in her order (S23_Yogas holds her name, definition and results for each key).
+YOGA_KEYS = ("gaja_kesari", "budha_aditya", "chandra_mangala", "guru_chandala", "maha_bhagya", "shubha_kartari",
+             "papa_kartari", "amala", "ruchaka", "bhadra", "hamsa", "malavya", "sasa", "raja", "harsha", "sarala",
+             "vimala", "simhasana", "vasumati", "chandradhi", "lakshmi", "dharma_karmadhipati", "saraswati",
+             "kemadruma", "sakata", "guru_mangala", "deha_kashta", "deha_pushti", "neecha_bhanga", "akhanda_samrajya",
+             "vesi", "vasi", "ubhayachari", "sunafa", "anafa", "durudhara")
+YOGA_ABOUT_KEY = "about"            # an S23_Yogas row with her lines on yogas in general

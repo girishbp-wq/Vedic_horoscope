@@ -23,6 +23,7 @@ import session27_class_texts as t27
 import session28_class_texts as t28c
 import session29_class_texts as t29c
 import session28_29_teacher_texts as t28
+import yogas_2024_texts as y24
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PREVIOUS = ROOT / "session23_rules.previous.json"
@@ -271,10 +272,28 @@ def apply_s29_class(rules):
     return rules
 
 
+def apply_2024_yogas(rules):
+    """A copy of `rules` (as apply_s29_class() returns them) with her yogas of 2024 (S29 and S30): her lines on yogas
+    in general and each yoga's name, definition and results as new tables (S23_Yogas, before `reference`), and the
+    tips of S30 and S31 after the other tips."""
+    rules = copy.deepcopy(rules)
+    _insert_remedies(rules["remedies"], [dict(topic=t, text=x, source=s, houses=list(h)) for t, x, h, s in y24.TIPS])
+    new = {
+        "yoga_about": [dict(text=t, source=s) for t, s in y24.ABOUT],
+        "yogas": [dict(key=k, name=n, group=g, definition=d, results=x, source=s) for k, n, g, d, x, s in y24.YOGAS],
+    }
+    out = {}
+    for k, v in rules.items():                 # new keys go before `reference` and `meta`, in sheet order
+        if k == "reference":
+            out.update(new)
+        out[k] = v
+    return out
+
+
 def apply_all(previous):
     """Every release step on `previous`, in order: what session23_rules.json holds (bar the reference tables)."""
-    return apply_s29_class(apply_s28_class(apply_s27_class(apply_s26_class(apply_s25_class(apply_s24_class(
-        apply_s28_29(apply(previous))))))))
+    return apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(apply_s26_class(apply_s25_class(
+        apply_s24_class(apply_s28_29(apply(previous)))))))))
 
 
 def main():

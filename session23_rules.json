@@ -5386,6 +5386,18 @@
    "text": "Longevity is not to be calculated: that is left to God.",
    "source": "Class 28 Nov 2026",
    "houses": []
+  },
+  {
+   "topic": "Tip",
+   "text": "Visit the Chokkanāthaswāmy temple in Domlur (built by the Cholas in the 10th century) to receive its cosmic energy, which activates the chakras and helps cure chronic, psychosomatic ailments: stand on the square boxes drawn on the floor and pray or meditate there.",
+   "source": "S30 p.58-59",
+   "houses": []
+  },
+  {
+   "topic": "Tip",
+   "text": "Chanting the Kubera mantra 108 times daily for 21 days, with faith and devotion, helps clear financial problems: Om Hreem Shreem Kreem Shreem Kuberāya Aṣṭa Lakṣmi Mama Gṛhe Dhanaṁ Pūraya Pūraya Namaḥ.",
+   "source": "S31 p.32",
+   "houses": []
   }
  ],
  "chart_readings": [
@@ -5952,6 +5964,310 @@
    "after_age": null,
    "text": "Actually, it is great to have all the malefic planets (Saturn, Rahu, Ketu, Mars) either at 0° to 1 or at 26 to 29.99°, because they lose their strength of giving malefic results.",
    "source": "S28 p.17"
+  }
+ ],
+ "yoga_about": [
+  {
+   "text": "Yoga is a word used in Sanskrit for a combination of planets, rāśis (signs) and bhāvas (houses). There are good yogas and bad yogas: good yogas can raise a person to the heights of prosperity, bad yogas put him in the depth of misfortune. Yogas show the planets' wish to give results according to the person's past karmas.",
+   "source": "S29 p.16"
+  },
+  {
+   "text": "The strength of a yoga depends on the strength of its planets: if they are weak and powerless the result is insignificant; if they are strong it is very significant. A planet is strong in its exaltation, Mūlatrikoṇa, own or a friend's sign; weak when debilitated, in an enemy's sign, combust, or aspected by malefics.",
+   "source": "S29 p.17"
+  },
+  {
+   "text": "Yogas give their results during the daśā–bhukti of the planets that form them.",
+   "source": "S29 p.17"
+  }
+ ],
+ "yogas": [
+  {
+   "key": "gaja_kesari",
+   "name": "Gaja Kesari Yoga",
+   "group": "With the Moon",
+   "definition": "Jupiter in a Kendra from the Moon: the 1st, 4th, 7th or 10th house counted from the Moon.",
+   "results": "One of the most auspicious yogas: fame, success, wealth, authority, creativity and spiritual growth; luxuries and comforts and a high position in the profession; good in the creative arts, a good debater and very intellectual — sharp intellect and prosperity, and a long life.",
+   "source": "S29 p.18-21"
+  },
+  {
+   "key": "budha_aditya",
+   "name": "Budha Āditya Yoga",
+   "group": "Two planets",
+   "definition": "The Sun and Mercury together in the same house (in any house).",
+   "results": "Great intelligence, leadership, analytical ability, communication skills, success and fame; such a person is very lucky and often sees a sudden rise in career, wealth and happiness.",
+   "source": "S29 p.22-24"
+  },
+  {
+   "key": "chandra_mangala",
+   "name": "Chandra Maṅgala Yoga",
+   "group": "Two planets",
+   "definition": "The Moon and Mars together, or aspecting each other.",
+   "results": "An intense ability to earn money — out of anything, even pebble stones. More than the conjunction, the mutual aspect of the Moon and Mars is the more powerful, as the energy gets multiplied.",
+   "source": "S29 p.25-27"
+  },
+  {
+   "key": "guru_chandala",
+   "name": "Guru Chaṇḍāla Yoga",
+   "group": "Two planets",
+   "definition": "Jupiter with Rāhu, or Jupiter and Rāhu aspecting each other.",
+   "results": "Rāhu damages Jupiter's general and specific significations: obstacles in the pursuit of knowledge, loss of respect; the person may be drawn to immoral, unethical or illegal acts, and the houses Jupiter rules suffer (ruling the 7th and 10th: marriage and profession). Even an exalted Jupiter becomes weak.",
+   "source": "S29 p.28-29"
+  },
+  {
+   "key": "maha_bhagya",
+   "name": "Mahā Bhāgya Yoga",
+   "group": "Lagna, Sun and Moon",
+   "definition": "A man born by day with the Lagna, the Sun and the Moon in male rāśis (Mesha, Mithuna, Simha, Tulā, Dhanus, Kumbha); or a woman born by night with all three in female rāśis (Vṛṣabha, Karkataka, Kanyā, Vṛścika, Makara, Mīna).",
+   "results": "Great fortune: such a man or woman becomes rich, affluent, influential and intelligent.",
+   "source": "S29 p.30-31"
+  },
+  {
+   "key": "shubha_kartari",
+   "name": "Śubha Kartari Yoga",
+   "group": "Around a house",
+   "definition": "Benefic planets on both sides of the Lagna or of any bhāva (in the houses just before and after it).",
+   "results": "It strengthens that bhāva; for the Lagna, the person is healthy, robust, intelligent, commanding, rich and prosperous.",
+   "source": "S29 p.32-33"
+  },
+  {
+   "key": "papa_kartari",
+   "name": "Pāpa Kartari Yoga",
+   "group": "Around a house",
+   "definition": "Malefic planets on both sides of the Lagna or of any bhāva.",
+   "results": "That bhāva becomes weak; for the Lagna, misery, unhappiness from the wife and children, and defective limbs.",
+   "source": "S29 p.34-35"
+  },
+  {
+   "key": "amala",
+   "name": "Amala Yoga",
+   "group": "From the Lagna or the Moon",
+   "definition": "A benefic — Jupiter, Mercury or Venus — in the 10th house from the Lagna or from the Moon.",
+   "results": "Lucky to get money, wealth and fame during the lifetime.",
+   "source": "S29 p.36-37"
+  },
+  {
+   "key": "ruchaka",
+   "name": "Ruchaka Yoga",
+   "group": "Pañca Mahāpuruṣa",
+   "definition": "Mars in a Kendra (1, 4, 7, 10) in its own sign (Mesha, Vṛścika) or its exaltation sign (Makara).",
+   "results": "An amazing physique, soldier-like; wealth, fame and prosperity from a strong Mars-like personality; very brave and courageous, with lots of physical energy.",
+   "source": "S29 p.38-41"
+  },
+  {
+   "key": "bhadra",
+   "name": "Bhadra Yoga",
+   "group": "Pañca Mahāpuruṣa",
+   "definition": "Mercury in a Kendra in its own sign (Mithuna, Kanyā) or its exaltation sign (Kanyā).",
+   "results": "Intelligence, a good speaker with an amazing memory, and much wealth; does well in business, marketing, sales, writing, finance and media; a sharp intellect and a good sense of humour.",
+   "source": "S29 p.42-43"
+  },
+  {
+   "key": "hamsa",
+   "name": "Hamsa Yoga",
+   "group": "Pañca Mahāpuruṣa",
+   "definition": "Jupiter in a Kendra in its own sign (Dhanus, Mīna) or its exaltation sign (Karkataka).",
+   "results": "Handsome, attractive and tall; love, respect and popularity; famous in religion and spirituality, followed by many; wealth and fame through business and creative work.",
+   "source": "S29 p.44-45"
+  },
+  {
+   "key": "malavya",
+   "name": "Mālavya Yoga",
+   "group": "Pañca Mahāpuruṣa",
+   "definition": "Venus in a Kendra in its own sign (Vṛṣabha, Tulā) or its exaltation sign (Mīna).",
+   "results": "Luxuries, beauty, love life, creativity, arts and immense success in business; a life full of comforts, fame at an international level, and a very loving and supporting wife.",
+   "source": "S29 p.46-47"
+  },
+  {
+   "key": "sasa",
+   "name": "Śaśa Yoga",
+   "group": "Pañca Mahāpuruṣa",
+   "definition": "Saturn in a Kendra in its own sign (Makara, Kumbha) or its exaltation sign (Tulā).",
+   "results": "Great analytical ability, perseverance and hard work, and the ability to connect with the masses and become an authority: heads of state, lawyers, judges, political leaders; fortune and success — later in life, after a lot of hard work.",
+   "source": "S29 p.48-49"
+  },
+  {
+   "key": "raja",
+   "name": "Rāja Yoga",
+   "group": "Rāja yogas",
+   "definition": "A Kendra lord (1, 4, 7, 10) and a Trikoṇa lord (1, 5, 9) together in one sign, in each other's sign (Parivartana), or aspecting each other.",
+   "results": "Royal honours: the person becomes a king or like a king.",
+   "source": "S30 p.2-5"
+  },
+  {
+   "key": "harsha",
+   "name": "Harṣa Yoga (Viparīta Rāja)",
+   "group": "Viparīta Rāja yogas",
+   "definition": "The 6th lord in the 8th or the 12th house.",
+   "results": "A healthy body, great wealth, a good family; very well off, respected and influential in society. (Viparīta Rāja yogas give a good name, fame and wealth — after a lot of struggle.)",
+   "source": "S30 p.6-8"
+  },
+  {
+   "key": "sarala",
+   "name": "Sarala Yoga (Viparīta Rāja)",
+   "group": "Viparīta Rāja yogas",
+   "definition": "The 8th lord in the 6th or the 12th house (the 8th lord in the 8th is not Sarala).",
+   "results": "Good character, wisdom, wealth, respect and influence; victory over enemies, and a position of power and authority.",
+   "source": "S30 p.9-11"
+  },
+  {
+   "key": "vimala",
+   "name": "Vimala Yoga (Viparīta Rāja)",
+   "group": "Viparīta Rāja yogas",
+   "definition": "The 12th lord in the 6th or the 8th house.",
+   "results": "An independent spirit, good at accumulating wealth and always trying to be happy; power and authority in society, and good money management.",
+   "source": "S30 p.12-13"
+  },
+  {
+   "key": "simhasana",
+   "name": "Siṁhāsana Yoga",
+   "group": "Rāja yogas",
+   "definition": "The Lagna lord in the 10th house, or the 10th lord in the Lagna.",
+   "results": "Name, fame, money and a high position of power and authority in the career; popular, even to a celebrity's level. (A retrograde lord gives it in instalments.)",
+   "source": "S30 p.14-16"
+  },
+  {
+   "key": "vasumati",
+   "name": "Vasumati Yoga",
+   "group": "Wealth",
+   "definition": "Jupiter, Mercury and Venus in the 3rd, 6th, 10th or 11th houses from the Lagna.",
+   "results": "Immense wealth, prosperity and fortune, depending on the yoga's strength.",
+   "source": "S30 p.17-18"
+  },
+  {
+   "key": "chandradhi",
+   "name": "Chandrādhi Yoga",
+   "group": "With the Moon",
+   "definition": "The benefics Jupiter, Venus and Mercury in the 6th, 7th and 8th houses from the Moon, together or singly.",
+   "results": "Polite, wise, trustworthy, wealthy and famous; victory over enemies — one of the most auspicious yogas: such a person is bound to be wealthy.",
+   "source": "S30 p.19-20"
+  },
+  {
+   "key": "lakshmi",
+   "name": "Lakṣmī Yoga",
+   "group": "Wealth",
+   "definition": "The 9th lord in its own, exaltation or Mūlatrikoṇa sign and in a Kendra or Trikoṇa from the Lagna, with a strong Lagna lord.",
+   "results": "Handsome, religious and free of disease; a high status, honoured by kings, with immense wealth and comforts.",
+   "source": "S30 p.21-22"
+  },
+  {
+   "key": "dharma_karmadhipati",
+   "name": "Dharma Karmādhipati Yoga",
+   "group": "Rāja yogas",
+   "definition": "The 9th lord and the 10th lord connected: together (strongest in the 10th), in each other's house, or one aspecting the other.",
+   "results": "Religion or spirituality becomes the person's duty and work: well versed in spiritual texts, giving them new meaning; travels far to preach and teach. Most powerful in Kendra, Trikoṇa and Upachaya houses.",
+   "source": "S30 p.23-26"
+  },
+  {
+   "key": "saraswati",
+   "name": "Sarasvatī Yoga",
+   "group": "Learning",
+   "definition": "Mercury, Jupiter and Venus in Kendras or Trikoṇas or the 2nd house from the Lagna, with Jupiter in its own, exaltation or a friend's sign.",
+   "results": "Highly learned, wise, of a pleasant personality and intellectual; well read, one of the best orators; acquires knowledge from any source — the house and sign decide the subject. In its daśās it tempts the person to knowledge and wisdom.",
+   "source": "S30 p.27-29"
+  },
+  {
+   "key": "kemadruma",
+   "name": "Kemadruma Yoga",
+   "group": "With the Moon",
+   "definition": "The Moon alone, with no planet in the houses before and after it (Rāhu or Ketu with the Moon does not change this). Cancelled when the Moon is in its own, exaltation or a friend's sign, the Moon is in a Kendra from the Lagna, Jupiter or Venus aspects the Moon, or a planet is in a Kendra from the Moon.",
+   "results": "The mind has nothing to rely on: a loner, who finds no connection with the people around and likes to be alone.",
+   "source": "S30 p.30-33"
+  },
+  {
+   "key": "sakata",
+   "name": "Śakaṭa Yoga",
+   "group": "With the Moon",
+   "definition": "The Moon in the 6th, 8th or 12th house from Jupiter (not from the Lagna).",
+   "results": "Obstacles (6th), ups and downs (8th) or loss (12th) in gaining knowledge and wisdom — or interest in law or medicine (6th), research (8th), spirituality or psychology (12th); a rich person can become a pauper (Jupiter is the dhana kāraka). In a strong dignity (own, exaltation or friendly signs) they still give good results.",
+   "source": "S30 p.34-37"
+  },
+  {
+   "key": "guru_mangala",
+   "name": "Guru Maṅgala Yoga",
+   "group": "Two planets",
+   "definition": "Jupiter and Mars together, or aspecting each other.",
+   "results": "Prosperity: the strength and drive of Mars with the intelligence of Jupiter make the person spiritual, intelligent and cheerful — righteous, often an activist.",
+   "source": "S30 p.38-39"
+  },
+  {
+   "key": "deha_kashta",
+   "name": "Deha Kaṣṭa Yoga",
+   "group": "Health",
+   "definition": "The Lagna lord in a duṣthāna (6, 8, 12), or a duṣthāna lord in the Lagna; or malefics in the Lagna with a weak Lagna lord.",
+   "results": "The person suffers disease, or becomes sick.",
+   "source": "S30 p.40-41"
+  },
+  {
+   "key": "deha_pushti",
+   "name": "Deha Puṣṭi Yoga",
+   "group": "Health",
+   "definition": "The Lagna lord in a movable (Chara) sign and aspected by a benefic.",
+   "results": "Well built and wealthy, happy with every enjoyment: a well-developed body, riches and a life enjoyed.",
+   "source": "S30 p.42-43"
+  },
+  {
+   "key": "neecha_bhanga",
+   "name": "Nīca Bhaṅga Rāja Yoga",
+   "group": "Rāja yogas",
+   "definition": "A debilitated planet's debilitation is cancelled when: its dispositor is in a Kendra from the Lagna; it is with its dispositor or aspected by it; it is with an exalted planet; the planet exalted in its sign is in a Kendra from the Lagna; it is itself in a Kendra from the Lagna; or it is aspected by another debilitated planet.",
+   "results": "First the effects of debilitation — humiliation, a fall from position or some trouble — then the cancellation clears them and gives auspicious results: a meagre start but a remarkable rise.",
+   "source": "S30 p.44-46"
+  },
+  {
+   "key": "akhanda_samrajya",
+   "name": "Akhaṇḍa Sāmrājya Yoga",
+   "group": "Rāja yogas",
+   "definition": "Jupiter lord of the 2nd or 5th house and exalted or in its own sign, and the 11th lord in a Kendra from the Moon, none of them afflicted by malefics.",
+   "results": "A very long life and good fortune throughout.",
+   "source": "S30 p.47-48"
+  },
+  {
+   "key": "vesi",
+   "name": "Veśi Yoga",
+   "group": "From the Sun",
+   "definition": "Planets other than the Moon, Rāhu and Ketu in the 2nd house from the Sun.",
+   "results": "Very fortunate: things fall into the lap easily, free of misfortune; happy and making others happy; virtuous and ethical, true to one's morals; famous and aristocratic.",
+   "source": "S30 p.49-50"
+  },
+  {
+   "key": "vasi",
+   "name": "Vāsi Yoga",
+   "group": "From the Sun",
+   "definition": "Planets other than the Moon, Rāhu and Ketu in the 12th house from the Sun.",
+   "results": "Much happiness and pleasure; not upset by small things, or even big ones; prosperous throughout life; liberal and tolerant, a favourite of the ruling classes.",
+   "source": "S30 p.51-52"
+  },
+  {
+   "key": "ubhayachari",
+   "name": "Ubhayacarī Yoga",
+   "group": "From the Sun",
+   "definition": "Planets other than the Moon, Rāhu and Ketu on both sides of the Sun (2nd and 12th from it).",
+   "results": "An eloquent speaker whom everyone agrees with; well-proportioned limbs; delighted by everything; impresses everyone; exceptionally wealthy and famous.",
+   "source": "S30 p.53-54"
+  },
+  {
+   "key": "sunafa",
+   "name": "Sunaphā Yoga",
+   "group": "From the Moon",
+   "definition": "A planet other than Rāhu, Ketu and the Sun in the 2nd house from the Moon, without affliction.",
+   "results": "Skilled and good at communication, with a persuasive, positive voice; wealth through hard work; a good motivator with a happy family life; intelligent, attractive, knowledgeable and well mannered, fond of religious books, healthy and good at sport.",
+   "source": "S30 p.55"
+  },
+  {
+   "key": "anafa",
+   "name": "Anaphā Yoga",
+   "group": "From the Moon",
+   "definition": "One or more planets other than Rāhu, Ketu and the Sun in the 12th house from the Moon.",
+   "results": "A magnetic, attractive personality; a polite yet influential way of speaking, good in debate and communication; fame and respect, sound health and finances, happy with life.",
+   "source": "S30 p.56"
+  },
+  {
+   "key": "durudhara",
+   "name": "Durudharā Yoga",
+   "group": "From the Moon",
+   "definition": "One or more planets other than Rāhu, Ketu and the Sun in both the 2nd and 12th houses from the Moon, not under malefic influence.",
+   "results": "Intelligent and resourceful, with a pure heart; works hard and earns well; a good name in society and a happy life with friends and family. The result depends much on the strength of the planets.",
+   "source": "S30 p.57"
   }
  ],
  "reference": {

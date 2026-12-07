@@ -1860,7 +1860,8 @@ def shipped_versions():
     Sessions 28-29 (apply_s28_29), then the classes of 22 Oct 2026 (apply_s24_class) and 29 Oct 2026
     (apply_s25_class), then the classes of 4 and 12 Nov 2026 as first shipped, with class 27 not yet dated, and
     as dated (apply_s26_class, apply_s27_class), then the class of 19 Nov 2026 as first shipped, with the tip
-    since withdrawn, and without it (apply_s28_class) — the data until the class of 28 Nov 2026."""
+    since withdrawn, and without it (apply_s28_class), then the class of 28 Nov 2026 (apply_s29_class) — the data
+    until her yogas of 2024."""
     import apply_teacher_slides as a
     first = json.loads(PREVIOUS_JSON.read_text(encoding="utf-8"))
     s23_27 = a.apply(first)
@@ -1869,8 +1870,9 @@ def shipped_versions():
     s25 = a.apply_s25_class(s24)
     s26 = a.apply_s26_class(s25)
     s27 = a.apply_s27_class(s26)
+    s28 = a.apply_s28_class(s27)
     return [first, s23_27, s28_29, s24, s25, a.apply_s27_class(s26, source="Class 27, Nov 2026"), s27,
-            a.apply_s28_class(s27, withdrawn=True), a.apply_s28_class(s27)]
+            a.apply_s28_class(s27, withdrawn=True), s28, a.apply_s29_class(s28)]
 
 
 def _from_before_new_columns(name, row, missing):
@@ -1916,11 +1918,14 @@ def _keyed(sheet, rows):
             k = (r[0], r[1], r[2])
         elif short == "ChartReadings":
             k = (r[0], r[1], r[2], r[3], r[4])
+        elif short == "Yogas" and r[0] != br.YOGA_ABOUT_KEY:
+            k = r[0]
         else:                                                    # ClassRules, BhavaNature, Remedies, DegreeStages
             # Remedies: (Topic, Text) — a release may add rows to a topic the user has added rows to as well, and a
             # remedy has no other natural key; an edited text then reads as the user's own row (kept)
-            base = {"ClassRules": (0, 1), "BhavaNature": (0, 1, 2), "Remedies": (0, 1), "DegreeStages": (2, 3)}[short]
-            base = tuple(r[i] for i in base)                     # DegreeStages: (Stage, Applies)
+            base = {"ClassRules": (0, 1), "BhavaNature": (0, 1, 2), "Remedies": (0, 1), "DegreeStages": (2, 3),
+                    "Yogas": (0,)}[short]
+            base = tuple(r[i] for i in base)                     # DegreeStages: (Stage, Applies); Yogas: the about rows
             n = seen.get(base, 0)
             seen[base] = n + 1
             k = base + (n,)
@@ -1935,7 +1940,8 @@ def _sheet_rows(ws, width):
 
 def _shipped_rows(previous):
     prev = dict(previous)
-    for k in ("bhava_nature", "aspect_meaning", "life_areas", "conditions", "remedies", "chart_readings", "degree_stages"):
+    for k in ("bhava_nature", "aspect_meaning", "life_areas", "conditions", "remedies", "chart_readings", "degree_stages",
+              "yoga_about", "yogas"):
         prev.setdefault(k, [])
     prev["bhava_lord_in"] = [dict({"condition": "", "exchange": False}, **r) for r in prev["bhava_lord_in"]]
     return b23.rules_to_rows(prev)

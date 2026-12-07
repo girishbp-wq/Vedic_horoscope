@@ -505,3 +505,61 @@ class S24ClassTexts(unittest.TestCase):
         for text in texts:
             for mark in ("[", "TODO", " ,", " .", "  "):
                 self.assertNotIn(mark, text, text)
+
+
+class Yogas2024Texts(unittest.TestCase):
+    """Her yogas of 2024 (S29 pp.16-49, S30 pp.2-57) and the tips of S30 and S31, as data."""
+
+    @classmethod
+    def setUpClass(cls):
+        import yogas_2024_texts as y
+        cls.y = y
+        prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
+        cls.before = apply_teacher_slides.apply_s29_class(apply_teacher_slides.apply_s28_class(
+            apply_teacher_slides.apply_s27_class(apply_teacher_slides.apply_s26_class(apply_teacher_slides.apply_s25_class(
+                apply_teacher_slides.apply_s24_class(apply_teacher_slides.apply_s28_29(apply_teacher_slides.apply(prev))))))))
+        cls.after = apply_teacher_slides.apply_2024_yogas(cls.before)
+
+    def test_every_yoga_once_in_her_order(self):
+        self.assertEqual([r[0] for r in self.y.YOGAS], list(br.YOGA_KEYS))
+        self.assertEqual(len(br.YOGA_KEYS), 36)
+        self.assertEqual(br.YOGA_KEYS[:3], ("gaja_kesari", "budha_aditya", "chandra_mangala"))
+        self.assertEqual(br.YOGA_KEYS[-3:], ("sunafa", "anafa", "durudhara"))
+
+    def test_rows_are_whole_sentences_with_page_sources(self):
+        src = re.compile(r"^S(29|30) p\.\d+(-\d+)?$")
+        for key, name, group, definition, results, source in self.y.YOGAS:
+            self.assertRegex(source, src, key)
+            self.assertTrue(name.strip() and group.strip(), key)
+            for text in (definition, results):
+                self.assertTrue(text.endswith(".") or text.endswith(".)"), (key, text[-30:]))
+                self.assertNotIn(" ,", text, key)
+                self.assertNotIn(" .", text, key)
+        for text, source in self.y.ABOUT:
+            self.assertRegex(source, src)
+            self.assertTrue(text.endswith("."), text)
+        for topic, text, houses, source in self.y.TIPS:
+            self.assertEqual((topic, houses), ("Tip", []))
+            self.assertRegex(source, r"^S3[01] p\.\d+(-\d+)?$")
+
+    def test_the_release_adds_her_yogas_and_tips_and_changes_nothing_else(self):
+        y, r = self.y, self.after
+        self.assertEqual(r["yogas"], [dict(key=k, name=n, group=g, definition=d, results=x, source=s)
+                                      for k, n, g, d, x, s in y.YOGAS])
+        self.assertEqual(r["yoga_about"], [dict(text=t, source=s) for t, s in y.ABOUT])
+        keys = list(r)
+        self.assertEqual(keys[-4:], ["yoga_about", "yogas", "reference", "meta"])
+        tips = [x for x in r["remedies"] if x["topic"] == "Tip"]
+        self.assertEqual(tips[-2:], [dict(topic=t, text=x, source=s, houses=h) for t, x, h, s in y.TIPS])
+        self.assertEqual(len(r["remedies"]), len(self.before["remedies"]) + len(y.TIPS))
+        for k in self.before:
+            if k != "remedies":
+                self.assertEqual(r[k], self.before[k], k)
+        self.assertEqual(apply_teacher_slides.apply_2024_yogas(self.before), r)     # a copy: `before` untouched
+        self.assertNotIn("yogas", self.before)
+
+    def test_the_json_is_the_whole_chain(self):
+        data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["yogas"], self.after["yogas"])
+        self.assertEqual(data["yoga_about"], self.after["yoga_about"])
+        self.assertEqual(data["remedies"], self.after["remedies"])
