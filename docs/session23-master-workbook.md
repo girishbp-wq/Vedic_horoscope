@@ -233,6 +233,42 @@ calculator agree (`S23_LifeArea_Calc`, rows 202-232).
 2. Run `python make_session23_xlsx.py --install`. No `S23_` data row changes; it rebuilds the calculator sheets.
 3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
 
+## Her yogas and Muhūrta of 2024 (7 Dec 2026) — one-time update
+From her 2024 decks: the yogas of S29 (18/09/2024, pp.16-49) and S30 (25/09/2024, pp.2-57), and the Muhūrta of S31
+(26/09/2024). S29's daśā pages and its strength page were in the app already.
+
+**Yogas.** The report has a new **Yogas** tab (after Predictive & Remedies). It shows a card for each of her yogas
+that the chart has: how it forms (which planets, in which houses), her rule and results, its **strength** (her S29
+p.17: strong when its planets are strong, weak when they are weak, else mixed), **active now** when the running
+Mahādaśā or Bhukti lord is one of its planets, and for Kemadruma what cancels it (S30 p.33). The others are listed
+below, folded; the classical yoga list from before her classes stays at the end, folded too. Her 36 yogas: Gaja
+Kesari, Budha Āditya, Chandra Maṅgala, Guru Chaṇḍāla, Mahā Bhāgya, Śubha and Pāpa Kartari, Amala, the five
+Mahāpuruṣa (Ruchaka, Bhadra, Hamsa, Mālavya, Śaśa), Rāja, the three Viparīta Rāja (Harṣa, Sarala, Vimala), Simhāsana,
+Vasumati, Chandrādhi, Lakṣmī, Dharma–Karmādhipati, Saraswatī, Kemadruma, Śakaṭa, Guru Maṅgala, Deha Kaṣṭa, Deha
+Puṣṭi, Nīcha Bhaṅga, Akhaṇḍa Sāmrājya, and from the Sun and the Moon Veśi, Vāsi, Ubhayachari, Sunaphā, Anaphā and
+Durudharā. Mahā Bhāgya needs the gender and whether the birth was by day: the page works that out from the sunrise
+and sunset at the birth place. The page, Python (`bhava_rules.yogas`) and the calculator agree.
+
+**Muhūrta** (page only — it needs the day's sky, which only the page computes, like the Tārā Bala and Muhūrta panes
+before it). The Muhūrta pane now checks the day and place picked as the current location, read at sunrise: the tithi
+with her group (Nanda, Bhadra, Jaya, Rikta, Poorna), its lord and uses and whether it suits a muhūrta; a **Kṣaya** or
+**Vṛddhi** tithi (her examples of 4 Jan and 14 May 2021 come out as she gives them); the vāra (Wednesday to Friday
+auspicious, Monday average); her notes on the day's star; Tārā bala; **Chandra bala** and **Chandrāṣṭama** from your
+Janma Rāśi; and Uttarāyaṇa or Dakṣiṇāyana. Her rules follow in a folded "Her Muhūrta rules (S31, 26/09/2024)".
+
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python make_session23_xlsx.py --install`. It adds:
+   - a new data sheet `S23_Yogas` (Key, Name, Group, Definition, Results, Source): a row per yoga — keep the Key as it
+     is; edit the Name, Definition or Results and the page and calculator show your text — and her lines on yogas in
+     general as `about` rows;
+   - two `Tip` rows in `S23_Remedies`: the Chokkanāthaswāmy temple (S30 pp.58-59) and the Kubera mantra (S31 p.32);
+   - a new calculator sheet `S23_Yoga_Calc`: for each yoga whether the chart has it, its planets, strength, whether
+     it is active now and what cancels Kemadruma, next to her rule and results (the page also names the houses);
+   - on `S23_Chart`, **Born by day? (yes / no / blank)** in B22, for Mahā Bhāgya Yoga.
+
+   It also rebuilds the other calculator sheets. A row you edited is kept and listed.
+3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".
@@ -332,15 +368,16 @@ without its small note and no source references; the page shows everything.
 | `S23_Conditions` | sentences that hold only for some charts; `Key` is one of a fixed list (the calculator and the page evaluate it) |
 | `S23_Remedies` | the teacher's remedies and tips of the day; `Topic` is a planet, `Kuja` (added for Kuja doṣa) or `Tip` |
 | `S23_ChartReadings` | Session 28: her Chart 3 sentences. `Kind` is `in` (Planet in House, With in the same sign), `aspects` (Planet aspects House, With too), `aspects lord` (Planet aspects the lord of House) or `aspects planet` (Planet aspects the planet in With; House blank). Planet / With: a planet, `benefic`, `malefic` or `Nth lord` (`8th lord`); `Condition` blank, `exalted` or `debilitated` |
+| `S23_Yogas` | her yogas of 2024 (S29, S30): `Key` (keep it as it is; `about` = her lines on yogas in general), Name, Group, Definition, Results, Source |
 | `S23_DegreeStages` | Session 28: the degree bands (From up to, not including, To), her sentence for each, `Applies` = `any` or `malefic` (Mars, Saturn, Rāhu, Ketu), `AfterAge` = the age from which the planet gives its results |
-| `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender and Retrograde on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa |
+| `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender, Retrograde and Born by day on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa; `S23_Yoga_Calc` her yogas of 2024 in the chart |
 
 ## Python
 `bhava_rules.py` reads `session23_rules.json` (generated by the publish step). Its main functions are `classification_tables`, `badhaka`,
 `planet_roles`, `graha_bhava`, `bhava_bhava`, `graha_rashi`, `graha_graha`, `vimshottari`, `watch_periods`, and for
 Sessions 24-27 `context`, `chart_conditions`, `aspect_meaning`, `life_area` and `life_areas`, and for Sessions 28-29
 `strength_detail`, `chart_readings`, `degree_stage`, `sub_periods` and `dasha_chain`, and for the bhāva-by-bhāva
-view `planet_facts` and `bhava_reading`, and for the class of 22 Oct 2026 `planet_remedies` (her Mars remedies).
+view `planet_facts` and `bhava_reading`, and for the class of 22 Oct 2026 `planet_remedies` (her Mars remedies), and for her 2024 decks `yogas`.
 
 ## A standalone copy
 `python make_session23_xlsx.py --export Session23_Rules.xlsx` writes a separate workbook with the same sheets
