@@ -604,8 +604,10 @@ class Helpers(unittest.TestCase):
 
     def test_context_keys_and_defaults(self):
         c = self.ctx(SIGNS)
-        self.assertEqual(sorted(c), sorted(["lagna", "signs", "degs", "waxing", "retro", "gender", "age", "maha", "bhukti"]))
-        self.assertEqual((c["degs"], c["retro"], c["gender"], c["age"], c["maha"]), ({}, {}, None, None, None))
+        self.assertEqual(sorted(c), sorted(["lagna", "signs", "degs", "waxing", "retro", "gender", "age", "maha", "bhukti",
+                                            "day_birth"]))
+        self.assertEqual((c["degs"], c["retro"], c["gender"], c["age"], c["maha"], c["day_birth"]),
+                         ({}, {}, None, None, None, None))
 
     def test_gender_other_counts_as_not_filled(self):
         self.assertIsNone(self.ctx(SIGNS, gender="Other")["gender"])
@@ -1842,3 +1844,186 @@ class Session25Class(unittest.TestCase):
         self.assertEqual(br.planet_facts(RULES, c, "Jupiter")["overall"], g["overall"])
         occ = br.bhava_reading(RULES, c, 6)["occupants"][0]
         self.assertEqual((occ["planet"], occ["strength_points"]), ("Jupiter", g["strength_points"]))
+
+
+# Invented charts for the yogas (signs 0 = Mesha … 11 = Meena). YOGA_A: Lagna Mesha.
+YOGA_A = {"Sun": 0, "Mercury": 0, "Moon": 3, "Jupiter": 3, "Mars": 9, "Venus": 11, "Saturn": 6, "Rahu": 8, "Ketu": 2}
+
+
+class Yogas(unittest.TestCase):
+    """Her yogas of 2024 (S29 pp.18-49, S30 pp.2-57): bhava_rules.yogas(rules, ctx)."""
+
+    def y(self, lagna, signs, **kw):
+        out = br.yogas(RULES, br.context(lagna, signs, **kw))
+        self.assertEqual([r["key"] for r in out], list(br.YOGA_KEYS))
+        return {r["key"]: r for r in out}
+
+    def formed(self, lagna, signs, **kw):
+        return {k: r for k, r in self.y(lagna, signs, **kw).items() if r["formed"]}
+
+    def test_a_chart_with_many_yogas(self):
+        f = self.formed(0, YOGA_A, maha="Jupiter", bhukti="Venus")
+        self.assertEqual(sorted(f), sorted(["gaja_kesari", "budha_aditya", "chandra_mangala", "papa_kartari", "amala",
+                                            "ruchaka", "hamsa", "sasa", "raja", "simhasana", "lakshmi",
+                                            "dharma_karmadhipati", "guru_mangala", "deha_kashta", "deha_pushti", "vasi"]))
+        self.assertEqual(f["gaja_kesari"]["how"], ["Jupiter is with the Moon."])
+        self.assertEqual(f["budha_aditya"]["how"], ["The Sun and Mercury are together in the 1st."])
+        self.assertEqual(f["chandra_mangala"]["how"], ["The Moon and Mars aspect each other."])
+        self.assertEqual(f["guru_mangala"]["how"], ["Jupiter and Mars aspect each other."])
+        self.assertEqual(f["papa_kartari"]["how"], ["On the 2nd: the Sun in the 1st and Ketu in the 3rd.",
+                                                    "On the 8th: Saturn in the 7th and Rahu in the 9th."])
+        self.assertEqual(f["papa_kartari"]["planets"], ["Sun", "Saturn", "Rahu", "Ketu"])
+        self.assertEqual(f["amala"]["how"], ["Mercury is in the 10th from the Moon."])
+        self.assertEqual(f["ruchaka"]["how"], ["Mars in Makara (exaltation) in the 10th, a Kendra."])
+        self.assertEqual(f["hamsa"]["how"], ["Jupiter in Karkataka (exaltation) in the 4th, a Kendra."])
+        self.assertEqual(f["sasa"]["how"], ["Saturn in Tula (exaltation) in the 7th, a Kendra."])
+        self.assertEqual(f["raja"]["how"], [
+            "The Sun (rules the 5th) and Saturn (rules the 10th and 11th): aspecting each other.",
+            "The Moon (rules the 4th) and Mars (rules the 1st and 8th): aspecting each other.",
+            "The Moon (rules the 4th) and Jupiter (rules the 9th and 12th): together in the 4th.",
+            "Mars (rules the 1st and 8th) and Jupiter (rules the 9th and 12th): aspecting each other."])
+        self.assertEqual(f["raja"]["planets"], ["Sun", "Moon", "Mars", "Jupiter", "Saturn"])
+        self.assertEqual(f["simhasana"]["how"], ["The 1st lord Mars is in the 10th."])
+        self.assertEqual(f["lakshmi"]["how"],
+                         ["The 9th lord Jupiter is in Karkataka (exaltation) in the 4th, and the 1st lord Mars is strong."])
+        self.assertEqual(f["dharma_karmadhipati"]["how"], ["The 9th lord Jupiter and the 10th lord Saturn: Saturn aspects Jupiter."])
+        self.assertEqual(f["deha_kashta"]["how"], ["The 6th lord Mercury is in the 1st."])
+        self.assertEqual(f["deha_pushti"]["how"],
+                         ["The 1st lord Mars is in Makara, a movable sign, aspected by the Moon and Jupiter."])
+        self.assertEqual(f["deha_pushti"]["planets"], ["Moon", "Mars", "Jupiter"])
+        self.assertEqual(f["vasi"]["how"], ["Venus is in the 12th from the Sun."])
+        self.assertEqual(f["vasi"]["planets"], ["Sun", "Venus"])
+        # strength (S29 p.17) and the daśā (S29 p.17)
+        self.assertEqual(f["ruchaka"]["strength"], "strong")
+        self.assertEqual(f["hamsa"]["strength"], "mixed")           # Saturn's 10th aspect falls on Jupiter
+        self.assertEqual((f["gaja_kesari"]["active"], f["budha_aditya"]["active"], f["vasi"]["active"]), (True, False, True))
+        self.assertEqual(f["gaja_kesari"]["cancel"], [])
+        none = self.y(0, YOGA_A)["kemadruma"]
+        self.assertEqual((none["formed"], none["how"], none["planets"], none["strength"], none["active"], none["cancel"]),
+                         (False, [], [], None, False, []))
+
+    def test_her_gaja_kesari_with_a_debilitated_jupiter(self):
+        # S29 p.21: Jupiter in the 4th from the Moon, debilitated — "the intensity of the Yoga is reduced or mild"
+        g = self.y(8, {"Moon": 6, "Jupiter": 9})["gaja_kesari"]
+        self.assertEqual((g["formed"], g["how"], g["planets"]), (True, ["Jupiter is in the 4th from the Moon."], ["Moon", "Jupiter"]))
+        self.assertEqual(g["strength"], "mixed")
+
+    def test_her_chandra_mangala_by_mutual_aspect_is_strong(self):
+        # S29 p.27: exalted Mars aspects the Moon in its own sign and vice versa — "very strong"; the partner's aspect
+        # is the yoga itself, so it does not count against the Moon
+        c = self.y(0, {"Moon": 3, "Mars": 9})["chandra_mangala"]
+        self.assertEqual((c["formed"], c["how"], c["strength"]), (True, ["The Moon and Mars aspect each other."], "strong"))
+        self.assertEqual(br.strength(RULES, br.context(0, {"Moon": 3, "Mars": 9}), "Moon"), "mixed")
+        self.assertFalse(self.y(0, {"Moon": 3, "Mars": 8})["chandra_mangala"]["formed"])     # Mars aspects, the Moon does not
+
+    def test_her_guru_chandala(self):
+        # S29 p.29: Jupiter exalted in Karkataka with Rāhu — weak through Rāhu
+        g = self.y(0, {"Jupiter": 3, "Rahu": 3, "Ketu": 9})["guru_chandala"]
+        self.assertEqual((g["formed"], g["how"], g["planets"]), (True, ["Jupiter and Rahu are together in the 4th."], ["Jupiter", "Rahu"]))
+        self.assertNotEqual(g["strength"], "strong")
+
+    def test_her_maha_bhagya(self):
+        # S29 p.31: a man born at 10.10 a.m., Lagna Mesha, the Sun in Kumbha, the Moon in Tula
+        signs = {"Sun": 10, "Moon": 6}
+        m = self.y(0, signs, gender="Male", day_birth=True)["maha_bhagya"]
+        self.assertEqual((m["formed"], m["how"], m["planets"]),
+                         (True, ["A man born by day with the Lagna, the Sun and the Moon in male signs."], ["Sun", "Moon"]))
+        self.assertFalse(self.y(0, signs, gender="Male", day_birth=False)["maha_bhagya"]["formed"])
+        self.assertFalse(self.y(0, signs, gender="Female", day_birth=True)["maha_bhagya"]["formed"])
+        self.assertFalse(self.y(0, signs, day_birth=True)["maha_bhagya"]["formed"])           # no gender given
+        self.assertFalse(self.y(0, signs, gender="Male")["maha_bhagya"]["formed"])            # no birth time
+        w = self.y(1, {"Sun": 3, "Moon": 5}, gender="Female", day_birth=False)["maha_bhagya"]
+        self.assertEqual(w["how"], ["A woman born by night with the Lagna, the Sun and the Moon in female signs."])
+
+    def test_viparita_raja_yogas(self):
+        f = self.formed(0, {"Mercury": 7, "Mars": 11, "Jupiter": 5})
+        self.assertEqual(f["harsha"]["how"], ["The 6th lord Mercury is in the 8th."])
+        self.assertEqual(f["sarala"]["how"], ["The 8th lord Mars is in the 12th."])
+        self.assertEqual(f["vimala"]["how"], ["The 12th lord Jupiter is in the 6th."])
+        self.assertEqual(f["deha_kashta"]["how"], ["The 1st lord Mars is in the 12th (a duṣthāna)."])
+        self.assertNotIn("sarala", self.formed(0, {"Mars": 7}))                              # the 8th lord in the 8th
+
+    def test_kemadruma_and_its_cancellation(self):
+        k = self.y(1, {"Moon": 6, "Sun": 10, "Mercury": 10, "Venus": 11, "Jupiter": 1, "Mars": 1, "Saturn": 8,
+                       "Rahu": 7, "Ketu": 1})["kemadruma"]
+        self.assertEqual((k["formed"], k["how"], k["cancel"]),
+                         (True, ["No planet is with the Moon or in the 2nd or 12th from it."], []))
+        c = self.y(0, {"Moon": 1, "Sun": 5, "Saturn": 8, "Rahu": 2, "Ketu": 8})["kemadruma"]
+        self.assertEqual((c["formed"], c["cancel"]), (True, ["The Moon is in Vrishaba (exaltation)."]))
+        c = self.y(0, {"Moon": 6, "Venus": 0, "Sun": 9})["kemadruma"]
+        self.assertEqual(c["cancel"], ["The Moon is in a Kendra (the 7th).", "Venus aspects the Moon.",
+                                       "The Sun is in the 4th from the Moon.", "Venus is in the 7th from the Moon."])
+        self.assertFalse(self.y(0, {"Moon": 6, "Rahu": 7, "Ketu": 1, "Sun": 5})["kemadruma"]["formed"])
+
+    def test_sakata(self):
+        self.assertEqual(self.y(0, {"Jupiter": 0, "Moon": 5})["sakata"]["how"], ["The Moon is in the 6th from Jupiter."])
+        self.assertFalse(self.y(0, {"Jupiter": 0, "Moon": 4})["sakata"]["formed"])
+
+    def test_neecha_bhanga(self):
+        f = self.formed(0, {"Moon": 0, "Mars": 3, "Jupiter": 9, "Saturn": 6})
+        self.assertEqual(f["neecha_bhanga"]["how"], [
+            "Mars is debilitated in Karkataka; cancelled: its dispositor the Moon is in a Kendra (the 1st); Jupiter, "
+            "exalted in Karkataka, is in a Kendra (the 10th); it is in a Kendra (the 4th); the debilitated Jupiter aspects it.",
+            "Jupiter is debilitated in Makara; cancelled: its dispositor Saturn is in a Kendra (the 7th); Mars, exalted in "
+            "Makara, is in a Kendra (the 4th); it is in a Kendra (the 10th); the debilitated Mars aspects it."])
+        self.assertEqual(f["neecha_bhanga"]["planets"], ["Mars", "Jupiter"])
+        self.assertNotIn("neecha_bhanga", self.formed(0, {"Venus": 5, "Mercury": 1}))
+        w = self.formed(0, {"Venus": 5, "Mercury": 5})["neecha_bhanga"]     # Mercury: its dispositor, exalted, with it
+        self.assertEqual(w["how"], ["Venus is debilitated in Kanya; cancelled: its dispositor Mercury is with it; Mercury "
+                                    "is exalted with it."])
+
+    def test_akhanda_samrajya(self):
+        signs = {"Jupiter": 11, "Moon": 2, "Mercury": 5}
+        a = self.y(7, signs)["akhanda_samrajya"]
+        self.assertEqual(a["how"], ["Jupiter (lord of the 2nd and 5th) is in Meena (own sign), the 11th lord Mercury is in "
+                                    "the 4th from the Moon, and no malefic is with or aspects them."])
+        self.assertEqual(a["planets"], ["Mercury", "Jupiter"])
+        self.assertFalse(self.y(7, dict(signs, Saturn=2))["akhanda_samrajya"]["formed"])      # Saturn's 10th on Jupiter
+
+    def test_planets_beside_the_sun_and_the_moon(self):
+        f = self.formed(0, {"Sun": 4, "Mars": 5, "Saturn": 3, "Moon": 8, "Jupiter": 9, "Venus": 7})
+        self.assertEqual(f["ubhayachari"]["how"], ["Mars in the 2nd and Saturn in the 12th from the Sun."])
+        self.assertEqual(f["durudhara"]["how"], ["Jupiter in the 2nd and Venus in the 12th from the Moon."])
+        for k in ("vesi", "vasi", "sunafa", "anafa"):
+            self.assertNotIn(k, f)
+        f = self.formed(0, {"Moon": 8, "Jupiter": 9, "Sun": 7, "Rahu": 6, "Ketu": 0})
+        self.assertEqual(f["sunafa"]["how"], ["Jupiter is in the 2nd from the Moon."])
+        self.assertNotIn("anafa", f)                                                         # the Sun does not count
+        self.assertNotIn("vasi", f)                                                          # nor Rāhu
+
+    def test_mahapurusha_and_saraswati(self):
+        f = self.formed(2, {"Mercury": 2, "Venus": 11, "Jupiter": 8})
+        self.assertEqual(f["bhadra"]["how"], ["Mercury in Mithuna (own sign) in the 1st, a Kendra."])
+        self.assertEqual(f["malavya"]["how"], ["Venus in Meena (exaltation) in the 10th, a Kendra."])
+        self.assertEqual(f["hamsa"]["how"], ["Jupiter in Dhanur (Mūlatrikoṇa) in the 7th, a Kendra."])
+        self.assertEqual(f["saraswati"]["how"],
+                         ["Mercury in the 1st, Jupiter in the 7th and Venus in the 10th; Jupiter in Dhanur (Mūlatrikoṇa)."])
+
+    def test_shubha_kartari_vasumati_amala(self):
+        f = self.formed(0, {"Jupiter": 2, "Mercury": 9, "Venus": 10, "Moon": 11})
+        self.assertEqual(f["vasumati"]["how"], ["Mercury in the 10th, Jupiter in the 3rd and Venus in the 11th."])
+        self.assertEqual(f["shubha_kartari"]["how"], ["On the 11th: Mercury in the 10th and the Moon in the 12th."])
+        self.assertEqual(f["amala"]["how"], ["Mercury is in the 10th house."])
+        self.assertEqual(f["gaja_kesari"]["how"], ["Jupiter is in the 4th from the Moon."])
+        self.assertEqual(f["anafa"]["how"], ["Venus is in the 12th from the Moon."])
+
+    def test_chandradhi(self):
+        c = self.y(0, {"Moon": 0, "Venus": 6, "Mercury": 7})["chandradhi"]
+        self.assertEqual(c["how"], ["Mercury is in the 8th from the Moon.", "Venus is in the 7th from the Moon."])
+
+    def test_exchange_makes_raja_and_dharma_karmadhipati(self):
+        f = self.formed(0, {"Jupiter": 9, "Saturn": 8})
+        self.assertEqual(f["dharma_karmadhipati"]["how"],
+                         ["The 9th lord Jupiter and the 10th lord Saturn: in each other's signs (Parivartana)."])
+        self.assertEqual(f["raja"]["how"], ["Jupiter (rules the 9th and 12th) and Saturn (rules the 10th and 11th): "
+                                            "in each other's signs (Parivartana)."])
+
+    def test_deha_kashta_by_a_malefic_and_a_weak_lagna_lord(self):
+        d = self.y(0, {"Mars": 3, "Saturn": 0})["deha_kashta"]
+        self.assertEqual(d["how"], ["Saturn is in the 1st and the 1st lord Mars is weak."])
+        self.assertEqual(d["planets"], ["Mars", "Saturn"])
+        self.assertFalse(self.y(0, {"Mars": 9, "Saturn": 0})["deha_kashta"]["formed"])        # Mars not weak
+
+    def test_context_carries_birth_by_day(self):
+        self.assertIsNone(br.context(0, {})["day_birth"])
+        self.assertIs(br.context(0, {}, day_birth=True)["day_birth"], True)
