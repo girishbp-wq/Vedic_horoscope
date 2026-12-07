@@ -1821,6 +1821,112 @@ class ExcelDasha(unittest.TestCase):
         self.assertEqual([a.cell(row=mx.DASHA_CHAIN_ROW0 + j, column=2).value for j in range(2)], ["Mars", "Moon"])
 
 
+def yoga_charts():
+    """Charts for the Excel yoga checks: her examples (S29 p.30 Mahā Bhāgya, a man by day and a woman by night), the
+    many-yoga chart of test_bhava_rules, and random charts picked so that between them every yoga forms with each
+    strength it can have, is active now, and Kemadruma comes with and without a cancellation."""
+    import datetime
+    import test_bhava_rules as tb
+    now = datetime.datetime(2026, 10, 8, 12, 0)
+    degs = {p: 12.0 for p in br.PLANET_ORDER}
+    charts = [dict(lagna=0, signs=tb.YOGA_A, degs=degs, retro={}, birth=datetime.datetime(1975, 4, 4, 4, 0),
+                   gender="Male", day_birth=True),
+              dict(lagna=0, signs=dict(tb.YOGA_A, Sun=10, Moon=6), degs=degs, retro={},
+                   birth=datetime.datetime(1964, 1, 9, 13, 0), gender="Male", day_birth=True),
+              dict(lagna=1, signs=dict(tb.YOGA_A, Sun=3, Moon=7), degs=degs, retro={},
+                   birth=datetime.datetime(1988, 7, 21, 23, 0), gender="Female", day_birth=False)]
+    for c in charts:
+        c["waxing"] = _waxing_of(c)
+    pool, feats = calc_charts(2500, 2412), []
+    for c in pool:
+        ctx = yoga_context(c, now)
+        f = set()
+        for y in br.yogas(RULES, ctx):
+            if y["formed"]:
+                f |= {(y["key"], y["strength"])} | ({(y["key"], "active")} if y["active"] else set())
+                if y["key"] == "kemadruma":
+                    f.add(("cancelled", bool(y["cancel"])))
+        feats.append(f)
+    have = set()
+    while True:
+        i = max(range(len(pool)), key=lambda i: len(feats[i] - have))
+        if not feats[i] - have:
+            return charts, now
+        charts.append(pool[i])
+        have |= feats[i]
+
+
+def yoga_context(c, now):
+    d = br.dasha_now(RULES, c["signs"]["Moon"] * 30 + c["degs"]["Moon"], c["birth"], now)
+    return br.context(c["lagna"], c["signs"], c["degs"], c["waxing"], c.get("retro"), c.get("gender"), d["age"],
+                      d["maha"], d["bhukti"], c.get("day_birth"))
+
+
+@unittest.skipUnless(SOFFICE and openpyxl, "LibreOffice and openpyxl are needed for the Excel checks")
+class ExcelYogas(unittest.TestCase):
+    """S23_Yoga_Calc, recalculated by LibreOffice, equals bhava_rules.yogas for each of her yogas of 2024: whether it
+    forms, its planets, strength, whether it is active now and what cancels Kemadruma (the page and Python also say
+    which houses — the `how` lines)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        import make_session23_xlsx as mx
+        cls.mx = mx
+        cls.tmp_dir = tempfile.TemporaryDirectory()
+        tmp = pathlib.Path(cls.tmp_dir.name)
+        cls.charts, cls.now = yoga_charts()
+        base = tmp / "base.xlsx"
+        mx.build_workbook(base)
+        src, out = tmp / "in", tmp / "out"
+        src.mkdir()
+        out.mkdir()
+        paths = []
+        for i, c in enumerate(cls.charts):
+            wb = openpyxl.load_workbook(base)
+            mx.set_inputs(wb, c, cls.now)
+            f = src / f"y{i}.xlsx"
+            wb.save(f)
+            paths.append(f)
+        _lo_recalc(paths, out)
+        cls.books = [openpyxl.load_workbook(out / p.name, data_only=True) for p in paths]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp_dir.cleanup()
+
+    def test_every_yoga_equals_python(self):
+        seen = set()
+        for i, (c, wb) in enumerate(zip(self.charts, self.books)):
+            got = self.mx.yogas_from_sheet(wb[self.mx.PREFIX + "Yoga_Calc"])
+            want = [{k: v for k, v in y.items() if k != "how"} for y in br.yogas(RULES, yoga_context(c, self.now))]
+            self.assertIsNone(first_difference(want, got), (i, c))
+            seen |= {(y["key"], y["strength"]) for y in want if y["formed"]}
+        self.assertEqual({k for k, _ in seen}, set(br.YOGA_KEYS))
+        self.assertGreater(len(seen), 80)
+
+    def test_her_examples(self):
+        f = lambda i: {y["key"]: y for y in self.mx.yogas_from_sheet(self.books[i][self.mx.PREFIX + "Yoga_Calc"])}
+        a = f(0)
+        self.assertEqual(a["raja"]["planets"], ["Sun", "Moon", "Mars", "Jupiter", "Saturn"])
+        self.assertEqual(a["papa_kartari"]["planets"], ["Sun", "Saturn", "Rahu", "Ketu"])
+        self.assertEqual(a["deha_pushti"]["planets"], ["Moon", "Mars", "Jupiter"])
+        self.assertFalse(a["maha_bhagya"]["formed"])
+        self.assertTrue(f(1)["maha_bhagya"]["formed"])                  # a man by day: Mesha, Kumbha, Tula
+        self.assertTrue(f(2)["maha_bhagya"]["formed"])                  # a woman by night: Vrishaba, Karkataka, Vrischika
+
+    def test_her_texts_next_to_each_yoga(self):
+        ws = self.books[0][self.mx.PREFIX + "Yoga_Calc"]
+        by_key = {y["key"]: y for y in RULES["yogas"]}
+        rows = range(self.mx.YOGA_ROW0, self.mx.YOGA_ROW0 + len(br.YOGA_KEYS))
+        c = self.mx.YOGA_COLS
+        self.assertEqual([ws.cell(row=r, column=c["key"]).value for r in rows], list(br.YOGA_KEYS))
+        for r in rows:
+            y = by_key[ws.cell(row=r, column=c["key"]).value]
+            self.assertEqual([ws.cell(row=r, column=c[k]).value for k in ("name", "group", "definition", "results", "source")],
+                             [y["name"], y["group"], y["definition"], y["results"], y["source"]])
+
+
 @unittest.skipUnless(openpyxl, "openpyxl is needed for the workbook checks")
 class ExcelFormulaLimits(unittest.TestCase):
     """Every calculator formula runs in Excel 2007: no newer functions, at most 8,192 characters."""
@@ -2428,7 +2534,8 @@ class MasterWorkbookInstall(unittest.TestCase):
         self.assertEqual(len(signs), 1)
         self.assertTrue(signs[0].showErrorMessage)          # a typed 'Vrishabha' is refused, not silently accepted
         others = sorted(str(d.sqref) for d in lists if d is not signs[0])
-        self.assertEqual(others, sorted([self.mx.GENDER_CELL, f"F{self.mx.PLANET_ROW0}:F{self.mx.PLANET_ROW0 + 8}"]))
+        self.assertEqual(others, sorted([self.mx.GENDER_CELL, self.mx.DAY_CELL,
+                                         f"F{self.mx.PLANET_ROW0}:F{self.mx.PLANET_ROW0 + 8}"]))
         self.assertTrue(all(d.showErrorMessage for d in lists))
 
     def test_degree_inputs_only_accept_a_degree_within_the_sign(self):

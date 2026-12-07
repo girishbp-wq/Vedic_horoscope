@@ -13,7 +13,8 @@ Rows kept as you edited them do not get the release's new text; --reset-data ove
 
 Calculator sheets (all formulas — change the signs on S23_Chart and everything recalculates):
 
-  S23_Chart         inputs: Lagna, the nine grahas' signs, degrees and retrograde flags, birth date-time, "now", gender
+  S23_Chart         inputs: Lagna, the nine grahas' signs, degrees and retrograde flags, birth date-time, "now", gender,
+                    born by day
   S23_Classes_Calc  the ten class tables (house, rāśi, planets, lord, where the lord sits), the house x class matrix,
                     the Badhaka block and the twelve house lords
   S23_Roles_Calc    Maraka / Badhaka / Dusthana / Trishadaya roles of the nine grahas
@@ -28,6 +29,9 @@ Calculator sheets (all formulas — change the signs on S23_Chart and everything
   S23_Bhava_Calc    the Prediction read bhāva by bhāva for the house picked in B2: its classes and their meanings, the
                     four layers (Graha + Bhāva, Bhāva + Bhāva, Graha + Rāśi, Graha + Graha), the dignity, digbala and
                     strength of every planet, its kārakas, supports and pressure, and the life areas that read it
+  S23_Yoga_Calc     her yogas of 2024 (S29, S30): for each, whether the chart has it, its planets, strength and
+                    whether it is active in the running daśā, what cancels Kemadruma, and her rule and results
+                    (S23_Yogas)
   S23_Ref_Calc      lookup tables copied from the page (rāśi table, dignity degrees and grid, daśā constants)
 
 The text rows are looked up in the S23_ data sheets (GrahaInBhava, ClassRules, DignityEffect, Digbala, ChartReadings,
@@ -53,7 +57,8 @@ import bhava_rules as br
 ROOT = pathlib.Path(__file__).resolve().parent
 PREFIX = b23.PREFIX
 JSON_PATH = ROOT / "session23_rules.json"
-CALC_NAMES = ["Chart", "Classes_Calc", "Roles_Calc", "Dasha_Calc", "Predict_Calc", "LifeArea_Calc", "Bhava_Calc", "Ref_Calc"]
+CALC_NAMES = ["Chart", "Classes_Calc", "Roles_Calc", "Dasha_Calc", "Predict_Calc", "LifeArea_Calc", "Bhava_Calc", "Yoga_Calc",
+              "Ref_Calc"]
 CALC_SHEETS = [PREFIX + n for n in CALC_NAMES]
 
 # ---- layout contract (used by the tests) -------------------------------------------------------
@@ -61,6 +66,7 @@ LAGNA_CELL, PLANET_ROW0 = "B3", 5            # Chart: Lagna sign; planets in row
 MOON_LON_CELL, SUN_LON_CELL, WAXING_CELL = "B15", "B16", "B17"
 BIRTH_CELL, NOW_CELL = "B18", "B19"
 GENDER_CELL, AGE_CELL = "B20", "B21"          # Chart: Male / Female / blank; age in years at "Now"
+DAY_CELL = "B22"                             # Chart: born by day? yes / no / blank (Mahā Bhāgya Yoga)
 RETRO_COL = 6                                # Chart: column F, "yes" for a retrograde planet (rows 5-13)
 SIGN_LIST_COL = 8                            # Chart: hidden column H, rows 3-14 — the signs for the drop-downs
 AREA_LIST_COL = 75                           # LifeArea_Calc: hidden column BW, from row 2 — the areas for the drop-down
@@ -240,6 +246,8 @@ def _chart_sheet(ws, rules):
     ws[GENDER_CELL].fill = INPUT_FILL
     ws["A21"], ws[AGE_CELL] = "Age at 'Now' (years)", f"=({NOW_CELL}-{BIRTH_CELL})/365.25"
     ws[AGE_CELL].number_format = "0.00"
+    ws["A22"], ws[DAY_CELL] = "Born by day? (yes / no / blank)", None
+    ws[DAY_CELL].fill = INPUT_FILL
     ws.cell(row=4, column=RETRO_COL, value="Retrograde? (yes / blank)").fill = HEAD_FILL
     ws.cell(row=4, column=RETRO_COL).font = HEAD_FONT
     for k in range(9):
@@ -247,12 +255,17 @@ def _chart_sheet(ws, rules):
     ws["A23"] = ("Yellow cells are inputs. The Lagna and signs have drop-downs (page spelling). "
                  "Houses count from the Lagna sign. Enter each degree as the degree within its sign (0 to under 30), "
                  "not the absolute longitude; degrees decide Deep Exalted / Deep Debilitated and Moolatrikona. "
-                 "Gender and the retrograde column feed the Sessions 24-27 readings (S23_Predict_Calc, S23_LifeArea_Calc).")
+                 "Gender and the retrograde column feed the Sessions 24-27 readings (S23_Predict_Calc, S23_LifeArea_Calc). "
+                 "Born by day (between sunrise and sunset) and Gender decide Mahā Bhāgya Yoga (S23_Yoga_Calc).")
     ws["A23"].alignment = WRAP
     sex = DataValidation(type="list", formula1='"Male,Female"', allow_blank=True, showErrorMessage=True,
                          errorTitle="Gender", error="Choose Male or Female, or leave the cell empty.")
     ws.add_data_validation(sex)
     sex.add(GENDER_CELL)
+    day = DataValidation(type="list", formula1='"yes,no"', allow_blank=True, showErrorMessage=True,
+                         errorTitle="Born by day", error="Type yes (born between sunrise and sunset) or no, or leave it empty.")
+    ws.add_data_validation(day)
+    day.add(DAY_CELL)
     yes = DataValidation(type="list", formula1='"yes"', allow_blank=True, showErrorMessage=True,
                          errorTitle="Retrograde", error="Type yes for a retrograde planet, or leave the cell empty.")
     ws.add_data_validation(yes)
@@ -1805,6 +1818,266 @@ def bhava_sheet_view(reading):
                 karakas=[dict(k, facts=facts(k["facts"])) for k in reading["karakas"]])
 
 
+# ---- Yoga_Calc ------------------------------------------------------------------------------------
+YOGA_ROW0 = 4                                 # Yoga_Calc: one row per key of bhava_rules.YOGA_KEYS (header row 3)
+YOGA_COLS = dict(key=1, name=2, group=3, formed=4, planets=5, strength=6, active=7, cancel=8, definition=9, results=10,
+                 source=11)
+YOGA_FLAG_COL0 = 13                           # Yoga_Calc helper: 1 for each planet that forms the yoga (planet order)
+YOGA_WORD_COL0 = 22                           # Yoga_Calc helper: those planets' strength words as the yoga counts them
+YOGA_COND_COL = 31                            # Yoga_Calc helper: two cells of conditions a row's flags share
+YOGA_HELP_ROW0 = YOGA_ROW0 + len(br.YOGA_KEYS) + 3      # Yoga_Calc: per planet sign, house, dignity … (header above)
+YOGA_ASP_COL0 = 12                            # Yoga_Calc helper table: "aspects Sun" … "aspects Ketu" (TRUE / FALSE)
+YOGA_PAIRS = {"chandra_mangala": ("Moon", "Mars"), "guru_chandala": ("Jupiter", "Rahu"), "guru_mangala": ("Jupiter", "Mars")}
+YOGA_GREAT = {"ruchaka": "Mars", "bhadra": "Mercury", "hamsa": "Jupiter", "malavya": "Venus", "sasa": "Saturn"}
+YOGA_LORD_IN = {"harsha": (6, (8, 12)), "sarala": (8, (6, 12)), "vimala": (12, (6, 8))}
+YOGA_FLANKS = {"vesi": ("Sun", 0), "vasi": ("Sun", 1), "ubhayachari": ("Sun", 2),
+               "sunafa": ("Moon", 0), "anafa": ("Moon", 1), "durudhara": ("Moon", 2)}
+
+
+def _yoga_sheet(ws, rules):
+    """bhava_rules.yogas in formulas (her yogas of 2024: S29 pp.18-49, S30 pp.2-57). Per yoga a 1 in the helper
+    columns for each planet that forms it; from those whether it forms, its planets, its strength (S29 p.17: strong
+    when all are strong, weak when all are weak, else mixed — a malefic of the yoga aspecting another of its planets
+    does not count against it), whether the running Mahādaśā or Bhukti lord is one of them, and what cancels
+    Kemadruma Yoga (S30 p.33). Her name, rule and results are looked up in S23_Yogas."""
+    ref = rules["reference"]
+    P = br.PLANET_ORDER
+    assert [br.is_male_sign(rules, i) for i in range(12)] == [i % 2 == 0 for i in range(12)]
+    lords = [p for p in P if any(r["lord"] == p for r in ref["RASHI"])]
+    h0, h8 = YOGA_HELP_ROW0, YOGA_HELP_ROW0 + 8
+    hr = lambda p: h0 + P.index(p)
+    names = f"$A${h0}:$A${h8}"
+    cell = lambda c: (lambda p: f"${c}${hr(p)}")
+    S, H, LBL, W, DISP, DEB, EXA, OWNEX, ISK, IST = (cell(c) for c in "BCDEFGHIJK")
+    by = lambda c, x: f"INDEX(${c}${h0}:${c}${h8},MATCH({x},{names},0))"       # column c of the planet named by x
+    acol = lambda q: L(YOGA_ASP_COL0 + P.index(q))
+    A = lambda p, q: f"${acol(q)}${hr(p)}"                                    # p's aspect falls on q's sign
+    arow = lambda p: f"${L(YOGA_ASP_COL0)}${hr(p)}:${L(YOGA_ASP_COL0 + 8)}${hr(p)}"
+    A_to = lambda p, x: f"INDEX({arow(p)},MATCH({x},{names},0))"
+    A_from = lambda x, q: f"INDEX(${acol(q)}${h0}:${acol(q)}${h8},MATCH({x},{names},0))"
+    A_xy = lambda x, y: (f"INDEX(${L(YOGA_ASP_COL0)}${h0}:${L(YOGA_ASP_COL0 + 8)}${h8},MATCH({x},{names},0),"
+                         f"MATCH({y},{names},0))")
+    LORD = lambda h: f"S23_Classes_Calc!$C${HOUSELORD_ROW0 + h - 1}"
+    FRM = lambda x, p: f"(MOD({S(p)}-{S(x)},12)+1)"                            # p counted from x (x = the 1st)
+    inh = lambda e, hs: "OR(" + ",".join(f"{e}={h}" for h in dict.fromkeys(hs)) + ")"
+    OR = lambda xs: xs[0] if len(xs) == 1 else "OR(" + ",".join(xs) + ")"
+    AND = lambda *xs: "AND(" + ",".join(xs) + ")"
+    q = lambda p: f'"{p}"'
+    K, T, D = br.KENDRA_HOUSES, br.TRIKONA_HOUSES, br.DUSTHANA_HOUSES
+    three = ("Mercury", "Jupiter", "Venus")
+    sign_name = lambda e: f"INDEX(S23_Ref_Calc!$B$3:$B$14,{e}+1)"
+    male = lambda e: f"MOD({e},2)=0"
+
+    def flags(key, C1, C2):
+        """{planet: Excel test that it forms the yoga}, and the formulas of the row's two condition cells."""
+        if key == "gaja_kesari":
+            g = inh(FRM("Moon", "Jupiter"), K)
+            return {"Moon": g, "Jupiter": g}, None, None
+        if key == "budha_aditya":
+            g = f"{S('Sun')}={S('Mercury')}"
+            return {"Sun": g, "Mercury": g}, None, None
+        if key in YOGA_PAIRS:
+            a, b = YOGA_PAIRS[key]
+            g = f"OR({S(a)}={S(b)},AND({A(a, b)},{A(b, a)}))"
+            return {a: g, b: g}, None, None
+        if key == "maha_bhagya":
+            g, d, lag = f"S23_Chart!${GENDER_CELL[0]}${GENDER_CELL[1:]}", f"S23_Chart!${DAY_CELL[0]}${DAY_CELL[1:]}", "S23_Chart!$D$3"
+            three_male = [male(lag), male(S("Sun")), male(S("Moon"))]
+            c1 = (f'OR(AND({g}="Male",{d}="yes",{",".join(three_male)}),'
+                  f'AND({g}="Female",{d}="no",{",".join(f"NOT({x})" for x in three_male)}))')
+            return {"Sun": C1, "Moon": C1}, c1, None
+        if key in ("shubha_kartari", "papa_kartari"):
+            group = br.BENEFICS if key == "shubha_kartari" else br.STRENGTH_MALEFICS
+            gap = lambda a, b: f"MOD({S(b)}-{S(a)},12)"
+            return {p: OR([f"{gap(p, o)}={n}" for o in group if o != p for n in (2, 10)]) for p in group}, None, None
+        if key == "amala":
+            return {p: f"OR({H(p)}=10,{FRM('Moon', p)}=10)" for p in three}, None, None
+        if key in YOGA_GREAT:
+            p = YOGA_GREAT[key]
+            return {p: AND(inh(H(p), K), OWNEX(p))}, None, None
+        if key == "raja":
+            link = lambda a, b: (f"AND(OR(AND({ISK(a)},{IST(b)}),AND({ISK(b)},{IST(a)})),OR({S(a)}={S(b)},"
+                                 f"AND({DISP(a)}={q(b)},{DISP(b)}={q(a)}),AND({A(a, b)},{A(b, a)})))")
+            return {p: OR([link(p, o) for o in lords if o != p]) for p in lords}, None, None
+        if key in YOGA_LORD_IN:
+            h, places = YOGA_LORD_IN[key]
+            return {p: AND(f"{LORD(h)}={q(p)}", inh(H(p), places)) for p in lords}, None, None
+        if key == "simhasana":
+            return {p: f"OR(AND({LORD(1)}={q(p)},{H(p)}=10),AND({LORD(10)}={q(p)},{H(p)}=1))" for p in lords}, None, None
+        if key == "vasumati":
+            return {p: C1 for p in three}, AND(*(inh(H(p), (3, 6, 10, 11)) for p in three)), None
+        if key == "chandradhi":
+            return {p: inh(FRM("Moon", p), (6, 7, 8)) for p in three}, None, None
+        if key == "lakshmi":
+            c1 = AND(by("I", LORD(9)), inh(by("C", LORD(9)), K + T), f'{by("E", LORD(1))}="strong"')
+            return {p: AND(C1, f"OR({LORD(9)}={q(p)},{LORD(1)}={q(p)})") for p in lords}, c1, None
+        if key == "dharma_karmadhipati":
+            l9, l10 = LORD(9), LORD(10)
+            c1 = AND(f"{l9}<>{l10}", f'OR({by("B", l9)}={by("B", l10)},AND({by("F", l9)}={l10},{by("F", l10)}={l9}),'
+                                     f"{A_xy(l9, l10)},{A_xy(l10, l9)})")
+            return {p: AND(C1, f"OR({l9}={q(p)},{l10}={q(p)})") for p in lords}, c1, None
+        if key == "saraswati":
+            c1 = AND(*(inh(H(p), (1, 2, 4, 5, 7, 9, 10)) for p in three), f"""OR({OWNEX('Jupiter')},{LBL('Jupiter')}="Friend's House")""")
+            return {p: C1 for p in three}, c1, None
+        if key == "kemadruma":
+            others = [p for p in br.SEVEN_GRAHAS if p != "Moon"]
+            c1 = "NOT(" + OR([inh(FRM("Moon", p), (12, 1, 2)) for p in others]) + ")"
+            word = '""'
+            for label, w in reversed(list(br.YOGA_DIGNITY_WORD.items())):
+                word = f'IF({LBL("Moon")}="{label}","{w}",{word})'
+            nl = "CHAR(10)"
+            lines = [f"""IF(OR({OWNEX('Moon')},{LBL('Moon')}="Friend's House"),{nl}&"The Moon is in "&{sign_name(S('Moon'))}&" ("&{word}&").","")""",
+                     f'IF({inh(H("Moon"), K)},{nl}&"The Moon is in a Kendra (the "&{_ord(H("Moon"))}&").","")']
+            lines += [f'IF({A(p, "Moon")},{nl}&"{p} aspects the Moon.","")' for p in ("Jupiter", "Venus")]
+            lines += [f'IF({inh(FRM("Moon", p), (4, 7, 10))},{nl}&"{br._cap(br._nm(p))} is in the "&{_ord(FRM("Moon", p))}&" from the Moon.","")'
+                      for p in others]
+            return {"Moon": C1}, c1, "&".join(lines)
+        if key == "sakata":
+            g = inh(FRM("Jupiter", "Moon"), (6, 8, 12))
+            return {"Moon": g, "Jupiter": g}, None, None
+        if key == "deha_kashta":
+            l1 = LORD(1)
+            bad = "0" + "".join(f"+({H(m)}=1)*({l1}<>{q(m)})" for m in br.STRENGTH_MALEFICS)
+            c1 = AND(f"{bad}>0", f'{by("E", l1)}="weak"')
+            out = {}
+            for p in P:
+                parts = []
+                if p in lords:
+                    parts.append(AND(f"{l1}={q(p)}", inh(H(p), D)))
+                    parts.append(AND(f"{l1}<>{q(p)}", f"{H(p)}=1", f"OR({LORD(6)}={q(p)},{LORD(8)}={q(p)},{LORD(12)}={q(p)})"))
+                part3 = ([f"{l1}={q(p)}"] if p in lords else []) + ([f"{H(p)}=1"] if p in br.STRENGTH_MALEFICS else [])
+                if part3:
+                    parts.append(AND(C1, OR(part3)))
+                if parts:
+                    out[p] = OR(parts)
+            return out, c1, None
+        if key == "deha_pushti":
+            l1 = LORD(1)
+            good = lambda p: AND(f"{l1}<>{q(p)}", A_to(p, l1))
+            c1 = f'INDEX(S23_Ref_Calc!$E$3:$E$14,{by("B", l1)}+1)="Chara"'
+            c2 = OR([good(p) for p in br.BENEFICS])
+            out = {}
+            for p in P:
+                parts = ([good(p)] if p in br.BENEFICS else []) + ([AND(f"{l1}={q(p)}", C2)] if p in lords else [])
+                if parts:
+                    out[p] = AND(C1, OR(parts))
+            return out, c1, c2
+        if key == "neecha_bhanga":
+            exalted_in = {o: [int(n) - 1 for n, d in ref["RASHI_DIGNITY"].items() if o in d["exalted"]] for o in P}
+            out = {}
+            for p in P:
+                d = DISP(p)
+                why = [inh(by("C", d), K), f'{by("B", d)}={S(p)}', A_from(d, p)]
+                why += [AND(f"{S(o)}={S(p)}", EXA(o)) for o in P if o != p]
+                why += [AND(OR([f"{S(p)}={s}" for s in exalted_in[o]]), inh(H(o), K)) for o in P if o != p and exalted_in[o]]
+                why += [inh(H(p), K)]
+                why += [AND(DEB(o), A(o, p)) for o in P if o != p]
+                out[p] = AND(DEB(p), OR(why))
+            return out, None, None
+        if key == "akhanda_samrajya":
+            l11 = LORD(11)
+            hurt_j = OR([f"OR({S(m)}={S('Jupiter')},{A(m, 'Jupiter')})" for m in br.STRENGTH_MALEFICS])
+            hurt_l = OR([AND(f"{l11}<>{q(m)}", f'OR({S(m)}={by("B", l11)},{A_to(m, l11)})') for m in br.STRENGTH_MALEFICS])
+            c1 = AND(f'OR({LORD(2)}="Jupiter",{LORD(5)}="Jupiter")', OWNEX("Jupiter"),
+                     inh(f'(MOD({by("B", l11)}-{S("Moon")},12)+1)', K), f"NOT({hurt_j})", f"NOT({hurt_l})")
+            return {p: (C1 if p == "Jupiter" else AND(C1, f"{l11}={q(p)}")) for p in lords}, c1, None
+        if key in YOGA_FLANKS:
+            x, side = YOGA_FLANKS[key]
+            count = lambda n: "0" + "".join(f"+({FRM(x, p)}={n})" for p in br.FLANK_GRAHAS)
+            cond = (f"AND({C1}>0,{C2}=0)", f"AND({C2}>0,{C1}=0)", f"AND({C1}>0,{C2}>0)")[side]
+            at = lambda p: (f"{FRM(x, p)}=2", f"{FRM(x, p)}=12", f"OR({FRM(x, p)}=2,{FRM(x, p)}=12)")[side]
+            out = {x: cond}
+            out.update({p: AND(cond, at(p)) for p in br.FLANK_GRAHAS})
+            return out, count(2), count(12)
+        raise KeyError(key)
+
+    ws["A1"] = "Her yogas of 2024 (S29 pp.16-49, S30 pp.2-57) in this chart — the rule and results are looked up in S23_Yogas"
+    ws["A1"].font = Font(bold=True, color="6B1D2B")
+    ws["A2"] = ("Formed: yes when the chart has the yoga; Planets: the planets that form it. Strength (S29 p.17): the "
+                "planets' strength words (S23_Predict_Calc) — strong when all are strong, weak when all are weak, else "
+                "mixed. Active now: the running Mahādaśā or Bhukti lord (S23_Dasha_Calc) is one of its planets. Mahā "
+                "Bhāgya needs Gender and 'Born by day' on S23_Chart. The page also names the houses that form each yoga.")
+    ws["A2"].alignment = WRAP
+    hdr = YOGA_ROW0 - 1
+    _head(ws, hdr, ["Key", "Yoga", "Group", "Formed", "Planets", "Strength", "Active now", "Kemadruma cancelled by",
+                    "Her rule", "Results", "Source"])
+    _head(ws, hdr, list(P), col0=YOGA_FLAG_COL0)
+    _head(ws, hdr, [f"{p} (word)" for p in P], col0=YOGA_WORD_COL0)
+    _head(ws, hdr, ["Condition", "Condition 2"], col0=YOGA_COND_COL)
+    flag_hdr = f"${L(YOGA_FLAG_COL0)}${hdr}:${L(YOGA_FLAG_COL0 + 8)}${hdr}"
+    dasha = lambda c: f"S23_Dasha_Calc!${c[0]}${c[1:]}"
+    maha, bhukti, running = dasha(f"B{DASHA_CUR_ROW}"), dasha(f"B{DASHA_CUR_ROW + 1}"), dasha(DASHA_RUNNING_CELL)
+    for i, key in enumerate(br.YOGA_KEYS):
+        r = YOGA_ROW0 + i
+        C1, C2 = f"${L(YOGA_COND_COL)}{r}", f"${L(YOGA_COND_COL + 1)}{r}"
+        f, c1, c2 = flags(key, C1, C2)
+        ws.cell(row=r, column=YOGA_COLS["key"], value=key)
+        for name, col in (("name", "B"), ("group", "C"), ("definition", "D"), ("results", "E"), ("source", "F")):
+            ws.cell(row=r, column=YOGA_COLS[name],
+                    value=f'=IFERROR(INDEX(S23_Yogas!${col}$1:${col}$300,MATCH($A{r},S23_Yogas!$A$1:$A$300,0))&"","")')
+        for j, c in ((0, c1), (1, c2)):
+            ws.cell(row=r, column=YOGA_COND_COL + j, value=f"={c}" if c else None)
+        fl = lambda p: f"${L(YOGA_FLAG_COL0 + P.index(p))}{r}"
+        for k, p in enumerate(P):
+            ws.cell(row=r, column=YOGA_FLAG_COL0 + k, value=f"=IF({f[p]},1,0)" if p in f else 0)
+            ok = AND(*(f"OR(NOT({A(m, p)}),{fl(m)}=1)" for m in br.STRENGTH_MALEFICS if m != p))
+            ws.cell(row=r, column=YOGA_WORD_COL0 + k,
+                    value=f'=IF({fl(p)}=0,"",IF(AND({W(p)}="mixed",{ok}),"strong",{W(p)}))')
+        flags_rng = f"${L(YOGA_FLAG_COL0)}{r}:${L(YOGA_FLAG_COL0 + 8)}{r}"
+        words = f"${L(YOGA_WORD_COL0)}{r}:${L(YOGA_WORD_COL0 + 8)}{r}"
+        n = f"SUM({flags_rng})"
+        col = lambda name: f"${L(YOGA_COLS[name])}{r}"
+        ws.cell(row=r, column=YOGA_COLS["formed"], value=f'=IF({n}>0,"yes","no")')
+        ws.cell(row=r, column=YOGA_COLS["planets"],
+                value="=MID(" + "&".join(f'IF({fl(p)}=1,", {p}","")' for p in P) + ",3,999)")
+        ws.cell(row=r, column=YOGA_COLS["strength"],
+                value=f'=IF({n}=0,"",IF(COUNTIF({words},"strong")={n},"strong",IF(COUNTIF({words},"weak")={n},"weak","mixed")))')
+        hit = lambda lord: f"IFERROR(INDEX({flags_rng},MATCH({lord},{flag_hdr},0))=1,FALSE)"
+        ws.cell(row=r, column=YOGA_COLS["active"],
+                value=f'=IF(AND({n}>0,{running}),IF(OR({hit(maha)},{hit(bhukti)}),"yes",""),"")')
+        ws.cell(row=r, column=YOGA_COLS["cancel"], value=f'=IF({C1},MID({C2},2,9999),"")' if key == "kemadruma" else "")
+        for name in ("planets", "cancel", "definition", "results"):
+            ws[col(name)].alignment = WRAP
+    # per planet: what the yoga tests read
+    ws.cell(row=h0 - 2, column=1, value="Per graha (from S23_Chart, S23_Predict_Calc and S23_Classes_Calc)").font = Font(bold=True, color="6B1D2B")
+    _head(ws, h0 - 1, ["Graha", "Sign #", "House", "Dignity", "Strength (S29)", "Lord of its sign", "Debilitated",
+                       "Exalted", "Own or exalted", "Rules a Kendra", "Rules a Trikoṇa"] + [f"aspects {p}" for p in P])
+    for k, p in enumerate(P):
+        r, pr = h0 + k, PREDICT_ROW0 + k
+        ws.cell(row=r, column=1, value=p)
+        ws.cell(row=r, column=2, value=f"=S23_Chart!$D${PLANET_ROW0 + k}")
+        ws.cell(row=r, column=3, value=f"=S23_Chart!$E${PLANET_ROW0 + k}")
+        ws.cell(row=r, column=4, value=f"=S23_Predict_Calc!$F${pr}")
+        ws.cell(row=r, column=5, value=f"=S23_Predict_Calc!${L(PREDICT_COLS['strength'])}${pr}")
+        ws.cell(row=r, column=6, value=f"=INDEX(S23_Ref_Calc!$D$3:$D$14,$B{r}+1)")
+        ws.cell(row=r, column=7, value=f"={_flag_is(f'$D{r}', 'debilitated')}")
+        ws.cell(row=r, column=8, value=f"={_flag_is(f'$D{r}', 'exalted')}")
+        ws.cell(row=r, column=9, value="=OR(" + ",".join(f'$D{r}="{x}"' for x in br.OWN_OR_EXALTED) + ")")
+        ws.cell(row=r, column=10, value="=OR(" + ",".join(f"{LORD(h)}=$A{r}" for h in K) + ")")
+        ws.cell(row=r, column=11, value="=OR(" + ",".join(f"{LORD(h)}=$A{r}" for h in T) + ")")
+        for j, o in enumerate(P):
+            ws.cell(row=r, column=YOGA_ASP_COL0 + j,
+                    value="=OR(" + ",".join(f"MOD($B{r}+{a}-1,12)={S(o)}" for a in ref["SPECIAL_ASPECTS"][p]) + ")")
+    ws.freeze_panes = f"B{YOGA_ROW0}"
+    ws.column_dimensions["A"].width = 20
+    for name, w in (("name", 24), ("group", 18), ("formed", 9), ("planets", 26), ("strength", 10), ("active", 10),
+                    ("cancel", 40), ("definition", 60), ("results", 60), ("source", 12)):
+        ws.column_dimensions[L(YOGA_COLS[name])].width = w
+
+
+def yogas_from_sheet(ws):
+    """S23_Yoga_Calc read back as bhava_rules.yogas gives it, without the `how` lines (the page and Python name the
+    houses): [{key, formed, planets, strength, active, cancel}] in the order of bhava_rules.YOGA_KEYS."""
+    c, out = YOGA_COLS, []
+    for i in range(len(br.YOGA_KEYS)):
+        r = YOGA_ROW0 + i
+        txt = lambda name: "" if ws.cell(row=r, column=c[name]).value is None else str(ws.cell(row=r, column=c[name]).value)
+        out.append({"key": txt("key"), "formed": txt("formed") == "yes",
+                    "planets": txt("planets").split(", ") if txt("planets") else [], "strength": txt("strength") or None,
+                    "active": txt("active") == "yes", "cancel": txt("cancel").split("\n") if txt("cancel") else []})
+    return out
+
+
 # ---- assembly --------------------------------------------------------------------------------------
 def build_calc_sheets(wb, rules):
     """(Re)create the calculator sheets at the end of `wb`; the data sheets and everything else stay as they are."""
@@ -1819,6 +2092,7 @@ def build_calc_sheets(wb, rules):
     _predict_sheet(sheets["Predict_Calc"], rules)
     _life_area_sheet(sheets["LifeArea_Calc"], rules)
     _bhava_sheet(sheets["Bhava_Calc"], rules)
+    _yoga_sheet(sheets["Yoga_Calc"], rules)
     _ref_sheet(sheets["Ref_Calc"], rules)
     for ws in sheets.values():
         ws.sheet_properties.tabColor = "2E7D78"
@@ -2068,6 +2342,7 @@ def set_inputs(wb, chart, now):
     for k, p in enumerate(br.PLANET_ORDER):
         ws.cell(row=PLANET_ROW0 + k, column=RETRO_COL, value="yes" if (chart.get("retro") or {}).get(p) else None)
     ws[GENDER_CELL] = chart.get("gender") or None
+    ws[DAY_CELL] = {True: "yes", False: "no"}.get(chart.get("day_birth"))
     ws[BIRTH_CELL] = chart["birth"]
     ws[NOW_CELL] = now
 
