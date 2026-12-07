@@ -116,7 +116,8 @@ function layers(c){
   };
 }
 function ctxOf(c, lg, pbr){
-  return s23Ctx(lg, pbr, c.degs, c.waxing, {retro: c.retro, gender: c.gender, age: c.age, maha: c.maha, bhukti: c.bhukti});
+  return s23Ctx(lg, pbr, c.degs, c.waxing, {retro: c.retro, gender: c.gender, age: c.age, maha: c.maha, bhukti: c.bhukti,
+    day_birth: c.day_birth});
 }
 function extra(c, lg, pbr){
   const ctx = ctxOf(c, lg, pbr), placed = PL.filter(p => ctx.signs[p] !== undefined);
@@ -134,6 +135,7 @@ function extra(c, lg, pbr){
     strength_points: Object.fromEntries(placed.map(p => [p, s23StrengthPoints(ctx, p)])),
     chart_readings: s23ChartReadings(ctx),
     degree_stages: Object.fromEntries(placed.map(p => [p, s23DegreeStage(p, c.degs[p], ctx.age)])),
+    yogas: s23Yogas(ctx), yoga_keys: S23_YOGA_KEYS,
   };
 }
 """
@@ -155,7 +157,7 @@ def python_layers(c):
 
 def ctx_of(c):
     return br.context(c["lagna"], c["signs"], c["degs"], c["waxing"], c.get("retro"), c.get("gender"), c.get("age"),
-                      c.get("maha"), c.get("bhukti"))
+                      c.get("maha"), c.get("bhukti"), c.get("day_birth"))
 
 
 def python_extra(c):
@@ -175,11 +177,13 @@ def python_extra(c):
         "strength_points": {p: br.strength_points(RULES, ctx, p) for p in placed},
         "chart_readings": br.chart_readings(RULES, ctx),
         "degree_stages": {p: br.degree_stage(RULES, p, c["degs"].get(p), ctx["age"]) for p in placed},
+        "yogas": br.yogas(RULES, ctx), "yoga_keys": list(br.YOGA_KEYS),
     }
 
 
 def random_charts(n, seed):
     rnd = random.Random(seed)
+    day = random.Random(seed + 1)                  # birth by day: its own stream, so the charts stay as they were
     charts = []
     for _ in range(n):
         pool = rnd.sample(range(12), rnd.choice([3, 5, 12]))
@@ -189,7 +193,8 @@ def random_charts(n, seed):
                        "retro": {p: rnd.random() < 0.3 for p in br.PLANET_ORDER},
                        "gender": rnd.choice([None, "Male", "Female", "Other"]),
                        "age": rnd.choice([None, round(rnd.uniform(5, 80), 2)]),
-                       "maha": rnd.choice([None] + br.PLANET_ORDER), "bhukti": rnd.choice([None] + br.PLANET_ORDER)})
+                       "maha": rnd.choice([None] + br.PLANET_ORDER), "bhukti": rnd.choice([None] + br.PLANET_ORDER),
+                       "day_birth": day.choice([None, True, False])})
     return charts
 
 

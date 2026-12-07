@@ -3052,3 +3052,77 @@ class PlaceSearchReviewFixes(unittest.TestCase):
             return await page.inputValue('#f-curcity');
         """, places=GEO_PLACES)
         self.assertEqual(r, "Gund")
+
+
+@needs_browser
+class YogasPage(unittest.TestCase):
+    """Her yogas of 2024 (S29, S30) on the page: a Yogas tab lists the yogas the chart has, each with how it forms,
+    its strength and whether the running daśā brings it, then the others; the classical seed stays, folded. Birth by
+    day comes from the sunrise and sunset at the birth place (an invented chart, Lagna Mesha)."""
+
+    SID = {"Sun": 15, "Mercury": 20, "Moon": 105, "Jupiter": 100, "Mars": 285, "Venus": 345, "Saturn": 195, "Rahu": 255,
+           "Ketu": 75}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            const dasha = {running: true, curMaha: {lord: 'Jupiter'}, curBhukti: {lord: 'Venus'}};
+            await setBirth('1990-05-15', '10:10');
+            await pickCity('Bengaluru');
+            await generate();
+            const out = {};
+            out.nav = await page.evaluate(() => [...document.querySelectorAll('#reportNav button')].map(b => b.textContent));
+            out.day1010 = await page.evaluate(() => document.getElementById('s23-yoga-body').dataset.dayBirth);
+            await page.evaluate(([sid, d]) => renderS23Sections(sid, 1, {dasha: d}), [SID, dasha]);
+            await page.evaluate(() => [...document.querySelectorAll('#reportNav button')].find(b => b.textContent === 'Yogas').click());
+            out.visible = await page.evaluate(() => getComputedStyle(document.getElementById('s23-yoga-body').closest('details.section')).display !== 'none');
+            out.cards = await page.evaluate(() => [...document.querySelectorAll('#s23-yoga-body .s23-yoga[data-formed="yes"]')].map(c => ({key: c.dataset.key, text: c.textContent})));
+            out.others = await page.evaluate(() => [...document.querySelectorAll('#s23-yoga-body .s23-yoga[data-formed="no"]')].map(c => [c.dataset.key, c.textContent]));
+            out.want = await page.evaluate(d => { const {pbr, degs, waxing} = s23Inputs(SIDS); return s23Yogas(s23Ctx(1, pbr, degs, waxing, s23Opts({dasha: d}))); }, dasha);
+            out.classical = await page.evaluate(() => { const d = document.getElementById('yogas-body').closest('details'); return d ? [d.open, d.textContent.includes('Budhaditya Yoga')] : null; });
+            out.about = await page.evaluate(() => [...document.querySelectorAll('#s23-yoga-body .s23-yoga-about li')].map(li => li.textContent));
+            await page.setViewportSize({width: 390, height: 800});
+            out.width = await page.evaluate(() => document.documentElement.scrollWidth);
+            await page.setViewportSize({width: 1200, height: 900});
+            await setBirth('1990-05-15', '23:00');
+            await generate();
+            out.day2300 = await page.evaluate(() => document.getElementById('s23-yoga-body').dataset.dayBirth);
+            await page.evaluate(() => renderS23Sections(null, null));
+            out.empty = await page.evaluate(() => document.getElementById('s23-yoga-body').textContent);
+            return out;
+        """.replace("SIDS", json.dumps(cls.SID)).replace("SID", json.dumps(cls.SID)))
+        import bhava_rules as br
+        rules = br.load_rules()
+        cls.names = {y["key"]: y for y in rules["yogas"]}
+        cls.about = rules["yoga_about"]
+
+    def test_the_tab_follows_predictive(self):
+        nav = self.r["nav"]
+        self.assertEqual(nav[nav.index("Predictive & Remedies") + 1], "Yogas")
+        self.assertTrue(self.r["visible"])
+
+    def test_a_card_for_each_yoga_the_chart_has(self):
+        want = [y for y in self.r["want"] if y["formed"]]
+        self.assertGreater(len(want), 10)
+        self.assertEqual([c["key"] for c in self.r["cards"]], [y["key"] for y in want])
+        for card, y in zip(self.r["cards"], want):
+            row, text = self.names[y["key"]], card["text"]
+            for part in [row["name"], row["definition"], row["results"], row["source"], y["strength"]] + y["how"] + y["cancel"]:
+                self.assertIn(part, text, y["key"])
+            self.assertEqual("active now" in text, y["active"], y["key"])
+        self.assertEqual([k for k, _ in self.r["others"]], [y["key"] for y in self.r["want"] if not y["formed"]])
+        maha = dict(self.r["others"])["maha_bhagya"]
+        self.assertIn("needs the gender", maha)
+
+    def test_her_general_lines_and_the_classical_seed(self):
+        self.assertEqual(len(self.r["about"]), len(self.about))
+        for li, a in zip(self.r["about"], self.about):
+            self.assertIn(a["text"], li)
+        self.assertEqual(self.r["classical"], [False, True])
+
+    def test_birth_by_day_from_the_birth_place(self):
+        self.assertEqual((self.r["day1010"], self.r["day2300"]), ("yes", "no"))
+
+    def test_fits_a_phone_and_waits_for_a_chart(self):
+        self.assertLessEqual(self.r["width"], 390)
+        self.assertIn("Lagna", self.r["empty"])

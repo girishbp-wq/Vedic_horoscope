@@ -648,6 +648,14 @@ ol.s23-7steps > li { margin: 10px 0 14px; overflow-wrap: anywhere; }
 .s23-rem-why { font-size: 13px; color: var(--muted); }
 .s23-love-check { border: 1px solid var(--line); border-left: 3px solid var(--saffron); border-radius: 8px; background: #fffdf7; padding: 10px 14px; margin: 10px 0 16px; overflow-wrap: anywhere; }
 .s23-love-verdict { margin: 4px 0 8px; font-size: 15px; }
+.s23-yoga[data-formed="yes"] { border: 1px solid var(--line); border-left: 3px solid var(--saffron); border-radius: 8px; background: #fffdf7; padding: 10px 14px; margin: 10px 0 14px; overflow-wrap: anywhere; }
+.s23-yoga-head { margin: 0 0 6px; font-size: 15px; }
+.s23-yoga-how, .s23-yoga-about { padding-left: 18px; margin: 4px 0 8px; font-size: 14px; }
+.s23-yoga-def, .s23-yoga-res { margin: 4px 0; font-size: 14px; }
+.s23-yoga-rest > ul { padding-left: 18px; font-size: 14px; }
+.s23-yoga-rest > ul > li { margin: 6px 0; overflow-wrap: anywhere; }
+.s23-classical { margin-top: 18px; }
+.s23-classical > summary, .s23-yoga-rest > summary { cursor: pointer; color: var(--maroon); font-weight: 600; }
 .s23-love-conds, .s23-love-related { padding-left: 18px; margin: 4px 0 8px; font-size: 14px; }
 .s23-love-conds > li, .s23-love-related > li { margin: 5px 0; }
 .s23-step-remedies ul.s23-remedies { padding-left: 18px; margin: 4px 0 8px; }
@@ -1617,10 +1625,13 @@ body { overflow-x: hidden; overflow-x: clip; }   /* clip, not hidden: the body m
       <details class="section">
         <summary>
           <span class="section-num">XI</span>
-          <span class="section-title">Budhāditya &amp; Named Yogas</span>
-          <span class="section-sub">Named planetary combinations — formation, condition, effect, remedy</span>
+          <span class="section-title">Yogas — Her 2024 Classes</span>
+          <span class="section-sub">Sessions 29–30 (2024): Gaja Kesari, Rāja, Viparīta Rāja, Pañca Mahāpuruṣa and the rest — which this chart has, how strong, and whether the running daśā brings them</span>
         </summary>
-        <div class="section-body" id="yogas-body"></div>
+        <div class="section-body">
+          <div id="s23-yoga-body"></div>
+          <details class="s23-classical"><summary>Classical reference (from before her classes on yogas)</summary><div id="yogas-body"></div></details>
+        </div>
       </details>
 
       <details class="section">
@@ -5184,10 +5195,9 @@ function detectBudhaditya(sidereal) {
 function renderYogasSection(sidereal) {
   const el = document.getElementById("yogas-body"); if (!el) return;
   let h = `<p class="rnote" style="background:#fff5e5; border-left:3px solid var(--saffron); padding:10px 14px; margin:0 0 18px;">
-    <strong>Note:</strong> Named yogas (Budhāditya, Gaja Kesari, the Pañcha Mahā Puruṣa yogas, etc.) are
-    <em>not</em> taught in AVCI Sessions 1–22. The content below is a <strong>classical reference</strong>
-    from standard Vedic sources, provided as a working seed. When later sessions by Jyothish Āchārya
-    A.N. Śānti cover these topics, each row will be re-aligned to her exact wording.
+    <strong>Note:</strong> This is the <strong>classical reference</strong> from standard Vedic sources that
+    the page carried before her classes on yogas. Her own yogas — Sessions 29 and 30 of 2024, in her words —
+    are listed above.
   </p>`;
   for (const y of YOGA_RULES) {
     const isBudha = /budh.*ditya/i.test(y.name);
@@ -5521,7 +5531,8 @@ function generate() {
   renderPlanetTable(chart.sidereal, lagnaRashiInfo.n, retroSet, lagnaLon);
   renderAspectsSection(planetsByRashi);
   renderBhavaAnalysis(chart.sidereal, lagnaRashiInfo.n);
-  renderS23Sections(chart.sidereal, lagnaRashiInfo.n, {retro: retroSet, dasha: buildDasha(chart.sidereal.Moon, dob, tob, JD)});
+  renderS23Sections(chart.sidereal, lagnaRashiInfo.n, {retro: retroSet, dasha: buildDasha(chart.sidereal.Moon, dob, tob, JD),
+    day_birth: s23DayBirth(lat, lon, tz, y, m, d, localHours)});
   renderDistributions(chart.sidereal);
   renderDignity(chart.sidereal, lagnaRashiInfo.n, moonRashiInfo.n);
   renderKujaSection(planetsByRashi, lagnaRashiInfo.n, dob, chart.sidereal);
@@ -6659,7 +6670,8 @@ function s23Ctx(lagnaN, pbr, degs, waxing, o){
   o=o||{};
   return {lagna:lagnaN-1, signs:s23Signs(pbr), degs:Object.assign({}, degs||{}), waxing:waxing==null?null:waxing,
     retro:Object.assign({}, o.retro||{}), gender:(o.gender==="Male"||o.gender==="Female")?o.gender:null,
-    age:o.age==null?null:o.age, maha:o.maha||null, bhukti:o.bhukti||null};
+    age:o.age==null?null:o.age, maha:o.maha||null, bhukti:o.bhukti||null,
+    day_birth:(o.day_birth===true||o.day_birth===false)?o.day_birth:null};
 }
 function s23Combust(ctx, p){
   const sg=ctx.signs, dg=ctx.degs;
@@ -7350,6 +7362,177 @@ function s23BhavaReading(ctx, house, layer2){
     karakas:karakas.map(k=>Object.assign({}, k, {facts:s23PlanetFacts(ctx, k.planet)})),
     life_areas:S23.life_areas.filter(r=>r.houses.includes(house)).map(r=>({no:r.no, area:r.area}))};
 }
+/* Her yogas of 2024 (S29 pp.18-49, S30 pp.2-57): mirrors yogas() */
+const S23_YOGA_KEYS=["gaja_kesari","budha_aditya","chandra_mangala","guru_chandala","maha_bhagya","shubha_kartari",
+  "papa_kartari","amala","ruchaka","bhadra","hamsa","malavya","sasa","raja","harsha","sarala","vimala","simhasana",
+  "vasumati","chandradhi","lakshmi","dharma_karmadhipati","saraswati","kemadruma","sakata","guru_mangala","deha_kashta",
+  "deha_pushti","neecha_bhanga","akhanda_samrajya","vesi","vasi","ubhayachari","sunafa","anafa","durudhara"];
+const S23_KENDRA_HOUSES=[1,4,7,10], S23_TRIKONA_HOUSES=[1,5,9], S23_DUSTHANA_HOUSES=[6,8,12];
+const S23_OWN_OR_EXALTED=["Deep Exalted","Exalted","Own (Moolatrikona)","Own House"];
+const S23_YOGA_DIGNITY_WORD={"Deep Exalted":"deep exaltation","Exalted":"exaltation","Own (Moolatrikona)":"Mūlatrikoṇa",
+  "Own House":"own sign","Friend's House":"a friend's sign"};
+const S23_SEVEN_GRAHAS=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"], S23_FLANK_GRAHAS=["Mars","Mercury","Jupiter","Venus","Saturn"];
+function s23Nm(p){ return (p==="Sun"||p==="Moon") ? `the ${p}` : p; }
+function s23SortPlanets(ps){ const set=new Set(ps); return S23_PLANETS.filter(p=>set.has(p)); }
+function s23Yogas(ctx){
+  const lg=ctx.lagna, sg=ctx.signs, found={};
+  const has=(...ps)=>ps.every(p=>sg[p]!==undefined), hs=p=>s23HouseOf(lg, sg[p]);
+  const frm=(x,p)=>((sg[p]-sg[x])%12+12)%12+1, asp=(p,q)=>s23AspectsSign(sg, p, sg[q]);
+  const lord=h=>s23HouseLord(lg, h), sk=sign=>RASHI[sign].sanskrit;
+  const dig=p=>planetDignity(p, sg[p]+1, ctx.degs[p]), label=p=>dig(p).label, flag=p=>dig(p).flag;
+  const inHouse=h=>S23_PLANETS.filter(p=>sg[p]!==undefined && hs(p)===h), owns=(p,sign)=>RASHI[sign].lord===p;
+  const word=p=>S23_YOGA_DIGNITY_WORD[label(p)];
+  const add=(key, how, planets, cancel)=>{ if(how.length) found[key]=[how, planets, cancel||[]]; };
+  const pair=(key,a,b)=>{
+    if(!has(a,b)) return;
+    if(sg[a]===sg[b]) add(key, [`${s23Cap(s23Nm(a))} and ${s23Nm(b)} are together in the ${ord(hs(a))}.`], [a,b]);
+    else if(asp(a,b) && asp(b,a)) add(key, [`${s23Cap(s23Nm(a))} and ${s23Nm(b)} aspect each other.`], [a,b]);
+  };
+  const links=(a,b,both)=>{
+    const out=[];
+    if(sg[a]===sg[b]) out.push(`together in the ${ord(hs(a))}`);
+    if(owns(a, sg[b]) && owns(b, sg[a])) out.push("in each other's signs (Parivartana)");
+    if(both){ if(asp(a,b) && asp(b,a)) out.push("aspecting each other"); }
+    else for(const [x,y] of [[a,b],[b,a]]) if(asp(x,y)) out.push(`${s23Nm(x)} aspects ${s23Nm(y)}`);
+    return out;
+  };
+  if(has("Moon","Jupiter")){
+    const n=frm("Moon","Jupiter");
+    if(S23_KENDRA_HOUSES.includes(n)) add("gaja_kesari", [n===1 ? "Jupiter is with the Moon." : `Jupiter is in the ${ord(n)} from the Moon.`], ["Moon","Jupiter"]);
+  }
+  if(has("Sun","Mercury") && sg.Sun===sg.Mercury) add("budha_aditya", [`The Sun and Mercury are together in the ${ord(hs("Sun"))}.`], ["Sun","Mercury"]);
+  pair("chandra_mangala","Moon","Mars");
+  pair("guru_chandala","Jupiter","Rahu");
+  if(has("Sun","Moon") && ctx.gender && ctx.day_birth!=null){
+    const male=[lg, sg.Sun, sg.Moon].map(s23IsMaleSign);
+    if(ctx.gender==="Male" && ctx.day_birth && male.every(Boolean))
+      add("maha_bhagya", ["A man born by day with the Lagna, the Sun and the Moon in male signs."], ["Sun","Moon"]);
+    if(ctx.gender==="Female" && !ctx.day_birth && !male.some(Boolean))
+      add("maha_bhagya", ["A woman born by night with the Lagna, the Sun and the Moon in female signs."], ["Sun","Moon"]);
+  }
+  for(const [key, group] of [["shubha_kartari", S23_BENEFICS], ["papa_kartari", S23_STRENGTH_MALEFICS]]){
+    const how=[], planets=[];
+    for(let h=1; h<=12; h++){
+      const before=(h+10)%12+1, after=h%12+1;
+      const b=inHouse(before).filter(p=>group.includes(p)), a=inHouse(after).filter(p=>group.includes(p));
+      if(b.length && a.length){
+        how.push(`On the ${ord(h)}: ${s23And(b.map(s23Nm))} in the ${ord(before)} and ${s23And(a.map(s23Nm))} in the ${ord(after)}.`);
+        planets.push(...b, ...a);
+      }
+    }
+    add(key, how, planets);
+  }
+  { const how=[], planets=[];
+    for(const p of ["Mercury","Jupiter","Venus"]) if(sg[p]!==undefined && hs(p)===10){ how.push(`${p} is in the 10th house.`); planets.push(p); }
+    if(sg.Moon!==undefined) for(const p of ["Mercury","Jupiter","Venus"]) if(sg[p]!==undefined && frm("Moon",p)===10){ how.push(`${p} is in the 10th from the Moon.`); planets.push(p); }
+    add("amala", how, planets); }
+  for(const [key, p] of [["ruchaka","Mars"],["bhadra","Mercury"],["hamsa","Jupiter"],["malavya","Venus"],["sasa","Saturn"]])
+    if(sg[p]!==undefined && S23_KENDRA_HOUSES.includes(hs(p)) && S23_OWN_OR_EXALTED.includes(label(p)))
+      add(key, [`${p} in ${sk(sg[p])} (${word(p)}) in the ${ord(hs(p))}, a Kendra.`], [p]);
+  { const kl=new Set(S23_KENDRA_HOUSES.map(lord)), tl=new Set(S23_TRIKONA_HOUSES.map(lord)), how=[], planets=[];
+    S23_PLANETS.forEach((a,i)=>{ for(const b of S23_PLANETS.slice(i+1)){
+      if(!has(a,b) || !((kl.has(a) && tl.has(b)) || (kl.has(b) && tl.has(a)))) continue;
+      const joined=links(a,b,true);
+      if(joined.length){
+        how.push(`${s23Cap(s23Nm(a))} ${s23RuledPhrase(s23LordsHouses(lg,a))} and ${s23Nm(b)} ${s23RuledPhrase(s23LordsHouses(lg,b))}: ${joined.join(", ")}.`);
+        planets.push(a,b);
+      }
+    }});
+    add("raja", how, planets); }
+  for(const [key, h, places] of [["harsha",6,[8,12]],["sarala",8,[6,12]],["vimala",12,[6,8]]]){
+    const p=lord(h);
+    if(sg[p]!==undefined && places.includes(hs(p))) add(key, [`The ${ord(h)} lord ${p} is in the ${ord(hs(p))}.`], [p]);
+  }
+  { const how=[], planets=[];
+    for(const [h, at] of [[1,10],[10,1]]){ const p=lord(h); if(sg[p]!==undefined && hs(p)===at){ how.push(`The ${ord(h)} lord ${p} is in the ${ord(at)}.`); planets.push(p); } }
+    add("simhasana", how, planets); }
+  const three=["Mercury","Jupiter","Venus"], places=ps=>s23And(ps.map(p=>`${p} in the ${ord(hs(p))}`));
+  if(has(...three) && three.every(p=>[3,6,10,11].includes(hs(p)))) add("vasumati", [places(three)+"."], three.slice());
+  if(sg.Moon!==undefined){
+    const near=three.filter(p=>sg[p]!==undefined && [6,7,8].includes(frm("Moon",p)));
+    add("chandradhi", near.map(p=>`${p} is in the ${ord(frm("Moon",p))} from the Moon.`), near);
+  }
+  const l9=lord(9), l1=lord(1), l10=lord(10), l11=lord(11);
+  if(has(l9,l1) && S23_OWN_OR_EXALTED.includes(label(l9)) && [...S23_KENDRA_HOUSES, ...S23_TRIKONA_HOUSES].includes(hs(l9))
+     && s23Strength(ctx, l1)==="strong")
+    add("lakshmi", [`The 9th lord ${l9} is in ${sk(sg[l9])} (${word(l9)}) in the ${ord(hs(l9))}, and the 1st lord ${l1} is strong.`], [l9,l1]);
+  if(has(l9,l10) && l9!==l10){
+    const joined=links(l9,l10,false);
+    if(joined.length) add("dharma_karmadhipati", [`The 9th lord ${l9} and the 10th lord ${l10}: ${joined.join(", ")}.`], [l9,l10]);
+  }
+  if(has(...three) && three.every(p=>[1,2,4,5,7,9,10].includes(hs(p))) && [...S23_OWN_OR_EXALTED, "Friend's House"].includes(label("Jupiter")))
+    add("saraswati", [`${places(three)}; Jupiter in ${sk(sg.Jupiter)} (${word("Jupiter")}).`], three.slice());
+  if(sg.Moon!==undefined){
+    const others=S23_SEVEN_GRAHAS.filter(p=>p!=="Moon" && sg[p]!==undefined);
+    if(!others.some(p=>[12,1,2].includes(frm("Moon",p)))){
+      const cancel=[];
+      if([...S23_OWN_OR_EXALTED, "Friend's House"].includes(label("Moon"))) cancel.push(`The Moon is in ${sk(sg.Moon)} (${word("Moon")}).`);
+      if(S23_KENDRA_HOUSES.includes(hs("Moon"))) cancel.push(`The Moon is in a Kendra (the ${ord(hs("Moon"))}).`);
+      for(const p of ["Jupiter","Venus"]) if(sg[p]!==undefined && asp(p,"Moon")) cancel.push(`${p} aspects the Moon.`);
+      for(const p of others) if([4,7,10].includes(frm("Moon",p))) cancel.push(`${s23Cap(s23Nm(p))} is in the ${ord(frm("Moon",p))} from the Moon.`);
+      add("kemadruma", ["No planet is with the Moon or in the 2nd or 12th from it."], ["Moon"], cancel);
+    }
+  }
+  if(has("Moon","Jupiter") && [6,8,12].includes(frm("Jupiter","Moon")))
+    add("sakata", [`The Moon is in the ${ord(frm("Jupiter","Moon"))} from Jupiter.`], ["Moon","Jupiter"]);
+  pair("guru_mangala","Jupiter","Mars");
+  if(sg[l1]!==undefined){
+    const how=[], planets=[];
+    if(S23_DUSTHANA_HOUSES.includes(hs(l1))){ how.push(`The 1st lord ${l1} is in the ${ord(hs(l1))} (a duṣthāna).`); planets.push(l1); }
+    for(const h of S23_DUSTHANA_HOUSES){ const p=lord(h); if(p!==l1 && sg[p]!==undefined && hs(p)===1){ how.push(`The ${ord(h)} lord ${p} is in the 1st.`); planets.push(p); } }
+    const bad=inHouse(1).filter(p=>S23_STRENGTH_MALEFICS.includes(p) && p!==l1);
+    if(bad.length && s23Strength(ctx, l1)==="weak"){
+      how.push(`${s23Cap(s23And(bad.map(s23Nm)))} ${bad.length===1?"is":"are"} in the 1st and the 1st lord ${l1} is weak.`);
+      planets.push(l1, ...bad);
+    }
+    add("deha_kashta", how, planets);
+    const good=S23_BENEFICS.filter(p=>p!==l1 && sg[p]!==undefined && asp(p,l1));
+    if(RASHI[sg[l1]].mode==="Chara" && good.length)
+      add("deha_pushti", [`The 1st lord ${l1} is in ${sk(sg[l1])}, a movable sign, aspected by ${s23And(s23SortPlanets(good).map(s23Nm))}.`], [l1, ...good]);
+  }
+  { const how=[], planets=[], low=S23_PLANETS.filter(p=>sg[p]!==undefined && flag(p)==="debilitated");
+    for(const p of low){
+      const sign=sg[p], d=RASHI[sign].lord, why=[];
+      if(sg[d]!==undefined && d!==p){
+        if(S23_KENDRA_HOUSES.includes(hs(d))) why.push(`its dispositor ${s23Nm(d)} is in a Kendra (the ${ord(hs(d))})`);
+        if(sg[d]===sign) why.push(`its dispositor ${s23Nm(d)} is with it`);
+        else if(asp(d,p)) why.push(`its dispositor ${s23Nm(d)} aspects it`);
+      }
+      for(const q of S23_PLANETS) if(q!==p && sg[q]!==undefined && sg[q]===sign && flag(q)==="exalted") why.push(`${s23Nm(q)} is exalted with it`);
+      for(const q of RASHI_DIGNITY[sign+1].exalted) if(q!==p && sg[q]!==undefined && S23_KENDRA_HOUSES.includes(hs(q)))
+        why.push(`${s23Nm(q)}, exalted in ${sk(sign)}, is in a Kendra (the ${ord(hs(q))})`);
+      if(S23_KENDRA_HOUSES.includes(hs(p))) why.push(`it is in a Kendra (the ${ord(hs(p))})`);
+      for(const q of low) if(q!==p && asp(q,p)) why.push(`the debilitated ${s23Nm(q)} aspects it`);
+      if(why.length){ how.push(`${s23Cap(s23Nm(p))} is debilitated in ${sk(sign)}; cancelled: ${why.join("; ")}.`); planets.push(p); }
+    }
+    add("neecha_bhanga", how, planets); }
+  { const jl=[2,5].filter(h=>lord(h)==="Jupiter");
+    if(jl.length && has("Jupiter","Moon",l11) && S23_OWN_OR_EXALTED.includes(label("Jupiter")) && S23_KENDRA_HOUSES.includes(frm("Moon",l11))){
+      const hurt=x=>S23_STRENGTH_MALEFICS.some(q=>sg[q]!==undefined && q!==x && (sg[q]===sg[x] || asp(q,x)));
+      if(!hurt("Jupiter") && !hurt(l11))
+        add("akhanda_samrajya", [`Jupiter (lord of the ${s23And(jl.map(ord))}) is in ${sk(sg.Jupiter)} (${word("Jupiter")}), the 11th lord ${l11} is in the ${ord(frm("Moon",l11))} from the Moon, and no malefic is with or aspects them.`], ["Jupiter", l11]);
+    } }
+  for(const [x, keys] of [["Sun",["vesi","vasi","ubhayachari"]],["Moon",["sunafa","anafa","durudhara"]]]){
+    if(sg[x]===undefined) continue;
+    const second=S23_FLANK_GRAHAS.filter(p=>sg[p]!==undefined && frm(x,p)===2), twelfth=S23_FLANK_GRAHAS.filter(p=>sg[p]!==undefined && frm(x,p)===12);
+    if(second.length && twelfth.length) add(keys[2], [`${s23And(second)} in the 2nd and ${s23And(twelfth)} in the 12th from ${s23Nm(x)}.`], [x, ...second, ...twelfth]);
+    else if(second.length || twelfth.length){
+      const [ps, n, key]=second.length ? [second, 2, keys[0]] : [twelfth, 12, keys[1]];
+      add(key, [`${s23And(ps)} ${ps.length===1?"is":"are"} in the ${ord(n)} from ${s23Nm(x)}.`], [x, ...ps]);
+    }
+  }
+  const running=new Set([ctx.maha, ctx.bhukti].filter(Boolean));
+  return S23_YOGA_KEYS.map(key=>{
+    if(!found[key]) return {key, formed:false, how:[], planets:[], strength:null, active:false, cancel:[]};
+    const [how, raw, cancel]=found[key], planets=s23SortPlanets(raw);
+    const words=planets.map(p=>{
+      const d=s23StrengthDetail(ctx, p);
+      return d.word==="mixed" && d.reasons.every(r=>r.startsWith("aspected by ") && planets.includes(r.slice(12))) ? "strong" : d.word;
+    });
+    const w=words.every(x=>x==="strong") ? "strong" : words.every(x=>x==="weak") ? "weak" : "mixed";
+    return {key, formed:true, how, planets, strength:w, active:planets.some(p=>running.has(p)), cancel};
+  });
+}
 /* SESSION23-ENGINE-END */
 /* SESSION23-RENDER-START — page sections for the bhāva classes and the four prediction layers (Session 23).
    Pure presentation: every number and sentence comes from the s23* engine above. */
@@ -7459,7 +7642,16 @@ function s23Opts(extra){
   const now=new Date(), YR=365.25*86400000;
   return {retro, gender:g ? g.value : null,
     age: D && D.birth ? (now-D.birth)/YR : null,
-    maha: D && D.running ? D.curMaha.lord : null, bhukti: D && D.running ? D.curBhukti.lord : null};
+    maha: D && D.running ? D.curMaha.lord : null, bhukti: D && D.running ? D.curBhukti.lord : null,
+    day_birth: extra.day_birth===true || extra.day_birth===false ? extra.day_birth : null};
+}
+/* Born by day (Mahā Bhāgya Yoga, S29 p.30): between sunrise and sunset at the birth place, in its clock time; null where
+   the Sun does not rise or set that day */
+function s23DayBirth(lat, lon, tz, y, m, d, localHours){
+  const st=sunTimes(lat, lon, tz, y, m, d);
+  if(!st) return null;
+  const t=localHours*60;
+  return t>=st.rise && t<st.set;
 }
 function s23Conditions(cs){
   if(!cs.length) return "";
@@ -7603,8 +7795,13 @@ function renderS23Sections(sid, lagnaN, extra){
   const c=document.getElementById("s23-classes-body"), p=document.getElementById("s23-predict-body");
   if(!c || !p) return;
   const life=document.getElementById("s23-life-body");
-  if(!lagnaN || !sid){ c.innerHTML=s23NoLagna(); p.innerHTML=s23NoLagna(); if(life) life.innerHTML=s23NoLagna(); return; }
-  if(life){ const {pbr, degs, waxing}=s23Inputs(sid); renderS23LifeAreas(life, s23Ctx(lagnaN, pbr, degs, waxing, s23Opts(extra))); }
+  const yb=document.getElementById("s23-yoga-body");
+  if(!lagnaN || !sid){ c.innerHTML=s23NoLagna(); p.innerHTML=s23NoLagna(); if(life) life.innerHTML=s23NoLagna(); if(yb){ yb.innerHTML=s23NoLagna(); yb.dataset.dayBirth=""; } return; }
+  if(life || yb){
+    const {pbr, degs, waxing}=s23Inputs(sid), ctx=s23Ctx(lagnaN, pbr, degs, waxing, s23Opts(extra));
+    if(life) renderS23LifeAreas(life, ctx);
+    if(yb) renderS23Yogas(yb, ctx);
+  }
   c.innerHTML=s23BuildClasses(sid, lagnaN);
   p.innerHTML=s23BuildPredictions(sid, lagnaN, extra);
   s23WirePredictions(p);
@@ -7951,6 +8148,33 @@ function renderS23LifeAreas(el, ctx){
   };
 }
 
+/* ---- Yogas section (her 2024 classes, S29-S30): the yogas this chart has, then the others ---- */
+const S23_YOGA_STRENGTH={strong:["strong","strong"], weak:["lost","weak"], mixed:["","mixed"]};
+function s23YogaCard(y, row, ctx){
+  const [cls, word]=S23_YOGA_STRENGTH[y.strength];
+  const by=[ctx.maha, ctx.bhukti].filter((p,i,a)=>p && a.indexOf(p)===i && y.planets.includes(p));
+  return `<div class="s23-yoga" data-key="${y.key}" data-formed="yes"><p class="s23-yoga-head"><strong>${_esc(row.name)}</strong> `
+    +`<span class="s23-chip">${_esc(row.group)}</span><span class="s23-chip ${cls}" title="Strength of its planets (S29 p.17)">${word}</span>`
+    +(y.active?`<span class="s23-chip active" title="A yoga gives its results in the daśā of its planets (S29 p.17)">active now — ${_esc(by.join(" and "))} daśā</span>`:"")
+    +(y.cancel.length?`<span class="s23-chip lost">cancelled</span>`:"")+`</p>`
+    +`<ul class="s23-yoga-how">${y.how.map(x=>`<li>${_esc(x)}</li>`).join("")}</ul>`
+    +(y.cancel.length?`<p class="s23-sub">Cancelled (S30 p.33)</p><ul class="s23-yoga-how">${y.cancel.map(x=>`<li>${_esc(x)}</li>`).join("")}</ul>`:"")
+    +`<p class="s23-yoga-def"><span class="s23-bv-lbl">Her rule</span> ${_esc(row.definition)}</p>`
+    +`<p class="s23-yoga-res"><span class="s23-bv-lbl">Results</span> ${_esc(row.results)}${s23Src(row.source)}</p></div>`;
+}
+function renderS23Yogas(el, ctx){
+  el.dataset.dayBirth=ctx.day_birth===true ? "yes" : ctx.day_birth===false ? "no" : "";
+  const rows=Object.fromEntries((S23.yogas||[]).map(r=>[r.key, r])), all=s23Yogas(ctx).filter(y=>rows[y.key]);
+  const have=all.filter(y=>y.formed), rest=all.filter(y=>!y.formed);
+  const need=k=>k!=="maha_bhagya" ? "" : !ctx.gender ? " (needs the gender)" : ctx.day_birth==null ? " (needs the birth time and place)" : "";
+  let h=`<p>Her yogas of 2024 (Sessions 29 and 30): for each yoga this chart has, the planets and houses that form it, how strong it is, and whether the running daśā brings it.</p>`;
+  if((S23.yoga_about||[]).length) h+=`<ul class="s23-yoga-about">${S23.yoga_about.map(a=>`<li>${_esc(a.text)}${s23Src(a.source)}</li>`).join("")}</ul>`;
+  h+=`<p class="s23-sub">In this chart (${have.length})</p>`+(have.length ? have.map(y=>s23YogaCard(y, rows[y.key], ctx)).join("") : `<p class="s23-bv-none">None of her yogas forms in this chart.</p>`);
+  if(rest.length) h+=`<details class="s23-yoga-rest"><summary>Not in this chart (${rest.length})</summary><ul>`
+    +rest.map(y=>`<li class="s23-yoga" data-key="${y.key}" data-formed="no"><strong>${_esc(rows[y.key].name)}</strong>${_esc(need(y.key))} — ${_esc(rows[y.key].definition)}${s23Src(rows[y.key].source)}</li>`).join("")+`</ul></details>`;
+  el.innerHTML=h;
+}
+
 /* ---- Daśā–Bhukti section: roles linked to the running Mahādaśā / Bhukti ---- */
 function s23RoleChip(role){
   const r=S23.dasha_role_text[role];
@@ -8101,6 +8325,7 @@ function runUxRefine(){
       ["Daśā–Bhukti",["Daśā–Bhukti"]],
       ["Life areas",["Life areas"]],
       ["Predictive & Remedies",["Predictive","Jyothirlinga","Gurubala","Sade Sati","Saturn Combinations","Parihara"]],
+      ["Yogas",["Yogas"]],
       ["Choughadiya",["Choughadiya"]],
       ["Mantras",["Akshara","Beejakshari","Mantra"]]
     ];
