@@ -11,7 +11,9 @@ and save once, so the new formulas' results are stored with it.
 
 What it fixes:
   Analysis   Chara/Sthira/Dwisabhava and element counts (B64:B71); the Kuja Dosha checks and
-             verdict with the teacher's rule numbers (A90:A93, B90, C90, B92, C92, B94, D84); the Vysya
+             verdict with the teacher's rule numbers (A90:A93, B90, C90, B92, C92, B94, D84), and rule 7,
+             Mars in Parivartana (A92, B92, C92, B94; class of 10 Dec 2026 — cells already fixed in
+             October are updated too); the Vysya
              Moon text (C37); a deep-debilitated Moon (B80); "House" with a blank Lagna (B46)
   Input      #VALUE! in the house column with a blank Lagna (D13:D21), deep exaltation and
              debilitation within 1 degree as on the page (G13:G19), Rahu/Ketu outside exaltation
@@ -102,46 +104,63 @@ _EXEMPT = "{1,5,7,8,9,12,15,17,22,26,27}"
 _R2 = f"ISNUMBER(MATCH({_SAT},{{1,3,7,10}},0))"                           # rule 2: Saturn conjoins/aspects Mars
 _R4 = f"ISNUMBER(MATCH({_NAK},{_EXEMPT},0))"                              # rule 4: exempt birth nakshatra
 _OK = '"✅ Cancelled"'
+# rule 7 (class of 10 Dec 2026): Mars in Parivartana — the lord of Mars's sign sits in Mesha or Vrischika (Input rows
+# 13-19: the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn)
+_LORD_ROW = {1: 15, 2: 18, 3: 16, 4: 14, 5: 13, 6: 16, 7: 18, 8: 15, 9: 17, 10: 19, 11: 19, 12: 17}
+_R7 = "OR(" + ",".join(f"AND(Input!C15={s},OR(Input!C{r}=1,Input!C{r}=8))" for s, r in _LORD_ROW.items() if r != 15) + ")"
 # The rows carry the teacher's rule numbers (Planet Characteristics rows 114-119), as the page does.
 P.append(Patch("Analysis", "A90", "1. Mars in own house, exaltation, or friend's house",
                "Rule 1: Mars in its own house, exaltation or a friend's house", "the teacher's rule numbers"))
 P.append(Patch("Analysis", "A91", "2. Karkataka or Simha Lagna (no Kuja Dosha)",
                "Rule 3: Karkataka or Simha Lagna (no Kuja Dosha)", "the teacher's rule numbers"))
-P.append(Patch("Analysis", "A92", "3. Other cancellation factors (manual check)",
-               "Rules 2 and 4: Saturn conjoins or aspects Mars, or an exempt birth nakshatra (rule 5, a Mangalik "
-               "partner: check at matching)",
-               "rules 2 and 4 are now worked out"))
+_A92_S29 = ("Rules 2 and 4: Saturn conjoins or aspects Mars, or an exempt birth nakshatra (rule 5, a Mangalik "
+            "partner: check at matching)")
+P.append(Patch("Analysis", "A92", ("3. Other cancellation factors (manual check)", _A92_S29),
+               "Rules 2, 4 and 7: Saturn conjoins or aspects Mars, an exempt birth nakshatra, or Mars in Parivartana "
+               "(exchange of signs, class of 10 Dec 2026) (rule 5, a Mangalik partner: check at matching)",
+               "rules 2, 4 and 7 are worked out"))
 P.append(Patch("Analysis", "A93", "4. Native is older than 28 years", "Rule 6: Native aged 28 or more (reduces the dosha)",
                "the teacher's rule numbers"))
-P.append(Patch("Analysis", "B92", "ℹ Check manually",
-               f'=IF(Input!C15="","",IF(OR({_R2},{_R4}),{_OK},IF(OR(Input!C14="",Input!E14=""),'
+_B92_S29 = (f'=IF(Input!C15="","",IF(OR({_R2},{_R4}),{_OK},IF(OR(Input!C14="",Input!E14=""),'
+            f'"ℹ Needs the Moon\'s degree","❌ Not Met")))')
+P.append(Patch("Analysis", "B92", ("ℹ Check manually", _B92_S29),
+               f'=IF(Input!C15="","",IF(OR({_R2},{_R4},{_R7}),{_OK},IF(OR(Input!C14="",Input!E14=""),'
                f'"ℹ Needs the Moon\'s degree","❌ Not Met")))',
-               "Saturn conjunction/aspect and the birth nakshatra"))
+               "Saturn conjunction/aspect, the birth nakshatra and Parivartana"))
+_C92_RULES_2_4 = (
+    f'"Rule 2 — Saturn "&IF(Input!C19="","sign not entered",'
+    f'"in "&Input!B19&": "&IF({_SAT}=1,"conjoins Mars ✅",IF({_R2},"casts its "&IF({_SAT}=3,"3rd",{_SAT}&"th")'
+    f'&" aspect on Mars ✅","no conjunction or aspect on Mars")))&". Rule 4 — birth nakshatra: "&'
+    f'IF(OR(Input!C14="",Input!E14=""),"enter the Moon\'s sign and degree",INDEX(Nakshatras!$B$5:$B$31,{_NAK})&'
+    f'IF({_R4}," — exempt ✅"," — not exempt"))&". Exempt: Ashwini, Mrigashira, Punarvasu, Pushya, Ashlesha, '
+    f'Uttara (Phalguni), Swati, Anuradha, Shravana, Uttara Bhadra, Revathi.')
+_C92_S29 = (f'=IF(Input!C15="","Needs the Mars sign.",{_C92_RULES_2_4} Rule 5: a marriage between two '
+            f'Mangaliks also cancels it — check at matching.")')
 P.append(Patch("Analysis", "C92",
-               "Also cancelled if: (a) Mars conjoined/aspected by Saturn; (b) Born in Ashwini, Mrigashira, Punarvasu, Pushya, "
-               "Ashlesha, Uttara, Swati, Anuradha, Shravana, Uttara Bhadra, or Revathi nakshatra; (c) Marriage between two "
-               "Mangalik individuals.",
-               f'=IF(Input!C15="","Needs the Mars sign.","Rule 2 — Saturn "&IF(Input!C19="","sign not entered",'
-               f'"in "&Input!B19&": "&IF({_SAT}=1,"conjoins Mars ✅",IF({_R2},"casts its "&IF({_SAT}=3,"3rd",{_SAT}&"th")'
-               f'&" aspect on Mars ✅","no conjunction or aspect on Mars")))&". Rule 4 — birth nakshatra: "&'
-               f'IF(OR(Input!C14="",Input!E14=""),"enter the Moon\'s sign and degree",INDEX(Nakshatras!$B$5:$B$31,{_NAK})&'
-               f'IF({_R4}," — exempt ✅"," — not exempt"))&". Exempt: Ashwini, Mrigashira, Punarvasu, Pushya, Ashlesha, '
-               f'Uttara (Phalguni), Swati, Anuradha, Shravana, Uttara Bhadra, Revathi. Rule 5: a marriage between two '
-               f'Mangaliks also cancels it — check at matching.")',
-               "explain rules 2 and 4 for this chart"))
-_LIST = (f'MID(IF(B90={_OK},", 1","")&IF({_R2},", 2","")&IF(B91={_OK},", 3","")&IF({_R4},", 4",""),3,20)')
+               ("Also cancelled if: (a) Mars conjoined/aspected by Saturn; (b) Born in Ashwini, Mrigashira, Punarvasu, Pushya, "
+                "Ashlesha, Uttara, Swati, Anuradha, Shravana, Uttara Bhadra, or Revathi nakshatra; (c) Marriage between two "
+                "Mangalik individuals.", _C92_S29),
+               f'=IF(Input!C15="","Needs the Mars sign.",{_C92_RULES_2_4} Rule 7 — Parivartana: "&IF({_R7},'
+               f'"Mars and the lord of its sign exchange signs ✅","Mars and the lord of its sign do not exchange signs")&'
+               f'". Rule 5: a marriage between two Mangaliks also cancels it — check at matching.")',
+               "explain rules 2, 4 and 7 for this chart"))
+_LIST_S29 = (f'MID(IF(B90={_OK},", 1","")&IF({_R2},", 2","")&IF(B91={_OK},", 3","")&IF({_R4},", 4",""),3,20)')
+_LIST = (f'MID(IF(B90={_OK},", 1","")&IF({_R2},", 2","")&IF(B91={_OK},", 3","")&IF({_R4},", 4","")&IF({_R7},", 7",""),3,20)')
+_B94 = lambda lst, rules: (
+    f'=IF(B84="","",IF(AND(LEFT(C84,1)<>"⚠",LEFT(C85,1)<>"⚠",LEFT(C86,1)<>"⚠"),"✅ No Kuja Dosha from any '
+    f'reference point.",IF(OR(B90={_OK},B91={_OK},B92={_OK}),"✅ Kuja Dosha present but CANCELLED by rule"&'
+    f'IF(LEN({lst})>1,"s","")&" "&{lst}&".","⚠ Kuja Dosha present and not cancelled by rules {rules}."&'
+    f'IF(B93="✅ Reduced"," Being 28 or older, its intensity is also reduced (rule 6).","")&'
+    f'IF(LEFT(B92,1)="ℹ"," Enter the Moon\'s degree to check rule 4 (birth nakshatra).","")&'
+    f'" At marriage matching, check rule 5 (a Mangalik partner cancels it).")))')
 P.append(Patch("Analysis", "B94",
-               '=IF(OR(B84="",B85="",B86=""),"",IF(OR(B90="✅ Cancelled",B91="✅ Cancelled"),"✅ Kuja Dosha CANCELLED '
-               '(auto-detected). Verify manual cancellation factors as well.",IF(AND(LEFT(C84,1)="—",LEFT(C85,1)="—",'
-               'LEFT(C86,1)="—"),"✅ No Kuja Dosha from any reference point.",IF(B93="✅ Reduced","⚠ Kuja Dosha PRESENT but '
-               'REDUCED (native over 28). Verify other manual cancellations.","⚠ Kuja Dosha PRESENT. Severity depends on source '
-               '(Lagna strongest). Verify manual cancellation factors (Saturn aspect, nakshatra, partner status)."))))',
-               f'=IF(B84="","",IF(AND(LEFT(C84,1)<>"⚠",LEFT(C85,1)<>"⚠",LEFT(C86,1)<>"⚠"),"✅ No Kuja Dosha from any '
-               f'reference point.",IF(OR(B90={_OK},B91={_OK},B92={_OK}),"✅ Kuja Dosha present but CANCELLED by rule"&'
-               f'IF(LEN({_LIST})>1,"s","")&" "&{_LIST}&".","⚠ Kuja Dosha present and not cancelled by rules 1–4."&'
-               f'IF(B93="✅ Reduced"," Being 28 or older, its intensity is also reduced (rule 6).","")&'
-               f'IF(LEFT(B92,1)="ℹ"," Enter the Moon\'s degree to check rule 4 (birth nakshatra).","")&'
-               f'" At marriage matching, check rule 5 (a Mangalik partner cancels it).")))',
+               ('=IF(OR(B84="",B85="",B86=""),"",IF(OR(B90="✅ Cancelled",B91="✅ Cancelled"),"✅ Kuja Dosha CANCELLED '
+                '(auto-detected). Verify manual cancellation factors as well.",IF(AND(LEFT(C84,1)="—",LEFT(C85,1)="—",'
+                'LEFT(C86,1)="—"),"✅ No Kuja Dosha from any reference point.",IF(B93="✅ Reduced","⚠ Kuja Dosha PRESENT but '
+                'REDUCED (native over 28). Verify other manual cancellations.","⚠ Kuja Dosha PRESENT. Severity depends on source '
+                '(Lagna strongest). Verify manual cancellation factors (Saturn aspect, nakshatra, partner status)."))))',
+                _B94(_LIST_S29, "1–4")),
+               _B94(_LIST, "1–4 or 7"),
                "'no dosha' is decided before any cancellation; the verdict names the teacher's rules, as the page does"))
 
 # ---- Input: house numbers with a blank Lagna; deep degrees within 1 deg (the page's tolerance); nodes

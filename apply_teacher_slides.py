@@ -5,7 +5,8 @@
 
 Reads session23_rules.previous.json (the rules as shipped before these sessions), adds the rows from
 session23_teacher_slides.py (Sessions 23-27), session28_29_teacher_texts.py (Sessions 28-29),
-session24_class_texts.py (the class of 22 Oct 2026) and session25_class_texts.py (the class of 29 Oct 2026), and
+session24_class_texts.py (the class of 22 Oct 2026) and session25_class_texts.py (the class of 29 Oct 2026), the
+later classes' modules up to session30_class_texts.py (the class of 10 Dec 2026) and yogas_2024_texts.py, and
 writes session23_rules.json and the SESSION23-DATA block of index.html.
 On the user's PC the same rows reach the master workbook through `make_session23_xlsx.py --install`.
 """
@@ -22,6 +23,7 @@ import session26_class_texts as t26
 import session27_class_texts as t27
 import session28_class_texts as t28c
 import session29_class_texts as t29c
+import session30_class_texts as t30c
 import session28_29_teacher_texts as t28
 import yogas_2024_texts as y24
 
@@ -292,10 +294,18 @@ def apply_2024_yogas(rules, first_shipped=False):
     return out
 
 
+def apply_s30_class(rules):
+    """A copy of `rules` (as apply_2024_yogas() returns them) with the class of 10 Dec 2026 (Session 30): her answer
+    on the Ayyappa vow as a tip after the other tips. Her other points of the class are code (session30_class_texts)."""
+    rules = copy.deepcopy(rules)
+    _insert_remedies(rules["remedies"], [dict(topic=t, text=x, source=s, houses=list(h)) for t, x, h, s in t30c.REMEDIES])
+    return rules
+
+
 def apply_all(previous):
     """Every release step on `previous`, in order: what session23_rules.json holds (bar the reference tables)."""
-    return apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(apply_s26_class(apply_s25_class(
-        apply_s24_class(apply_s28_29(apply(previous)))))))))
+    return apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(apply_s26_class(
+        apply_s25_class(apply_s24_class(apply_s28_29(apply(previous))))))))))
 
 
 def main():

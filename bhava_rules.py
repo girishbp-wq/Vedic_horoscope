@@ -318,11 +318,13 @@ def strength_detail(rules, ctx, planet):
     strong — exalted, Moolatrikona, own or friend's sign, and no malefic aspects it;
     mixed — such a sign, but a malefic aspects it (each named);
     depends — otherwise. Rahu and Ketu follow their exaltation and debilitation signs; elsewhere they depend on
-    the sign's lord ("Node (no rulership)"). Rahu is never "with Rahu" itself."""
+    the sign's lord ("Node (no rulership)"). Rahu is never "with Rahu" itself. Mercury's combustion does not weaken
+    it: it is usually with the Sun (class of 10 Dec 2026); the combust fact itself stays (combust())."""
     sg = ctx["signs"]
     sign = sg[planet]
     label = dignity(rules, planet, sign, ctx["degs"].get(planet))["label"]
-    weak = ([label] if label in WEAK_LABELS else []) + (["combust"] if combust(rules, ctx, planet) else []) \
+    weak = ([label] if label in WEAK_LABELS else []) \
+        + (["combust"] if planet != "Mercury" and combust(rules, ctx, planet) else []) \
         + (["with Rahu"] if planet != "Rahu" and sg.get("Rahu") == sign else [])
     if weak:
         return {"word": "weak", "reasons": weak}
@@ -1453,6 +1455,11 @@ def _sorted_planets(planets):
     return [p for p in PLANET_ORDER if p in set(planets)]
 
 
+YOGA_WITH_MALEFICS = ("Sun", "Mars", "Saturn", "Ketu")   # with a yoga's planet they reduce it (class of 10 Dec 2026)
+YOGA_DEITY = {"Mars": "Lord Subrahmaṇya", "Saturn": "Lord Śiva", "Rahu": "Goddess Durgā"}    # class of 10 Dec 2026
+YOGA_WEAK_MOON = "The Moon is weak: make it strong — meditate, or chant Om Namaḥ Śivāya."
+
+
 def yogas(rules, ctx):
     """Her yogas of 2024 (S29 pp.18-49, S30 pp.2-57) in a chart, one result per key of YOGA_KEYS, in that order:
     {key, formed, how, planets, strength, active, cancel}. `how` names the planets and houses that form it (a line
@@ -1462,7 +1469,13 @@ def yogas(rules, ctx):
     example, S29 p.27) does not count against it, except in the combined Pañca Mahāpuruṣa entry, whose five are
     each their own yoga; active (S29 p.17: a yoga gives its results in the daśā of its planets) when the running
     Mahādaśā or Bhukti lord is one of them; `cancel` lists what cancels Kemadruma Yoga (S30 p.33). A planet that is
-    not in the chart forms nothing."""
+    not in the chart forms nothing.
+    Her class of 10 Dec 2026 adds two fields. `with`: a malefic (the Sun, Mars, Saturn or Ketu) in the sign of one of
+    its planets reduces the yoga — a strong planet counts as mixed — unless it is one of the yoga's own planets, or it
+    is the Sun with Mercury (they are usually together); Rāhu already makes a planet weak (S29). `remedies`: for Pāpa
+    Kartari, strengthen the planet in the hemmed house, or its lord, and in the daśā or bhukti of a malefic on either
+    side pray to its deity (Saturn: Lord Śiva, Mars: Lord Subrahmaṇya, Rāhu: Goddess Durgā); Rāhu with a planet of
+    the yoga — pray to Goddess Durgā; a weak Moon in the yoga — meditate, or chant Om Namaḥ Śivāya."""
     lagna, sg = ctx["lagna"], ctx["signs"]
     ref = rules["reference"]
     has = lambda *ps: all(p in sg for p in ps)
@@ -1474,7 +1487,7 @@ def yogas(rules, ctx):
     label = lambda p: dignity(rules, p, sg[p], ctx["degs"].get(p))["label"]
     in_house = lambda h: [p for p in PLANET_ORDER if p in sg and hs(p) == h]
     owns = lambda p, sign: ref["RASHI"][sign]["lord"] == p
-    found = {}
+    found, papa = {}, []
 
     def add(key, how, planets, cancel=None):
         if how:
@@ -1527,6 +1540,11 @@ def yogas(rules, ctx):
                 how.append(f"On the {ordinal(h)}: {_and([_nm(p) for p in b])} in the {ordinal(before)} and "
                            f"{_and([_nm(p) for p in a])} in the {ordinal(after)}.")
                 planets += b + a
+                if key == "papa_kartari":                               # class of 10 Dec 2026
+                    others, its = [_nm(p) for p in in_house(h) if p != lord(h)], f"its lord, {_nm(lord(h))}"
+                    papa.append(f"On the {ordinal(h)}: strengthen " + (f"{_and(others)} in it, or {its}" if others else its)
+                                + "".join(f"; in the daśā or bhukti of {p}, pray to {YOGA_DEITY[p]}"
+                                          for p in PLANET_ORDER if p in YOGA_DEITY and p in b + a) + ".")
         add(key, how, planets)
     how, planets = [], []                                               # S29 p.36
     for p in ("Mercury", "Jupiter", "Venus"):
@@ -1677,20 +1695,31 @@ def yogas(rules, ctx):
     for key in YOGA_KEYS:
         if key not in found:
             out.append({"key": key, "formed": False, "how": [], "planets": [], "strength": None, "active": False,
-                        "cancel": []})
+                        "cancel": [], "with": [], "remedies": []})
             continue
         how, planets, cancel = found[key]
         planets = _sorted_planets(planets)
         # the five Mahāpuruṣa yogas are each their own: one of them aspecting another still counts against it
         mates = [] if key == "pancha_mahapurusha" else planets
-        words = []
+        words, together = [], []
         for p in planets:
             s29 = strength_detail(rules, ctx, p)
             word = s29["word"]
             if word == "mixed" and all(r.startswith("aspected by ") and r[12:] in mates for r in s29["reasons"]):
                 word = "strong"                                         # only the yoga's own planets aspect it
+            ms = [m for m in YOGA_WITH_MALEFICS if m != p and m not in mates and sg.get(m) == sg[p]
+                  and not (p == "Mercury" and m == "Sun")]
+            if ms:                                                      # class of 10 Dec 2026
+                together.append(f"{_cap(_nm(p))} is with {_and([_nm(m) for m in ms])}.")
+                word = "mixed" if word == "strong" else word
             words.append(word)
         word = "strong" if all(w == "strong" for w in words) else "weak" if all(w == "weak" for w in words) else "mixed"
+        remedies = list(papa) if key == "papa_kartari" else []
+        rahu = [] if "Rahu" in planets or "Rahu" not in sg else [p for p in planets if sg[p] == sg["Rahu"]]
+        if rahu:
+            remedies.append(f"Rahu is with {_and([_nm(p) for p in rahu])}: pray to {YOGA_DEITY['Rahu']}.")
+        if "Moon" in planets and words[planets.index("Moon")] == "weak":
+            remedies.append(YOGA_WEAK_MOON)
         out.append({"key": key, "formed": True, "how": how, "planets": planets, "strength": word,
-                    "active": bool(running & set(planets)), "cancel": cancel})
+                    "active": bool(running & set(planets)), "cancel": cancel, "with": together, "remedies": remedies})
     return out

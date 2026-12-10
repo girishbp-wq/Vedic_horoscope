@@ -1848,6 +1848,7 @@ def yoga_charts():
                 f |= {(y["key"], y["strength"])} | ({(y["key"], "active")} if y["active"] else set())
                 if y["key"] == "kemadruma":
                     f.add(("cancelled", bool(y["cancel"])))
+                f |= yoga_note_kinds(y)
         feats.append(f)
     have = set()
     while True:
@@ -1856,6 +1857,23 @@ def yoga_charts():
             return charts, now
         charts.append(pool[i])
         have |= feats[i]
+
+
+def yoga_note_kinds(y):
+    """The kinds of line a formed yoga's `with` and `remedies` hold (class of 10 Dec 2026), so the chosen charts
+    show each: a malefic with one of its planets (one or more, in the combined Pañca Mahāpuruṣa entry or not), and a
+    Pāpa Kartari line (no other planet in the house, one, or more; each deity), Rāhu with its planets, a weak Moon."""
+    out = {("with", " and " in w, y["key"] == "pancha_mahapurusha") for w in y["with"]}
+    for r in y["remedies"]:
+        if r.startswith("On the "):
+            others = r.split(": strengthen ", 1)[1].split(" in it, or its lord")
+            out.add(("papa", 0 if len(others) == 1 else 1 + (" and " in others[0])))
+            out |= {("deity", d) for d in br.YOGA_DEITY.values() if d in r}
+        elif r.startswith("Rahu is with "):
+            out.add(("rahu", " and " in r))
+        else:
+            out.add(("moon",))
+    return out
 
 
 def yoga_context(c, now):
@@ -1898,14 +1916,18 @@ class ExcelYogas(unittest.TestCase):
         cls.tmp_dir.cleanup()
 
     def test_every_yoga_equals_python(self):
-        seen = set()
+        seen, kinds = set(), set()
         for i, (c, wb) in enumerate(zip(self.charts, self.books)):
             got = self.mx.yogas_from_sheet(wb[self.mx.PREFIX + "Yoga_Calc"])
             want = [{k: v for k, v in y.items() if k != "how"} for y in br.yogas(RULES, yoga_context(c, self.now))]
             self.assertIsNone(first_difference(want, got), (i, c))
             seen |= {(y["key"], y["strength"]) for y in want if y["formed"]}
+            kinds |= {k for y in want if y["formed"] for k in yoga_note_kinds(y)}
         self.assertEqual({k for k, _ in seen}, set(br.YOGA_KEYS))
         self.assertGreater(len(seen), 80)
+        self.assertTrue({("papa", 0), ("papa", 1), ("papa", 2), ("rahu", False), ("rahu", True), ("moon",),
+                         ("with", False, False), ("with", True, False), ("with", False, True)} <= kinds, kinds)
+        self.assertEqual({k[1] for k in kinds if k[0] == "deity"}, set(br.YOGA_DEITY.values()))
 
     def test_her_examples(self):
         f = lambda i: {y["key"]: y for y in self.mx.yogas_from_sheet(self.books[i][self.mx.PREFIX + "Yoga_Calc"])}
@@ -1916,6 +1938,10 @@ class ExcelYogas(unittest.TestCase):
         self.assertFalse(a["maha_bhagya"]["formed"])
         self.assertTrue(f(1)["maha_bhagya"]["formed"])                  # a man by day: Mesha, Kumbha, Tula
         self.assertTrue(f(2)["maha_bhagya"]["formed"])                  # a woman by night: Vrishaba, Karkataka, Vrischika
+        self.assertEqual(a["papa_kartari"]["remedies"], [                # class of 10 Dec 2026
+            "On the 2nd: strengthen its lord, Venus.",
+            "On the 8th: strengthen its lord, Mars; in the daśā or bhukti of Saturn, pray to Lord Śiva; in the daśā or "
+            "bhukti of Rahu, pray to Goddess Durgā."])
 
     def test_her_texts_next_to_each_yoga(self):
         ws = self.books[0][self.mx.PREFIX + "Yoga_Calc"]
@@ -1986,6 +2012,7 @@ class ExcelFormulaLimits(unittest.TestCase):
 S29_ADDED, S29_UPDATED = 43, 27
 # Her yogas of 2024 come as a new sheet (S23_Yogas); the tips of S30 and S31 are the rows they add to S23_Remedies.
 Y24_ADDED = 2
+S30_ADDED = 1                  # the class of 10 Dec 2026: her tip on the Ayyappa vow
 
 
 class S29Counts(unittest.TestCase):
@@ -2157,7 +2184,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         self.assertEqual(up["kept"], [("S23_GrahaInBhava", ("Moon", 1))])
         # the five classes' rows, then the class of 28 Nov 2026's: its new rows, and the 17 rows it changes that the
         # earlier classes had not (the others they had changed already)
-        self.assertEqual((up["updated"], up["added"], up["deleted"]), (102 + 17, 87 + S29_ADDED + Y24_ADDED, []))
+        self.assertEqual((up["updated"], up["added"], up["deleted"]), (102 + 17, 87 + S29_ADDED + Y24_ADDED + S30_ADDED, []))
         got = b23.read_workbook(self.master)
         want = {k: v for k, v in RULES.items() if k not in ("reference", "meta")}
         self.assertEqual(got["remedies"], want["remedies"])
@@ -2184,7 +2211,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         import build_session23 as b23
         import session25_class_texts as t
         self.install_s24_release()
-        self.assertEqual(len(self.mx.shipped_versions()), 11)
+        self.assertEqual(len(self.mx.shipped_versions()), 12)
         wb = openpyxl.load_workbook(self.master)
         ws = wb["S23_Remedies"]
         mars = next(i for i in range(2, ws.max_row + 1) if ws.cell(row=i, column=1).value == "Mars")
@@ -2194,7 +2221,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         up = self.mx.install_in_master(self.master)["upgrade"]
         self.assertEqual(up["kept"], [("S23_Remedies", ("Mars", "My own wording of her Mars remedy.", 0))])
         self.assertEqual((up["added"], up["deleted"]),                         # 25 + November's 50 + 28 Nov's
-                         (75 + S29_ADDED + Y24_ADDED, [("S23_Remedies", ("Mars", hers, 0))]))
+                         (75 + S29_ADDED + Y24_ADDED + S30_ADDED, [("S23_Remedies", ("Mars", hers, 0))]))
         wb = openpyxl.load_workbook(self.master)
         self.assertEqual([c.value for c in wb["S23_GrahaInBhava"][1]][6:8], ["IfWeak", "IfStrong"])
         self.assertEqual(wb["S23_Remedies"].cell(row=1, column=4).value, "Houses")
@@ -2227,7 +2254,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         import session26_class_texts as t26
         import session27_class_texts as t27
         self.install_s25_release()
-        self.assertEqual(len(self.mx.shipped_versions()), 11)
+        self.assertEqual(len(self.mx.shipped_versions()), 12)
         wb = openpyxl.load_workbook(self.master)
         ws = wb["S23_GrahaPair"]
         vs = next(i for i in range(2, ws.max_row + 1) if (ws.cell(row=i, column=1).value, ws.cell(row=i, column=2).value)
@@ -2238,7 +2265,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         self.assertEqual(up["kept"], [("S23_GrahaPair", ("Venus", "Saturn"))])
         import session28_class_texts as t28c
         self.assertEqual(up["added"], len(t26.REMEDIES) + len(t27.REMEDIES)
-                         + len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED + Y24_ADDED)
+                         + len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED + Y24_ADDED + S30_ADDED)
         wb = openpyxl.load_workbook(self.master)
         self.assertEqual(wb["S23_GrahaPair"].cell(row=1, column=7).value, "Relation")
         got = b23.read_workbook(self.master)
@@ -2263,10 +2290,10 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb = openpyxl.load_workbook(self.master)
         write_release(wb, a.apply_s27_class(a.apply_s26_class(s25), source="Class 27, Nov 2026"))
         wb.save(self.master)
-        self.assertEqual(len(self.mx.shipped_versions()), 11)
+        self.assertEqual(len(self.mx.shipped_versions()), 12)
         up = self.mx.install_in_master(self.master)["upgrade"]
         import session28_class_texts as t28c
-        new = len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED + Y24_ADDED
+        new = len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED + Y24_ADDED + S30_ADDED
         self.assertEqual((up["kept"], up["added"]), ([], new))                  # the classes of 19 and 28 Nov's rows
         self.assertEqual(up["updated"], len(t27.REMEDIES) + len(t28c.ASPECT_ADD) + len(t28c.KARAKA_FEMALE)
                          + len(t28c.RELATION_ADD) + S29_UPDATED)                   # class 27 takes its date
@@ -2288,7 +2315,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
         self.assertEqual(up["kept"], [("S23_AspectMeaning", ("Mars", 8, ""))])
-        self.assertEqual(up["added"], len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED + Y24_ADDED)
+        self.assertEqual(up["added"], len(t28c.LORD_IN) + len(t28c.BHAVA_NATURE) + len(t28c.REMEDIES) + S29_ADDED + Y24_ADDED + S30_ADDED)
         self.assertEqual(up["updated"], len(t28c.ASPECT_ADD) - 1 + len(t28c.KARAKA_FEMALE) + len(t28c.RELATION_ADD)
                          + S29_UPDATED)                                    # the class of 28 Nov changes other rows
         got = b23.read_workbook(self.master)
@@ -2311,9 +2338,9 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb = openpyxl.load_workbook(self.master)
         write_release(wb, a.apply_s28_class(s27, withdrawn=True))
         wb.save(self.master)
-        self.assertEqual(len(self.mx.shipped_versions()), 11)
+        self.assertEqual(len(self.mx.shipped_versions()), 12)
         up = self.mx.install_in_master(self.master)["upgrade"]
-        self.assertEqual((up["kept"], up["added"], up["updated"]), ([], S29_ADDED + Y24_ADDED, S29_UPDATED))   # and the class of 28 Nov
+        self.assertEqual((up["kept"], up["added"], up["updated"]), ([], S29_ADDED + Y24_ADDED + S30_ADDED, S29_UPDATED))   # and the class of 28 Nov
         got = b23.read_workbook(self.master)
         self.assertEqual(got["remedies"], RULES["remedies"])
         self.assertNotIn(t28c.WITHDRAWN[0][1], [r["text"] for r in got["remedies"]])
@@ -2325,7 +2352,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
         s28 = a.apply_s28_class(a.apply_s27_class(a.apply_s26_class(a.apply_s25_class(a.apply_s24_class(
             a.apply_s28_29(a.apply(prev)))))))
-        self.assertEqual(self.mx.shipped_versions()[-3], s28)
+        self.assertEqual(self.mx.shipped_versions()[-4], s28)
         wb = openpyxl.load_workbook(self.master)
         write_release(wb, s28)
         ws = wb["S23_GrahaInBhava"]
@@ -2334,7 +2361,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
         self.assertEqual(up["kept"], [("S23_GrahaInBhava", ("Ketu", 4))])
-        self.assertEqual((up["added"], up["updated"]), (S29_ADDED + Y24_ADDED, S29_UPDATED - 1))    # her Ketu-in-the-4th points wait
+        self.assertEqual((up["added"], up["updated"]), (S29_ADDED + Y24_ADDED + S30_ADDED, S29_UPDATED - 1))    # her Ketu-in-the-4th points wait
         got = b23.read_workbook(self.master)
         want = {k: v for k, v in RULES.items() if k not in ("reference", "meta")}
         for k in ("bhava_lord_in", "aspect_meaning", "chart_readings", "graha_pair", "remedies"):
@@ -2351,13 +2378,13 @@ class MasterWorkbookInstall(unittest.TestCase):
         import apply_teacher_slides as a
         import build_session23 as b23
         import yogas_2024_texts as y
-        s29 = self.mx.shipped_versions()[-2]
+        s29 = self.mx.shipped_versions()[-3]
         self.assertNotIn("yogas", s29)
         wb = openpyxl.load_workbook(self.master)
         write_release(wb, s29)                               # the release of 3 Dec 2026 had no S23_Yogas sheet
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
-        self.assertEqual((up["new_sheets"], up["added"], up["updated"], up["kept"]), (["S23_Yogas"], Y24_ADDED, 0, []))
+        self.assertEqual((up["new_sheets"], up["added"], up["updated"], up["kept"]), (["S23_Yogas"], Y24_ADDED + S30_ADDED, 0, []))
         self.assertEqual(Y24_ADDED, len(y.TIPS))
         want = {k: v for k, v in RULES.items() if k not in ("reference", "meta")}
         self.assertEqual(b23.read_workbook(self.master), want)
@@ -2375,18 +2402,39 @@ class MasterWorkbookInstall(unittest.TestCase):
     def test_upgrade_from_the_7_dec_release_adds_the_combined_pancha_mahapurusha(self):
         import apply_teacher_slides as a
         import build_session23 as b23
-        s29, dec7 = self.mx.shipped_versions()[-2:]
+        s29, dec7 = self.mx.shipped_versions()[-3:-1]
         self.assertEqual(dec7, a.apply_2024_yogas(s29, first_shipped=True))
         self.assertNotIn("pancha_mahapurusha", [x["key"] for x in dec7["yogas"]])
         wb = openpyxl.load_workbook(self.master)
         write_release(wb, dec7)
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
-        self.assertEqual((up["new_sheets"], up["added"], up["updated"], up["kept"], up["deleted"]), ([], 1, 0, [], []))
+        self.assertEqual((up["new_sheets"], up["added"], up["updated"], up["kept"], up["deleted"]),
+                         ([], 1 + S30_ADDED, 0, [], []))
         want = {k: v for k, v in RULES.items() if k not in ("reference", "meta")}
         self.assertEqual(b23.read_workbook(self.master), want)                   # in her order: before Ruchaka
         keys = [x["key"] for x in b23.read_workbook(self.master)["yogas"]]
         self.assertEqual(keys.index("pancha_mahapurusha") + 1, keys.index("ruchaka"))
+        again = self.mx.install_in_master(self.master)["upgrade"]
+        self.assertEqual((again["updated"], again["added"], again["deleted"]), (0, 0, []))
+
+    def test_upgrade_from_the_10_dec_release_adds_her_ayyappa_tip(self):
+        import apply_teacher_slides as a
+        import build_session23 as b23
+        import session30_class_texts as t
+        s29, dec10 = self.mx.shipped_versions()[-3], self.mx.shipped_versions()[-1]
+        self.assertEqual(dec10, a.apply_2024_yogas(s29))
+        wb = openpyxl.load_workbook(self.master)
+        write_release(wb, dec10)
+        wb.save(self.master)
+        up = self.mx.install_in_master(self.master)["upgrade"]
+        self.assertEqual((up["new_sheets"], up["added"], up["updated"], up["kept"], up["deleted"]), ([], S30_ADDED, 0, [], []))
+        self.assertEqual(S30_ADDED, len(t.REMEDIES))
+        want = {k: v for k, v in RULES.items() if k not in ("reference", "meta")}
+        got = b23.read_workbook(self.master)
+        self.assertEqual(got, want)
+        tips = [r["text"] for r in got["remedies"] if r["topic"] == "Tip"]
+        self.assertEqual(tips[-1], t.REMEDIES[0][1])                              # after the other tips
         again = self.mx.install_in_master(self.master)["upgrade"]
         self.assertEqual((again["updated"], again["added"], again["deleted"]), (0, 0, []))
 
@@ -2404,7 +2452,7 @@ class MasterWorkbookInstall(unittest.TestCase):
         ws.append(["Mars", "My own Mars remedy.", "me"])
         wb.save(self.master)
         up = self.mx.install_in_master(self.master)["upgrade"]
-        self.assertEqual((up["updated"], up["added"]), (103 + 17, 87 + S29_ADDED + Y24_ADDED))   # as from the S28-29 release, above
+        self.assertEqual((up["updated"], up["added"]), (103 + 17, 87 + S29_ADDED + Y24_ADDED + S30_ADDED))   # as from the S28-29 release, above
         self.assertEqual(sorted(k[1] for sheet, k in up["kept"] if sheet == "S23_Remedies"),
                          ["My own Mars remedy.", "My own Moon remedy."])
         got = [(r["topic"], r["text"]) for r in b23.read_workbook(self.master)["remedies"]]

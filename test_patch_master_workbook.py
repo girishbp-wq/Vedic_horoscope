@@ -61,6 +61,20 @@ class GuardedPatching(unittest.TestCase):
         self.assertEqual(wb["Reference Data"]["T6"].value, "My own wording for Simha")
         self.assertEqual(res[("Reference Data", "T5")], "fixed")
 
+    def test_kuja_cells_fixed_in_october_take_rule_7(self):
+        # the class of 10 Dec 2026 (Mars in Parivartana) updates the Kuja cells a workbook already patched in October
+        wb = audit_state_workbook()
+        an = wb["Analysis"]
+        for cell, old in (("A92", pm._A92_S29), ("B92", pm._B92_S29), ("C92", pm._C92_S29),
+                          ("B94", next(p for p in pm.PATCHES if p.cell == "B94").olds[1])):
+            an[cell] = old
+        res = {p.cell: s for s, p, _ in pm.apply_patches(wb) if p.sheet == "Analysis"}
+        self.assertEqual([res[c] for c in ("A92", "B92", "C92", "B94")], ["fixed"] * 4)
+        self.assertIn("Mars in Parivartana", an["A92"].value)
+        self.assertIn("Rule 7 — Parivartana", an["C92"].value)
+        self.assertIn("not cancelled by rules 1–4 or 7.", an["B94"].value)
+        self.assertNotIn("not cancelled by rules 1–4 or 7.", next(p for p in pm.PATCHES if p.cell == "B94").olds[1])
+
     def test_sessions_24_to_27_patches(self):
         wb = audit_state_workbook()
         pm.apply_patches(wb)
@@ -207,23 +221,31 @@ class FixedFormulasCompute(unittest.TestCase):
         # the audit's example: no dosha anywhere, though Mars is in its own sign (old verdict: CANCELLED)
         "no_dosha": {"signs": dict({p: 1 for p in PLANETS}, Lagna=1, Ketu=7)},
         # Mars 2nd from Vrishabha Lagna in Mercury's Mithuna; Saturn in Dhanus aspects it (7th): rule 3
-        "saturn": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=9, Venus=4, Moon=5, Ketu=7),
+        "saturn": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=9, Venus=4, Moon=5, Ketu=7, Mercury=2),
                    "degs": {"Moon": 20.0}},
         # Mars in Meena (Jupiter's, a friend), 12th from Mesha Lagna: rule 1
-        "friend": {"signs": dict({p: 1 for p in PLANETS}, Lagna=1, Mars=12, Saturn=2, Venus=5, Moon=5, Ketu=7),
+        "friend": {"signs": dict({p: 1 for p in PLANETS}, Lagna=1, Mars=12, Saturn=2, Venus=5, Moon=5, Ketu=7, Jupiter=2),
                    "degs": {"Moon": 20.0}},
         # Moon at 3° Mesha = Ashwini, an exempt nakshatra: rule 3
-        "nakshatra": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=2, Venus=4, Moon=1, Ketu=7),
+        "nakshatra": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=2, Venus=4, Moon=1, Ketu=7, Mercury=2),
                       "degs": {"Moon": 3.0}},
         # Saturn's aspect cancels even when no degrees are entered
-        "saturn_no_degrees": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=9, Venus=4, Moon=5, Ketu=7),
+        "saturn_no_degrees": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=9, Venus=4, Moon=5, Ketu=7,
+                                            Mercury=2),
                               "degs": {p: None for p in ["Lagna"] + PLANETS}},
         # no cancellation, and the Moon's degree is missing: the verdict asks for it
-        "present_no_degree": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=2, Venus=4, Moon=5, Ketu=7),
+        "present_no_degree": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=2, Venus=4, Moon=5, Ketu=7,
+                                            Mercury=2),
                               "degs": {"Moon": None}},
         # dosha present, nothing cancels, native under 28
-        "present": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=2, Venus=4, Moon=5, Ketu=7),
+        "present": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=2, Venus=4, Moon=5, Ketu=7, Mercury=2),
                     "degs": {"Moon": 20.0}},
+        # the same, with Mercury in Mesha or Vrischika: Mars (in Mercury's Mithuna) exchanges signs with it — rule 7
+        # (class of 10 Dec 2026); without the Moon's degree too
+        "parivartana": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=2, Venus=4, Moon=5, Ketu=7, Mercury=1),
+                        "degs": {"Moon": 20.0}},
+        "parivartana_8": {"signs": dict({p: 1 for p in PLANETS}, Lagna=2, Mars=3, Saturn=2, Venus=4, Moon=5, Ketu=7, Mercury=8),
+                          "degs": {"Moon": None}},
         # blank Lagna: no #VALUE! anywhere
         "blank_lagna": {"signs": dict({p: 1 for p in PLANETS}, Lagna=None, Ketu=7)},
         # Moon in Vrishabha, deep-debilitated Moon label
@@ -256,8 +278,8 @@ class FixedFormulasCompute(unittest.TestCase):
     def test_modality_and_element_counts(self):
         v = self.v["no_dosha"]
         self.assertEqual([v[f"Analysis!B{r}"] for r in (64, 65, 66, 68, 69, 70, 71)], [9, 0, 0, 8, 0, 1, 0])
-        v = self.v["saturn"]          # Mesha x5, Vrishabha (Lagna not counted), Mithuna, Karka, Simha, Dhanus, Tula
-        self.assertEqual([v[f"Analysis!B{r}"] for r in (64, 65, 66)], [6, 1, 2])
+        v = self.v["saturn"]          # Mesha x3, Vrishabha (Mercury; the Lagna not counted), Mithuna, Karka, Simha, Dhanus, Tula
+        self.assertEqual([v[f"Analysis!B{r}"] for r in (64, 65, 66)], [5, 2, 2])
 
     def test_saturn_aspect_cancels(self):
         v = self.v["saturn"]
@@ -291,9 +313,18 @@ class FixedFormulasCompute(unittest.TestCase):
 
     def test_present_and_not_cancelled(self):
         v = self.v["present"]
-        self.assertTrue(v["Analysis!B94"].startswith("⚠ Kuja Dosha present and not cancelled by rules 1–4."))
+        self.assertTrue(v["Analysis!B94"].startswith("⚠ Kuja Dosha present and not cancelled by rules 1–4 or 7."))
         self.assertIn("check rule 5", v["Analysis!B94"])
         self.assertIn("not exempt", v["Analysis!C92"])
+        self.assertIn("Rule 7 — Parivartana: Mars and the lord of its sign do not exchange signs.", v["Analysis!C92"])
+
+    def test_parivartana_cancels(self):
+        for name in ("parivartana", "parivartana_8"):
+            v = self.v[name]
+            self.assertEqual((v["Analysis!C84"], v["Analysis!B92"]), ("⚠ YES", "✅ Cancelled"), name)
+            self.assertEqual(v["Analysis!B94"], "✅ Kuja Dosha present but CANCELLED by rule 7.", name)
+            self.assertIn("Rule 7 — Parivartana: Mars and the lord of its sign exchange signs ✅", v["Analysis!C92"])
+        self.assertIn("Mars in Parivartana", self.v["present"]["Analysis!A92"])
 
     def test_blank_lagna_gives_blanks_not_errors(self):
         v = self.v["blank_lagna"]

@@ -263,10 +263,10 @@ class TeacherRows(unittest.TestCase):
         import apply_teacher_slides
         prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
         both = apply_teacher_slides.apply_all(prev)
-        self.assertEqual(both, apply_teacher_slides.apply_2024_yogas(apply_teacher_slides.apply_s29_class(
-            apply_teacher_slides.apply_s28_class(apply_teacher_slides.apply_s27_class(apply_teacher_slides.apply_s26_class(
-                apply_teacher_slides.apply_s25_class(apply_teacher_slides.apply_s24_class(apply_teacher_slides.apply_s28_29(
-                    apply_teacher_slides.apply(prev))))))))))
+        self.assertEqual(both, apply_teacher_slides.apply_s30_class(apply_teacher_slides.apply_2024_yogas(
+            apply_teacher_slides.apply_s29_class(apply_teacher_slides.apply_s28_class(apply_teacher_slides.apply_s27_class(
+                apply_teacher_slides.apply_s26_class(apply_teacher_slides.apply_s25_class(apply_teacher_slides.apply_s24_class(
+                    apply_teacher_slides.apply_s28_29(apply_teacher_slides.apply(prev)))))))))))
         # the reference tables come from the master workbook's own sheets, not from the slides
         drop = lambda r: {k: v for k, v in r.items() if k != "reference"}
         self.assertEqual(drop(both), drop(rules()))

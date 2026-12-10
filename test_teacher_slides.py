@@ -507,6 +507,41 @@ class S24ClassTexts(unittest.TestCase):
                 self.assertNotIn(mark, text, text)
 
 
+class S30ClassTexts(unittest.TestCase):
+    """The class of 10 Dec 2026 (Session 30): her answer on the Ayyappa vow, as a tip after the other tips."""
+
+    @classmethod
+    def setUpClass(cls):
+        import session30_class_texts as t
+        cls.t = t
+        prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
+        cls.before = apply_teacher_slides.apply_2024_yogas(apply_teacher_slides.apply_s29_class(
+            apply_teacher_slides.apply_s28_class(apply_teacher_slides.apply_s27_class(apply_teacher_slides.apply_s26_class(
+                apply_teacher_slides.apply_s25_class(apply_teacher_slides.apply_s24_class(apply_teacher_slides.apply_s28_29(
+                    apply_teacher_slides.apply(prev)))))))))
+        cls.after = apply_teacher_slides.apply_s30_class(cls.before)
+
+    def test_her_tip_on_the_ayyappa_vow(self):
+        self.assertEqual(self.t.SOURCE, "Class 10 Dec 2026")
+        (topic, text, houses, source), = self.t.REMEDIES
+        self.assertEqual((topic, houses, source), ("Tip", [], "Class 10 Dec 2026"))
+        for w in ("Ayyappa", "41 days", "black", "temple"):
+            self.assertIn(w, text)
+        self.assertTrue(text.endswith("."))
+
+    def test_the_release_adds_the_tip_last_and_changes_nothing_else(self):
+        rem = self.after["remedies"]
+        self.assertEqual(len(rem), len(self.before["remedies"]) + 1)
+        tips = [x for x in rem if x["topic"] == "Tip"]
+        self.assertEqual(tips[-1], dict(topic="Tip", text=self.t.REMEDIES[0][1], source="Class 10 Dec 2026", houses=[]))
+        self.assertEqual(rem[-1], tips[-1])
+        self.assertEqual([x for x in rem if x is not rem[-1]], self.before["remedies"])
+        self.assertEqual({k: v for k, v in self.after.items() if k != "remedies"},
+                         {k: v for k, v in self.before.items() if k != "remedies"})
+        self.assertEqual(list(self.after), list(self.before))
+        self.assertEqual(len(self.before["remedies"]), len(apply_teacher_slides.apply_s30_class(self.before)["remedies"]) - 1)
+
+
 class Yogas2024Texts(unittest.TestCase):
     """Her yogas of 2024 (S29 pp.16-49, S30 pp.2-57) and the tips of S30 and S31, as data."""
 
@@ -586,4 +621,4 @@ class Yogas2024Texts(unittest.TestCase):
         data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
         self.assertEqual(data["yogas"], self.after["yogas"])
         self.assertEqual(data["yoga_about"], self.after["yoga_about"])
-        self.assertEqual(data["remedies"], self.after["remedies"])
+        self.assertEqual(data["remedies"], apply_teacher_slides.apply_s30_class(self.after)["remedies"])

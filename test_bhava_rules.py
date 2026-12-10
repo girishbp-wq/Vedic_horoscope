@@ -640,9 +640,17 @@ class Helpers(unittest.TestCase):
 
     def test_exalted_and_combust_is_weak(self):
         # spec S1 (Session 29 p.29): a sign of weakness wins over a good sign
+        c = self.ctx(dict(SIGNS, Venus=11, Sun=11), {"Venus": 10, "Sun": 12})
+        self.assertEqual(br.dignity(RULES, "Venus", 11, 10)["label"], "Exalted")
+        self.assertEqual(br.strength_detail(RULES, c, "Venus"), {"word": "weak", "reasons": ["combust"]})
+
+    def test_mercury_is_not_weakened_by_combustion(self):
+        # class of 10 Dec 2026: Mercury is usually with the Sun, so its combustion does not weaken it
         c = self.ctx(dict(SIGNS, Mercury=5, Sun=5), {"Mercury": 10, "Sun": 12})
-        self.assertEqual(br.dignity(RULES, "Mercury", 5, 10)["label"], "Exalted")
-        self.assertEqual(br.strength_detail(RULES, c, "Mercury"), {"word": "weak", "reasons": ["combust"]})
+        self.assertTrue(br.combust(RULES, c, "Mercury"))                       # the fact stays
+        self.assertEqual(br.strength_detail(RULES, c, "Mercury")["word"], br.strength_detail(
+            RULES, self.ctx(dict(SIGNS, Mercury=5, Sun=5), {"Mercury": 10, "Sun": 25}), "Mercury")["word"])
+        self.assertNotIn("combust", br.strength_detail(RULES, c, "Mercury")["reasons"])
 
     def test_own_sign_is_strong_and_debilitated_is_weak(self):
         self.assertEqual(br.strength(RULES, br.context(LAGNA, {"Mars": 0}, {"Mars": 25}), "Mars"), "strong")
@@ -1950,6 +1958,61 @@ class Yogas(unittest.TestCase):
             self.assertEqual(got["active"], any(x["active"] for x in five))
             self.assertEqual(got["cancel"], [])
         self.assertTrue({0, 1, 2} <= seen, seen)
+
+    def test_a_malefic_with_a_yoga_planet_reduces_the_yoga(self):
+        # class of 10 Dec 2026: Hamsa with Ketu, Śaśa with the Sun — the yoga is reduced
+        hamsa = {"Sun": 0, "Mercury": 0, "Venus": 0, "Moon": 5, "Mars": 1, "Jupiter": 3, "Saturn": 10, "Rahu": 9, "Ketu": 3}
+        f = self.formed(0, hamsa)
+        self.assertEqual((f["hamsa"]["strength"], f["hamsa"]["with"]), ("mixed", ["Jupiter is with Ketu."]))
+        self.assertEqual((f["pancha_mahapurusha"]["strength"], f["pancha_mahapurusha"]["with"]),
+                         ("mixed", ["Jupiter is with Ketu."]))
+        f = self.formed(0, dict(hamsa, Rahu=8, Ketu=2))
+        self.assertEqual((f["hamsa"]["strength"], f["hamsa"]["with"]), ("strong", []))
+        sasa = {"Saturn": 6, "Sun": 6, "Mars": 9, "Rahu": 3, "Ketu": 9, "Moon": 4, "Mercury": 5, "Venus": 7, "Jupiter": 11}
+        f = self.formed(9, sasa)
+        self.assertEqual((f["sasa"]["strength"], f["sasa"]["with"]), ("mixed", ["Saturn is with the Sun."]))
+
+    def test_the_sun_with_mercury_and_a_yoga_s_own_planets_do_not_reduce_it(self):
+        # Mercury is usually with the Sun (class of 10 Dec 2026); a malefic that forms the yoga is part of it (S29 p.27)
+        bhadra = {"Mercury": 5, "Sun": 5, "Mars": 0, "Saturn": 0, "Rahu": 4, "Ketu": 10, "Moon": 7, "Jupiter": 8, "Venus": 6}
+        f = self.formed(2, bhadra)
+        self.assertEqual((f["bhadra"]["strength"], f["bhadra"]["with"]), ("strong", []))
+        f = self.formed(2, dict(bhadra, Mars=5))
+        self.assertEqual((f["bhadra"]["strength"], f["bhadra"]["with"]), ("mixed", ["Mercury is with Mars."]))
+        cm = {"Moon": 4, "Mars": 4, "Saturn": 0, "Sun": 3, "Rahu": 1, "Ketu": 7, "Mercury": 3, "Venus": 2, "Jupiter": 6}
+        f = self.formed(0, cm)
+        self.assertEqual((f["chandra_mangala"]["how"], f["chandra_mangala"]["strength"], f["chandra_mangala"]["with"]),
+                         (["The Moon and Mars are together in the 5th."], "strong", []))
+        self.assertEqual(self.y(0, YOGA_A)["kemadruma"]["with"], [])
+
+    def test_papa_kartari_remedies(self):
+        # class of 10 Dec 2026: strengthen the planet in the house or its lord; in the daśā or bhukti of a malefic on
+        # either side pray to its deity — Saturn: Lord Śiva, Mars: Lord Subrahmaṇya (Rahu: Goddess Durgā)
+        f = self.formed(0, YOGA_A)
+        self.assertEqual(f["papa_kartari"]["remedies"], [
+            "On the 2nd: strengthen its lord, Venus.",
+            "On the 8th: strengthen its lord, Mars; in the daśā or bhukti of Saturn, pray to Lord Śiva; in the daśā or "
+            "bhukti of Rahu, pray to Goddess Durgā."])
+        self.assertEqual(f["gaja_kesari"]["remedies"], [])
+        signs = {"Sun": 0, "Mercury": 0, "Moon": 3, "Rahu": 2, "Ketu": 8, "Mars": 5, "Venus": 6, "Jupiter": 6, "Saturn": 7}
+        self.assertEqual(self.formed(0, signs)["papa_kartari"]["remedies"], [
+            "On the 2nd: strengthen its lord, Venus; in the daśā or bhukti of Rahu, pray to Goddess Durgā.",
+            "On the 7th: strengthen Jupiter in it, or its lord, Venus; in the daśā or bhukti of Mars, pray to Lord "
+            "Subrahmaṇya; in the daśā or bhukti of Saturn, pray to Lord Śiva."])
+
+    def test_rahu_and_a_weak_moon_in_a_yoga_have_her_remedies(self):
+        # class of 10 Dec 2026: Gaja Kesari with Rāhu by the Moon — pray to Goddess Durgā; a weak Moon — meditate
+        moon = "The Moon is weak: make it strong — meditate, or chant Om Namaḥ Śivāya."
+        signs = {"Moon": 3, "Rahu": 3, "Ketu": 9, "Jupiter": 6, "Sun": 0, "Mercury": 0, "Venus": 1, "Mars": 10, "Saturn": 11}
+        f = self.formed(0, signs)
+        self.assertEqual(f["gaja_kesari"]["remedies"], ["Rahu is with the Moon: pray to Goddess Durgā.", moon])
+        self.assertEqual(f["gaja_kesari"]["with"], [])                  # Rāhu weakens the Moon itself (S29)
+        signs = {"Moon": 7, "Jupiter": 7, "Rahu": 2, "Ketu": 8, "Sun": 0, "Mercury": 0, "Venus": 1, "Mars": 10, "Saturn": 11}
+        self.assertEqual(self.formed(0, signs)["gaja_kesari"]["remedies"], [moon])
+        gc = self.formed(0, dict(signs, Rahu=7, Ketu=1))["guru_chandala"]
+        self.assertNotIn("Rahu is with Jupiter: pray to Goddess Durgā.", gc["remedies"])   # Rāhu forms that yoga
+        none = self.y(0, YOGA_A)["kemadruma"]
+        self.assertEqual((none["with"], none["remedies"]), ([], []))
 
     def test_her_gaja_kesari_with_a_debilitated_jupiter(self):
         # S29 p.21: Jupiter in the 4th from the Moon, debilitated — "the intensity of the Yoga is reduced or mild"

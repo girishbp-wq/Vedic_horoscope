@@ -343,7 +343,8 @@ KUJA = r"""
 
 @needs_browser
 class KujaDosha(unittest.TestCase):
-    """Rules 1-4 of the teacher's list are read from the chart; 5 is for matching; 6 reduces."""
+    """Rules 1-4 of the teacher's list are read from the chart; 5 is for matching; 6 reduces; 7, Mars in Parivartana
+    (class of 10 Dec 2026), cancels."""
 
     def kuja(self, *cases):
         return run_page(KUJA, cases=list(cases))
@@ -389,7 +390,20 @@ class KujaDosha(unittest.TestCase):
         self.assertIn("Deep Exalted", r["rows"][0][2])
         self.assertEqual(self.status(r, 6), "✅ Reduced")
         self.assertEqual(self.status(r, 5), "ℹ Check at matching")
-        self.assertEqual(len(r["rows"]), 6)
+        self.assertEqual(len(r["rows"]), 7)
+
+    def test_parivartana_cancels(self):
+        # class of 10 Dec 2026: Mars in Parivartana (exchange of signs) cancels the doṣa — Lagna Vrishabha, Mars in
+        # Mithuna (Mercury's, an enemy) = 2nd; Mercury in Mesha or Vrischika (Mars's signs) is the exchange
+        swap, vrischika, none = self.kuja(*({"lagna": 2, "sid": _sid(Mars=75, Saturn=40, Moon=125, Mercury=m)}
+                                            for m in (10.0, 220.0, 105.0)))
+        self.assertEqual([self.status(x, 7) for x in (swap, vrischika, none)], ["✅ Cancelled", "✅ Cancelled", "❌ Not met"])
+        self.assertTrue(swap["rows"][6][0].startswith("7. Mars in Parivartana"))
+        self.assertIn("Mercury in Mesha", swap["rows"][6][2])
+        self.assertIn("CANCELLED by rule 7", swap["verdict"])
+        self.assertIn("not cancelled by rules 1–4 or 7", none["verdict"])
+        own, = self.kuja({"lagna": 2, "sid": _sid(Mars=225, Saturn=40, Moon=125)})      # Mars in its own Vrischika
+        self.assertEqual(self.status(own, 7), "❌ Not met")
 
 
 @needs_browser
@@ -1013,7 +1027,8 @@ KUJA = r"""
 
 @needs_browser
 class KujaDosha(unittest.TestCase):
-    """Rules 1-4 of the teacher's list are read from the chart; 5 is for matching; 6 reduces."""
+    """Rules 1-4 of the teacher's list are read from the chart; 5 is for matching; 6 reduces; 7, Mars in Parivartana
+    (class of 10 Dec 2026), cancels."""
 
     def kuja(self, *cases):
         return run_page(KUJA, cases=list(cases))
@@ -1059,7 +1074,20 @@ class KujaDosha(unittest.TestCase):
         self.assertIn("Deep Exalted", r["rows"][0][2])
         self.assertEqual(self.status(r, 6), "✅ Reduced")
         self.assertEqual(self.status(r, 5), "ℹ Check at matching")
-        self.assertEqual(len(r["rows"]), 6)
+        self.assertEqual(len(r["rows"]), 7)
+
+    def test_parivartana_cancels(self):
+        # class of 10 Dec 2026: Mars in Parivartana (exchange of signs) cancels the doṣa — Lagna Vrishabha, Mars in
+        # Mithuna (Mercury's, an enemy) = 2nd; Mercury in Mesha or Vrischika (Mars's signs) is the exchange
+        swap, vrischika, none = self.kuja(*({"lagna": 2, "sid": _sid(Mars=75, Saturn=40, Moon=125, Mercury=m)}
+                                            for m in (10.0, 220.0, 105.0)))
+        self.assertEqual([self.status(x, 7) for x in (swap, vrischika, none)], ["✅ Cancelled", "✅ Cancelled", "❌ Not met"])
+        self.assertTrue(swap["rows"][6][0].startswith("7. Mars in Parivartana"))
+        self.assertIn("Mercury in Mesha", swap["rows"][6][2])
+        self.assertIn("CANCELLED by rule 7", swap["verdict"])
+        self.assertIn("not cancelled by rules 1–4 or 7", none["verdict"])
+        own, = self.kuja({"lagna": 2, "sid": _sid(Mars=225, Saturn=40, Moon=125)})      # Mars in its own Vrischika
+        self.assertEqual(self.status(own, 7), "❌ Not met")
 
 
 @needs_browser
@@ -3062,6 +3090,9 @@ class YogasPage(unittest.TestCase):
 
     SID = {"Sun": 15, "Mercury": 20, "Moon": 105, "Jupiter": 100, "Mars": 285, "Venus": 345, "Saturn": 195, "Rahu": 255,
            "Ketu": 75}
+    # Hamsa with Ketu (class of 10 Dec 2026): Jupiter exalted in Karkataka, the 4th from Mesha, with Ketu
+    HAMSA = {"Sun": 10, "Mercury": 12, "Venus": 20, "Moon": 160, "Mars": 40, "Jupiter": 95, "Saturn": 310, "Rahu": 280,
+             "Ketu": 100}
 
     @classmethod
     def setUpClass(cls):
@@ -3081,6 +3112,10 @@ class YogasPage(unittest.TestCase):
             out.want = await page.evaluate(d => { const {pbr, degs, waxing} = s23Inputs(SIDS); return s23Yogas(s23Ctx(1, pbr, degs, waxing, s23Opts({dasha: d}))); }, dasha);
             out.classical = await page.evaluate(() => { const d = document.getElementById('yogas-body').closest('details'); return d ? [d.open, d.textContent.includes('Budhaditya Yoga')] : null; });
             out.about = await page.evaluate(() => [...document.querySelectorAll('#s23-yoga-body .s23-yoga-about li')].map(li => li.textContent));
+            out.combustNote = await page.evaluate(() => document.getElementById('combust-body').textContent);
+            await page.evaluate((sid) => renderS23Sections(sid, 1), HAMSA);
+            out.hamsa = await page.evaluate(() => [...document.querySelectorAll('#s23-yoga-body .s23-yoga[data-formed="yes"]')].map(c => ({key: c.dataset.key, text: c.textContent})));
+            await page.evaluate(([sid, d]) => renderS23Sections(sid, 1, {dasha: d}), [SID, dasha]);
             await page.setViewportSize({width: 390, height: 800});
             out.width = await page.evaluate(() => document.documentElement.scrollWidth);
             await page.setViewportSize({width: 1200, height: 900});
@@ -3090,7 +3125,7 @@ class YogasPage(unittest.TestCase):
             await page.evaluate(() => renderS23Sections(null, null));
             out.empty = await page.evaluate(() => document.getElementById('s23-yoga-body').textContent);
             return out;
-        """.replace("SIDS", json.dumps(cls.SID)).replace("SID", json.dumps(cls.SID)))
+        """.replace("SIDS", json.dumps(cls.SID)).replace("SID", json.dumps(cls.SID)).replace("HAMSA", json.dumps(cls.HAMSA)))
         import bhava_rules as br
         rules = br.load_rules()
         cls.names = {y["key"]: y for y in rules["yogas"]}
@@ -3107,12 +3142,27 @@ class YogasPage(unittest.TestCase):
         self.assertEqual([c["key"] for c in self.r["cards"]], [y["key"] for y in want])
         for card, y in zip(self.r["cards"], want):
             row, text = self.names[y["key"]], card["text"]
-            for part in [row["name"], row["definition"], row["results"], row["source"], y["strength"]] + y["how"] + y["cancel"]:
+            for part in ([row["name"], row["definition"], row["results"], row["source"], y["strength"]] + y["how"] + y["cancel"]
+                         + y["with"] + y["remedies"]):
                 self.assertIn(part, text, y["key"])
+            self.assertEqual("Remedies (class of 10 Dec 2026)" in text, bool(y["remedies"]), y["key"])
             self.assertEqual("active now" in text, y["active"], y["key"])
         self.assertEqual([k for k, _ in self.r["others"]], [y["key"] for y in self.r["want"] if not y["formed"]])
         maha = dict(self.r["others"])["maha_bhagya"]
         self.assertIn("needs the gender", maha)
+
+    def test_a_malefic_with_the_yoga_and_her_remedies_on_the_card(self):
+        papa = next(c["text"] for c in self.r["cards"] if c["key"] == "papa_kartari")
+        self.assertIn("On the 8th: strengthen its lord, Mars; in the daśā or bhukti of Saturn, pray to Lord Śiva", papa)
+        hamsa = next(c["text"] for c in self.r["hamsa"] if c["key"] == "hamsa")
+        self.assertIn("A malefic with it reduces the yoga (class of 10 Dec 2026)", hamsa)
+        self.assertIn("Jupiter is with Ketu.", hamsa)
+        self.assertIn("mixed", hamsa)
+
+    def test_the_combustion_section_says_mercury_is_the_exception(self):
+        # class of 10 Dec 2026: Mercury is usually with the Sun, so its combustion does not weaken it
+        self.assertIn("Mercury is the exception", self.r["combustNote"])
+        self.assertIn("does not weaken it", self.r["combustNote"])
 
     def test_the_combined_pancha_mahapurusha_card_and_her_five(self):
         # S29 pp.38-39 as its own entry, before her five, which keep their own cards (this chart: Mars, Jupiter, Saturn)

@@ -283,6 +283,33 @@ the yoga), so it reads the same as the five. When none forms it is listed under 
    Ruchaka, and rebuilds `S23_Yoga_Calc` with a row for it. A row you edited is kept and listed.
 3. Open the workbook in Excel, save once, close it, and run `publish.bat`.
 
+## Her class of 10 Dec 2026 (Session 30) — one-time update
+Her points from the class, in the page, Python and the workbook:
+- **Mercury's combustion does not weaken it** — it is usually with the Sun. Mercury within 5° of the Sun is still
+  listed as combust (the Combustion section says why it is the exception), but its Session 29 strength word no longer
+  counts it (`S23_Predict_Calc`, and so its yogas: Budha Āditya with a close Mercury now reads by Mercury's sign).
+- **A malefic with a yoga's planet reduces the yoga** — the Sun, Mars, Saturn or Ketu in the same sign as one of its
+  planets turns that planet's "strong" into "mixed", and the card names it ("Jupiter is with Ketu."): her Hamsa with
+  Ketu and Śaśa with the Sun. A malefic that forms the yoga itself does not count (Chandra Maṅgala's Mars), nor the
+  Sun with Mercury; Rāhu already makes a planet weak (Session 29). It counts for the yogas only.
+- **Her remedies**, on the card of each yoga that has them: for Pāpa Kartari, per hemmed house, strengthen the planets
+  in it or its lord, and in the daśā or bhukti of a malefic on either side pray to Lord Śiva (Saturn), Lord
+  Subrahmaṇya (Mars) or Goddess Durgā (Rāhu); Rāhu with a planet of the yoga — pray to Goddess Durgā; a weak Moon in
+  the yoga — meditate, or chant Om Namaḥ Śivāya. She named no deity for the Sun or Ketu.
+- **Kuja Doṣa is cancelled by Parivartana** — Mars in a sign whose lord sits in Mesha or Vṛścika (Mars's signs), so
+  the two exchange signs. Her table's rules keep their numbers (1–6); this is **rule 7**, on the page's Kuja Doṣa
+  section and on `Analysis` (row 92, with rules 2 and 4, and the verdict in B94).
+- **A tip**: the Ayyappa vow (41 days of sādhana in black) is the one exception to not wearing black at a temple.
+
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python patch_master_workbook.py`: the Kuja Doṣa cells A92, B92, C92 and B94 of `Analysis` take rule 7 (cells
+   fixed in October are updated too). A cell you changed is skipped and listed.
+3. Run `python make_session23_xlsx.py --install`. It adds the Ayyappa `Tip` row to `S23_Remedies` (after the other
+   tips) and rebuilds the calculator sheets: `S23_Yoga_Calc` gains **A malefic with it** and **Remedies** after
+   "Kemadruma cancelled by" (her rule, results and source move two columns right) and a per-house Pāpa Kartari table
+   below the per-graha table. A row you edited is kept and listed.
+4. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".
