@@ -1419,11 +1419,15 @@ def five_step(rules, lagna, signs, house):
 # ---------------------------------------------------------------- yogas (her 2024 decks: S29 pp.16-49, S30 pp.2-57)
 # The yogas the engines detect, in her order (S23_Yogas holds her name, definition and results for each key).
 YOGA_KEYS = ("gaja_kesari", "budha_aditya", "chandra_mangala", "guru_chandala", "maha_bhagya", "shubha_kartari",
-             "papa_kartari", "amala", "ruchaka", "bhadra", "hamsa", "malavya", "sasa", "raja", "harsha", "sarala",
-             "vimala", "simhasana", "vasumati", "chandradhi", "lakshmi", "dharma_karmadhipati", "saraswati",
-             "kemadruma", "sakata", "guru_mangala", "deha_kashta", "deha_pushti", "neecha_bhanga", "akhanda_samrajya",
-             "vesi", "vasi", "ubhayachari", "sunafa", "anafa", "durudhara")
+             "papa_kartari", "amala", "pancha_mahapurusha", "ruchaka", "bhadra", "hamsa", "malavya", "sasa", "raja",
+             "harsha", "sarala", "vimala", "simhasana", "vasumati", "chandradhi", "lakshmi", "dharma_karmadhipati",
+             "saraswati", "kemadruma", "sakata", "guru_mangala", "deha_kashta", "deha_pushti", "neecha_bhanga",
+             "akhanda_samrajya", "vesi", "vasi", "ubhayachari", "sunafa", "anafa", "durudhara")
 YOGA_ABOUT_KEY = "about"            # an S23_Yogas row with her lines on yogas in general
+# Pañca Mahāpuruṣa (S29 pp.38-49): (key, planet, name) of her five; the combined entry is formed by any of them
+PANCHA_MAHAPURUSHA = (("ruchaka", "Mars", "Ruchaka Yoga"), ("bhadra", "Mercury", "Bhadra Yoga"),
+                      ("hamsa", "Jupiter", "Hamsa Yoga"), ("malavya", "Venus", "Mālavya Yoga"),
+                      ("sasa", "Saturn", "Śaśa Yoga"))
 KENDRA_HOUSES, TRIKONA_HOUSES, DUSTHANA_HOUSES = (1, 4, 7, 10), (1, 5, 9), (6, 8, 12)
 OWN_OR_EXALTED = ("Deep Exalted", "Exalted", "Own (Moolatrikona)", "Own House")
 YOGA_DIGNITY_WORD = {"Deep Exalted": "deep exaltation", "Exalted": "exaltation", "Own (Moolatrikona)": "Mūlatrikoṇa",
@@ -1455,9 +1459,10 @@ def yogas(rules, ctx):
     for each house, pair or planet where it forms more than once); `planets` are the planets that form it; strength
     (S29 p.17) is strong when each of them is strong (Session 29's word), weak when each is weak, else mixed — a
     malefic's aspect that is part of the yoga (a planet of the yoga aspecting another, as in her Chandra Maṅgala
-    example, S29 p.27) does not count against it; active (S29 p.17: a yoga gives its results in the daśā of its
-    planets) when the running Mahādaśā or Bhukti lord is one of them; `cancel` lists what cancels Kemadruma Yoga
-    (S30 p.33). A planet that is not in the chart forms nothing."""
+    example, S29 p.27) does not count against it, except in the combined Pañca Mahāpuruṣa entry, whose five are
+    each their own yoga; active (S29 p.17: a yoga gives its results in the daśā of its planets) when the running
+    Mahādaśā or Bhukti lord is one of them; `cancel` lists what cancels Kemadruma Yoga (S30 p.33). A planet that is
+    not in the chart forms nothing."""
     lagna, sg = ctx["lagna"], ctx["signs"]
     ref = rules["reference"]
     has = lambda *ps: all(p in sg for p in ps)
@@ -1534,10 +1539,14 @@ def yogas(rules, ctx):
                 how.append(f"{p} is in the 10th from the Moon.")
                 planets.append(p)
     add("amala", how, planets)
-    for key, p in (("ruchaka", "Mars"), ("bhadra", "Mercury"), ("hamsa", "Jupiter"), ("malavya", "Venus"),
-                   ("sasa", "Saturn")):                                 # S29 pp.38-49
+    how, planets = [], []
+    for key, p, name in PANCHA_MAHAPURUSHA:                             # S29 pp.38-49
         if p in sg and hs(p) in KENDRA_HOUSES and label(p) in OWN_OR_EXALTED:
-            add(key, [f"{p} in {sk(sg[p])} ({YOGA_DIGNITY_WORD[label(p)]}) in the {ordinal(hs(p))}, a Kendra."], [p])
+            line = f"{p} in {sk(sg[p])} ({YOGA_DIGNITY_WORD[label(p)]}) in the {ordinal(hs(p))}, a Kendra."
+            add(key, [line], [p])
+            how.append(f"{name}: {line}")
+            planets.append(p)
+    add("pancha_mahapurusha", how, planets)                             # S29 pp.38-39: any of the five
     kendra_lords = {lord(h) for h in KENDRA_HOUSES}                      # S30 pp.2-5
     trikona_lords = {lord(h) for h in TRIKONA_HOUSES}
     how, planets = [], []
@@ -1672,11 +1681,13 @@ def yogas(rules, ctx):
             continue
         how, planets, cancel = found[key]
         planets = _sorted_planets(planets)
+        # the five Mahāpuruṣa yogas are each their own: one of them aspecting another still counts against it
+        mates = [] if key == "pancha_mahapurusha" else planets
         words = []
         for p in planets:
             s29 = strength_detail(rules, ctx, p)
             word = s29["word"]
-            if word == "mixed" and all(r.startswith("aspected by ") and r[12:] in planets for r in s29["reasons"]):
+            if word == "mixed" and all(r.startswith("aspected by ") and r[12:] in mates for r in s29["reasons"]):
                 word = "strong"                                         # only the yoga's own planets aspect it
             words.append(word)
         word = "strong" if all(w == "strong" for w in words) else "weak" if all(w == "weak" for w in words) else "mixed"

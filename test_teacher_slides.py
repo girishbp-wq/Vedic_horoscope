@@ -522,9 +522,33 @@ class Yogas2024Texts(unittest.TestCase):
 
     def test_every_yoga_once_in_her_order(self):
         self.assertEqual([r[0] for r in self.y.YOGAS], list(br.YOGA_KEYS))
-        self.assertEqual(len(br.YOGA_KEYS), 36)
+        self.assertEqual(len(br.YOGA_KEYS), 37)
+        five = ["ruchaka", "bhadra", "hamsa", "malavya", "sasa"]
+        at = br.YOGA_KEYS.index("pancha_mahapurusha")              # the combined entry, then her five, each its own
+        self.assertEqual(list(br.YOGA_KEYS[at:at + 6]), ["pancha_mahapurusha"] + five)
         self.assertEqual(br.YOGA_KEYS[:3], ("gaja_kesari", "budha_aditya", "chandra_mangala"))
         self.assertEqual(br.YOGA_KEYS[-3:], ("sunafa", "anafa", "durudhara"))
+
+    def test_the_combined_pancha_mahapurusha_entry_is_her_s29_pages_38_39(self):
+        row = next(r for r in self.y.YOGAS if r[0] == "pancha_mahapurusha")
+        key, name, group, definition, results, source = row
+        self.assertEqual((name, group, source), ("Pañca Mahāpuruṣa Yoga", "Pañca Mahāpuruṣa", "S29 p.38-39"))
+        for w in ("Mars", "Mercury", "Jupiter", "Venus", "Saturn", "own sign", "exaltation", "Kendra", "1st, 4th, 7th",
+                  "Graha + Rāśi + Bhāva"):
+            self.assertIn(w, definition)
+        for w in ("Ruchaka (Mars)", "Bhadra (Mercury)", "Hamsa (Jupiter)", "Mālavya (Venus)", "Śaśa (Saturn)"):
+            self.assertIn(w, results)
+        self.assertEqual([r[0] for r in self.y.YOGAS if r[2] == group],        # her five stay, each its own entry
+                         [key, "ruchaka", "bhadra", "hamsa", "malavya", "sasa"])
+        self.assertEqual(self.y.ADDED_10_DEC, ("pancha_mahapurusha",))
+
+    def test_the_release_of_7_dec_is_reproduced_without_the_combined_entry(self):
+        first = apply_teacher_slides.apply_2024_yogas(self.before, first_shipped=True)
+        self.assertEqual([x["key"] for x in first["yogas"]], [k for k in br.YOGA_KEYS if k not in self.y.ADDED_10_DEC])
+        self.assertEqual(len(first["yogas"]), 36)
+        self.assertEqual({k: v for k, v in first.items() if k != "yogas"},
+                         {k: v for k, v in self.after.items() if k != "yogas"})
+        self.assertEqual(first["yogas"], [x for x in self.after["yogas"] if x["key"] not in self.y.ADDED_10_DEC])
 
     def test_rows_are_whole_sentences_with_page_sources(self):
         src = re.compile(r"^S(29|30) p\.\d+(-\d+)?$")

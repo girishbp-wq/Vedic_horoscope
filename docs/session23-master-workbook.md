@@ -269,6 +269,20 @@ Janma Rāśi; and Uttarāyaṇa or Dakṣiṇāyana. Her rules follow in a folde
    It also rebuilds the other calculator sheets. A row you edited is kept and listed.
 3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
 
+## Pañca Mahāpuruṣa Yoga as one entry (10 Dec 2026) — one-time update
+Her S29 pp.38-39 as an entry of its own, **Pañca Mahāpuruṣa Yoga**, just before her five (Ruchaka, Bhadra, Hamsa,
+Mālavya, Śaśa), which stay separate entries as before. It forms when any of the five forms — Mars, Mercury, Jupiter,
+Venus or Saturn in its own or exaltation sign and in a Kendra from the Lagna (Graha + Rāśi + Bhāva) — and its card
+names each one that forms, e.g. "Ruchaka Yoga: Mars in Makara (exaltation) in the 10th, a Kendra." Its strength is
+strong when each of those planets is strong, weak when each is weak, else mixed; one of the five aspecting another
+still counts against it (each is its own yoga — unlike Rāja Yoga, where two of its planets aspecting each other is
+the yoga), so it reads the same as the five. When none forms it is listed under "Not in this chart" with the five.
+
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python make_session23_xlsx.py --install`. It adds one row to `S23_Yogas` (Key `pancha_mahapurusha`), before
+   Ruchaka, and rebuilds `S23_Yoga_Calc` with a row for it. A row you edited is kept and listed.
+3. Open the workbook in Excel, save once, close it, and run `publish.bat`.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".

@@ -272,15 +272,17 @@ def apply_s29_class(rules):
     return rules
 
 
-def apply_2024_yogas(rules):
+def apply_2024_yogas(rules, first_shipped=False):
     """A copy of `rules` (as apply_s29_class() returns them) with her yogas of 2024 (S29 and S30): her lines on yogas
     in general and each yoga's name, definition and results as new tables (S23_Yogas, before `reference`), and the
-    tips of S30 and S31 after the other tips."""
+    tips of S30 and S31 after the other tips. first_shipped gives the release of 7 Dec 2026, before the combined
+    Pañca Mahāpuruṣa entry (y24.ADDED_10_DEC)."""
     rules = copy.deepcopy(rules)
     _insert_remedies(rules["remedies"], [dict(topic=t, text=x, source=s, houses=list(h)) for t, x, h, s in y24.TIPS])
     new = {
         "yoga_about": [dict(text=t, source=s) for t, s in y24.ABOUT],
-        "yogas": [dict(key=k, name=n, group=g, definition=d, results=x, source=s) for k, n, g, d, x, s in y24.YOGAS],
+        "yogas": [dict(key=k, name=n, group=g, definition=d, results=x, source=s) for k, n, g, d, x, s in y24.YOGAS
+                  if not (first_shipped and k in y24.ADDED_10_DEC)],
     }
     out = {}
     for k, v in rules.items():                 # new keys go before `reference` and `meta`, in sheet order

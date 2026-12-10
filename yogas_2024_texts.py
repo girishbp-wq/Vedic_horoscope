@@ -8,6 +8,8 @@ sentences about one chart left to the slides ("In this chart …"). Her rules fo
 (bhava_rules.yogas and its twins); these are her words for it.
 
   YOGAS    (key, name, group, definition, results, source) — the S23_Yogas rows, in her order;
+  ADDED_10_DEC  the keys of YOGAS added on 10 Dec 2026 (the combined Pañca Mahāpuruṣa entry, S29 pp.38-39, next to
+           her five, which stay their own entries); the release of 7 Dec 2026 shipped the others;
   ABOUT    her lines on yogas in general (S29 pp.16-17), shown above the list;
   TIPS     (topic, text, houses, source) — her tips of S30 and S31, as Tip rows.
 
@@ -62,6 +64,13 @@ YOGAS = [
     ("amala", "Amala Yoga", "From the Lagna or the Moon",
      "A benefic — Jupiter, Mercury or Venus — in the 10th house from the Lagna or from the Moon.",
      "Lucky to get money, wealth and fame during the lifetime.", S29 + "36-37"),
+    ("pancha_mahapurusha", "Pañca Mahāpuruṣa Yoga", "Pañca Mahāpuruṣa",
+     "Formed by the five Tārā grahas — Mars, Mercury, Jupiter, Venus and Saturn: any of them in its own sign or its "
+     "exaltation sign and in a Kendra from the Lagna (the 1st, 4th, 7th or 10th house). Pañca Mahāpuruṣa Yoga = "
+     "Graha + Rāśi + Bhāva.",
+     "Depending on which planet forms it, the yoga has a specific name — Ruchaka (Mars), Bhadra (Mercury), Hamsa "
+     "(Jupiter), Mālavya (Venus) and Śaśa (Saturn) — and the results are different for each planet; each is given as "
+     "its own yoga.", S29 + "38-39"),
     ("ruchaka", "Ruchaka Yoga", "Pañca Mahāpuruṣa",
      "Mars in a Kendra (1, 4, 7, 10) in its own sign (Mesha, Vṛścika) or its exaltation sign (Makara).",
      "An amazing physique, soldier-like; wealth, fame and prosperity from a strong Mars-like personality; very brave "
@@ -189,6 +198,8 @@ YOGAS = [
 ]
 
 # (topic, text, houses, source) — S23_Remedies
+ADDED_10_DEC = ("pancha_mahapurusha",)
+
 TIPS = [
     ("Tip", "Visit the Chokkanāthaswāmy temple in Domlur (built by the Cholas in the 10th century) to receive its "
             "cosmic energy, which activates the chakras and helps cure chronic, psychosomatic ailments: stand on the "

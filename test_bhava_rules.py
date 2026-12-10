@@ -1848,6 +1848,8 @@ class Session25Class(unittest.TestCase):
 
 # Invented charts for the yogas (signs 0 = Mesha … 11 = Meena). YOGA_A: Lagna Mesha.
 YOGA_A = {"Sun": 0, "Mercury": 0, "Moon": 3, "Jupiter": 3, "Mars": 9, "Venus": 11, "Saturn": 6, "Rahu": 8, "Ketu": 2}
+# Lagna Mesha: Mars in Mesha (1st) and Saturn in Tula (7th) aspect each other, and nothing else spoils either
+YOGA_B = {"Mars": 0, "Saturn": 6, "Sun": 2, "Moon": 4, "Mercury": 2, "Jupiter": 2, "Venus": 4, "Rahu": 3, "Ketu": 9}
 
 
 class Yogas(unittest.TestCase):
@@ -1864,8 +1866,9 @@ class Yogas(unittest.TestCase):
     def test_a_chart_with_many_yogas(self):
         f = self.formed(0, YOGA_A, maha="Jupiter", bhukti="Venus")
         self.assertEqual(sorted(f), sorted(["gaja_kesari", "budha_aditya", "chandra_mangala", "papa_kartari", "amala",
-                                            "ruchaka", "hamsa", "sasa", "raja", "simhasana", "lakshmi",
-                                            "dharma_karmadhipati", "guru_mangala", "deha_kashta", "deha_pushti", "vasi"]))
+                                            "pancha_mahapurusha", "ruchaka", "hamsa", "sasa", "raja", "simhasana",
+                                            "lakshmi", "dharma_karmadhipati", "guru_mangala", "deha_kashta",
+                                            "deha_pushti", "vasi"]))
         self.assertEqual(f["gaja_kesari"]["how"], ["Jupiter is with the Moon."])
         self.assertEqual(f["budha_aditya"]["how"], ["The Sun and Mercury are together in the 1st."])
         self.assertEqual(f["chandra_mangala"]["how"], ["The Moon and Mars aspect each other."])
@@ -1877,6 +1880,11 @@ class Yogas(unittest.TestCase):
         self.assertEqual(f["ruchaka"]["how"], ["Mars in Makara (exaltation) in the 10th, a Kendra."])
         self.assertEqual(f["hamsa"]["how"], ["Jupiter in Karkataka (exaltation) in the 4th, a Kendra."])
         self.assertEqual(f["sasa"]["how"], ["Saturn in Tula (exaltation) in the 7th, a Kendra."])
+        self.assertEqual(f["pancha_mahapurusha"]["how"], [
+            "Ruchaka Yoga: Mars in Makara (exaltation) in the 10th, a Kendra.",
+            "Hamsa Yoga: Jupiter in Karkataka (exaltation) in the 4th, a Kendra.",
+            "Śaśa Yoga: Saturn in Tula (exaltation) in the 7th, a Kendra."])
+        self.assertEqual(f["pancha_mahapurusha"]["planets"], ["Mars", "Jupiter", "Saturn"])
         self.assertEqual(f["raja"]["how"], [
             "The Sun (rules the 5th) and Saturn (rules the 10th and 11th): aspecting each other.",
             "The Moon (rules the 4th) and Mars (rules the 1st and 8th): aspecting each other.",
@@ -1896,11 +1904,52 @@ class Yogas(unittest.TestCase):
         # strength (S29 p.17) and the daśā (S29 p.17)
         self.assertEqual(f["ruchaka"]["strength"], "strong")
         self.assertEqual(f["hamsa"]["strength"], "mixed")           # Saturn's 10th aspect falls on Jupiter
+        # each of the five is its own yoga: Saturn's aspect on Jupiter still counts in the combined entry
+        self.assertEqual(f["pancha_mahapurusha"]["strength"], "mixed")
+        self.assertTrue(f["pancha_mahapurusha"]["active"])         # the Mahādaśā of Jupiter
         self.assertEqual((f["gaja_kesari"]["active"], f["budha_aditya"]["active"], f["vasi"]["active"]), (True, False, True))
         self.assertEqual(f["gaja_kesari"]["cancel"], [])
         none = self.y(0, YOGA_A)["kemadruma"]
         self.assertEqual((none["formed"], none["how"], none["planets"], none["strength"], none["active"], none["cancel"]),
                          (False, [], [], None, False, []))
+
+    def test_in_the_combined_pancha_mahapurusha_each_of_the_five_keeps_its_own_strength(self):
+        # Mars and Saturn aspect each other: in Rāja Yoga that is the yoga itself (strong), but Ruchaka and Śaśa are
+        # each their own yoga, spoiled by the other's aspect — and so is the entry that names them both
+        f = self.formed(0, YOGA_B)
+        self.assertEqual(f["raja"]["strength"], "strong")
+        self.assertEqual((f["ruchaka"]["strength"], f["sasa"]["strength"]), ("mixed", "mixed"))
+        self.assertEqual(f["pancha_mahapurusha"]["how"], [
+            "Ruchaka Yoga: Mars in Mesha (Mūlatrikoṇa) in the 1st, a Kendra.",
+            "Śaśa Yoga: Saturn in Tula (exaltation) in the 7th, a Kendra."])
+        self.assertEqual((f["pancha_mahapurusha"]["planets"], f["pancha_mahapurusha"]["strength"]),
+                         (["Mars", "Saturn"], "mixed"))
+
+    def test_the_combined_pancha_mahapurusha_is_her_five_together(self):
+        # S29 pp.38-39: formed when any of the five forms; each forming planet named with its own yoga
+        names = {"ruchaka": "Ruchaka Yoga", "bhadra": "Bhadra Yoga", "hamsa": "Hamsa Yoga", "malavya": "Mālavya Yoga",
+                 "sasa": "Śaśa Yoga"}
+        rnd = _random.Random(3810)
+        seen = set()
+        for _ in range(600):
+            signs = {p: rnd.randrange(12) for p in br.PLANET_ORDER if p not in ("Rahu", "Ketu")}
+            signs["Rahu"] = rnd.randrange(12)
+            signs["Ketu"] = (signs["Rahu"] + 6) % 12
+            degs = {p: rnd.uniform(0, 30) for p in signs}
+            maha, bhukti = rnd.choice(br.PLANET_ORDER), rnd.choice(br.PLANET_ORDER)
+            r = self.y(rnd.randrange(12), signs, degs=degs, maha=maha, bhukti=bhukti)
+            five = [r[k] for k in names if r[k]["formed"]]
+            got = r["pancha_mahapurusha"]
+            seen.add(len(five))
+            self.assertEqual(got["formed"], bool(five))
+            self.assertEqual(got["how"], [f"{names[x['key']]}: {x['how'][0]}" for x in five])
+            self.assertEqual(got["planets"], [x["planets"][0] for x in five])
+            words = {x["strength"] for x in five}
+            one = len(words) == 1 and words <= {"strong", "weak"}
+            self.assertEqual(got["strength"], None if not five else words.pop() if one else "mixed")
+            self.assertEqual(got["active"], any(x["active"] for x in five))
+            self.assertEqual(got["cancel"], [])
+        self.assertTrue({0, 1, 2} <= seen, seen)
 
     def test_her_gaja_kesari_with_a_debilitated_jupiter(self):
         # S29 p.21: Jupiter in the 4th from the Moon, debilitated — "the intensity of the Yoga is reduced or mild"

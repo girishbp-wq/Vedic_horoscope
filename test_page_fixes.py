@@ -3114,6 +3114,19 @@ class YogasPage(unittest.TestCase):
         maha = dict(self.r["others"])["maha_bhagya"]
         self.assertIn("needs the gender", maha)
 
+    def test_the_combined_pancha_mahapurusha_card_and_her_five(self):
+        # S29 pp.38-39 as its own entry, before her five, which keep their own cards (this chart: Mars, Jupiter, Saturn)
+        keys = [c["key"] for c in self.r["cards"]]
+        at = keys.index("pancha_mahapurusha")
+        self.assertEqual(keys[at:at + 4], ["pancha_mahapurusha", "ruchaka", "hamsa", "sasa"])
+        card = self.r["cards"][at]["text"]
+        for line in ("Ruchaka Yoga: Mars in Makara (exaltation) in the 10th, a Kendra.",
+                     "Hamsa Yoga: Jupiter in Karkataka (exaltation) in the 4th, a Kendra.",
+                     "Śaśa Yoga: Saturn in Tula (exaltation) in the 7th, a Kendra.", "Pañca Mahāpuruṣa Yoga",
+                     "S29 p.38-39"):
+            self.assertIn(line, card)
+        self.assertEqual([k for k, _ in self.r["others"] if k in ("bhadra", "malavya")], ["bhadra", "malavya"])
+
     def test_her_general_lines_and_the_classical_seed(self):
         self.assertEqual(len(self.r["about"]), len(self.about))
         for li, a in zip(self.r["about"], self.about):

@@ -1838,7 +1838,8 @@ def _yoga_sheet(ws, rules):
     """bhava_rules.yogas in formulas (her yogas of 2024: S29 pp.18-49, S30 pp.2-57). Per yoga a 1 in the helper
     columns for each planet that forms it; from those whether it forms, its planets, its strength (S29 p.17: strong
     when all are strong, weak when all are weak, else mixed — a malefic of the yoga aspecting another of its planets
-    does not count against it), whether the running Mahādaśā or Bhukti lord is one of them, and what cancels
+    does not count against it, except in the combined Pañca Mahāpuruṣa entry, whose five are each their own),
+    whether the running Mahādaśā or Bhukti lord is one of them, and what cancels
     Kemadruma Yoga (S30 p.33). Her name, rule and results are looked up in S23_Yogas."""
     ref = rules["reference"]
     P = br.PLANET_ORDER
@@ -1895,6 +1896,8 @@ def _yoga_sheet(ws, rules):
         if key in YOGA_GREAT:
             p = YOGA_GREAT[key]
             return {p: AND(inh(H(p), K), OWNEX(p))}, None, None
+        if key == "pancha_mahapurusha":                                 # S29 pp.38-39: any of the five
+            return {p: AND(inh(H(p), K), OWNEX(p)) for p in YOGA_GREAT.values()}, None, None
         if key == "raja":
             link = lambda a, b: (f"AND(OR(AND({ISK(a)},{IST(b)}),AND({ISK(b)},{IST(a)})),OR({S(a)}={S(b)},"
                                  f"AND({DISP(a)}={q(b)},{DISP(b)}={q(a)}),AND({A(a, b)},{A(b, a)})))")
@@ -2021,8 +2024,9 @@ def _yoga_sheet(ws, rules):
         for k, p in enumerate(P):
             ws.cell(row=r, column=YOGA_FLAG_COL0 + k, value=f"=IF({f[p]},1,0)" if p in f else 0)
             ok = AND(*(f"OR(NOT({A(m, p)}),{fl(m)}=1)" for m in br.STRENGTH_MALEFICS if m != p))
-            ws.cell(row=r, column=YOGA_WORD_COL0 + k,
-                    value=f'=IF({fl(p)}=0,"",IF(AND({W(p)}="mixed",{ok}),"strong",{W(p)}))')
+            ws.cell(row=r, column=YOGA_WORD_COL0 + k,                  # the five Mahāpuruṣa yogas are each their own
+                    value=f'=IF({fl(p)}=0,"",{W(p)})' if key == "pancha_mahapurusha" else
+                    f'=IF({fl(p)}=0,"",IF(AND({W(p)}="mixed",{ok}),"strong",{W(p)}))')
         flags_rng = f"${L(YOGA_FLAG_COL0)}{r}:${L(YOGA_FLAG_COL0 + 8)}{r}"
         words = f"${L(YOGA_WORD_COL0)}{r}:${L(YOGA_WORD_COL0 + 8)}{r}"
         n = f"SUM({flags_rng})"
@@ -2135,7 +2139,8 @@ def shipped_versions():
     (apply_s25_class), then the classes of 4 and 12 Nov 2026 as first shipped, with class 27 not yet dated, and
     as dated (apply_s26_class, apply_s27_class), then the class of 19 Nov 2026 as first shipped, with the tip
     since withdrawn, and without it (apply_s28_class), then the class of 28 Nov 2026 (apply_s29_class) — the data
-    until her yogas of 2024."""
+    until her yogas of 2024 — then her yogas of 2024 as shipped on 7 Dec 2026, before the combined Pañca
+    Mahāpuruṣa entry (apply_2024_yogas)."""
     import apply_teacher_slides as a
     first = json.loads(PREVIOUS_JSON.read_text(encoding="utf-8"))
     s23_27 = a.apply(first)
@@ -2145,8 +2150,9 @@ def shipped_versions():
     s26 = a.apply_s26_class(s25)
     s27 = a.apply_s27_class(s26)
     s28 = a.apply_s28_class(s27)
+    s29 = a.apply_s29_class(s28)
     return [first, s23_27, s28_29, s24, s25, a.apply_s27_class(s26, source="Class 27, Nov 2026"), s27,
-            a.apply_s28_class(s27, withdrawn=True), s28, a.apply_s29_class(s28)]
+            a.apply_s28_class(s27, withdrawn=True), s28, s29, a.apply_2024_yogas(s29, first_shipped=True)]
 
 
 def _from_before_new_columns(name, row, missing):
