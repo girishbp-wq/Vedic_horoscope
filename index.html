@@ -618,6 +618,15 @@ details.section[open] > summary::after { content: "−"; }
 tr.s23-subrow td { font-size: 12.5px; background: var(--parchment-2); }
 tr.s23-subrow.now td { font-weight: 600; }
 @media print { .s23-open { display: none; } }
+/* Open or close the Vimśottarī tables at every level (request of 11 Dec 2026) */
+.s23-dasha-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: 13px; }
+.s23-dasha-tools button { border: 1px solid var(--line); background: var(--parchment); color: var(--maroon); border-radius: 14px;
+  padding: 3px 10px; cursor: pointer; font: inherit; }
+.s23-dasha-tools button:hover, .s23-dasha-tools button:focus-visible { border-color: var(--gold); }
+.s23-dasha-tools .s23-tools-label { color: var(--muted); margin-left: 4px; }
+.s23-maha-toggle, .s23-open-all { border: 0; background: none; cursor: pointer; color: var(--maroon); font-size: 13px; padding: 0 4px; }
+.dasha-table[hidden] { display: none !important; }
+@media print { .s23-dasha-tools, .s23-maha-toggle, .s23-open-all { display: none; } }
 .s23-points li, .s23-extra li, .s23-class-texts li, .s23-nature-lines li, .s23-conds li, .s23-remedies li, .s23-if-list li { margin: 4px 0; font-size: 13.5px; }
 .s23-sub { font-family: 'Cinzel', serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--saffron); margin: 8px 0 2px; }
 .s23-pairs { padding-left: 18px; margin: 4px 0 12px; }
@@ -5813,7 +5822,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-10 · Her class of 10 Dec 2026: yogas, remedies, Kuja Parivartana";
+const TOOL_VERSION = "2026-12-11 · Daśā tables open and close at every level";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
@@ -6022,37 +6031,92 @@ function renderDashaPane(D, roles){
   h+=`<div class="dasha-today" style="left:${todayPct.toFixed(2)}%"><span>▲ today</span></div></div>`;
   h+=`<div class="dasha-bar-legend">${D.timeline.map(t=>`${G[t.lord]} ${t.lord} <em>${t.years}y</em>`).join(" · ")}</div>`;
 
+  /* open or close the tables at every level (request of 11 Dec 2026); Prāṇa for all 120 years would be 59,049 rows,
+     so the deepest levels open from a row (⇊) or along today's path */
+  h+=`<div class="s23-dasha-tools" id="s23-dasha-tools" role="group" aria-label="Open or close the daśā tables">`
+    +(D.running?`<button type="button" data-act="today" title="Open the running Bhukti down to today's Prāṇa">Open to today</button>`:"")
+    +`<span class="s23-tools-label">Expand all to</span>`
+    +S23_DASHA_LEVELS.slice(1, 4).map((n, i)=>`<button type="button" data-depth="${i+1}" title="Show every Mahādaśā down to its ${n}s">${n}</button>`).join("")
+    +`<button type="button" data-act="collapse" title="Show the Mahādaśās only">Collapse all</button></div>`;
+
   /* full mahādaśā → bhukti (antardaśā) tables, current period highlighted */
   for(const t of D.timeline){
     h+=`<div class="maha-block${t.cur?' cur':''}" data-maha="${t.lord}">`
-      +`<div class="maha-head">${G[t.lord]} <strong>${t.lord} Mahādaśā</strong>${roles?" "+s23RoleChips(roles[t.lord]):""}`
+      +`<div class="maha-head"><button type="button" class="s23-maha-toggle" aria-expanded="true" title="Show or hide its Bhuktis">▾</button>`
+      +`${G[t.lord]} <strong>${t.lord} Mahādaśā</strong>${roles?" "+s23RoleChips(roles[t.lord]):""}`
       +`<span class="maha-span">${_fdate(t.start)} — ${_fdate(t.end)} · ${t.years} yrs</span></div>`
       +`<table class="rtable dasha-table"><thead><tr><th>Bhukti (Antardaśā)</th><th>From</th><th>To</th></tr></thead><tbody>`;
     for(const b of t.bhuktis){
       h+=`<tr class="s23-bhukti${b.cur?' now':''}" data-bhukti="${b.lord}" data-level="1" data-lord="${b.lord}" data-start="${b.start.getTime()}" data-years="${t.years*VYEARS[b.lord]/120}">`
-        +`<td><button type="button" class="s23-open" aria-expanded="false" title="Show the Pratyantaras">▸</button> ${G[t.lord]}–${G[b.lord]} ${t.lord}–${b.lord}${roles?" "+s23RoleChips(s23ApplicableRoles(roles[b.lord], false)):""}</td>`
+        +`<td><button type="button" class="s23-open" aria-expanded="false" title="Show the Pratyantaras">▸</button>${S23_OPEN_ALL} ${G[t.lord]}–${G[b.lord]} ${t.lord}–${b.lord}${roles?" "+s23RoleChips(s23ApplicableRoles(roles[b.lord], false)):""}</td>`
         +`<td>${_fdate(b.start)}</td><td>${_fdate(b.end)}</td></tr>`;
     }
     h+=`</tbody></table></div>`;
   }
   h+=`<p class="rnote">Vimśottarī (120-yr) system, from the Moon's nakṣatra at birth. The highlighted row/block is the period running today. `
-    +`Open a Bhukti (▸) for its nine Pratyantaras, and each of those for its Sookshmas and Prāṇas (Session 29). Dates are approximate (±) — for exact sandhi use a professional ephemeris.</p>`;
+    +`Open a Bhukti (▸) for its nine Pratyantaras, and each of those for its Sookshmas and Prāṇas (Session 29); ⇊ opens every level below a row down to Prāṇa, `
+    +`and the buttons above open or close all the tables at once. Dates are approximate (±) — for exact sandhi use a professional ephemeris.</p>`;
   el.innerHTML=h;
   el.onclick=e=>{
-    const btn=e.target.closest(".s23-open"); if(!btn) return;
-    const tr=btn.closest("tr"), level=+tr.dataset.level;
-    if(btn.getAttribute("aria-expanded")==="true"){             // close: remove every deeper row that follows this one
-      let n=tr.nextElementSibling;
-      while(n && n.classList.contains("s23-subrow") && +n.dataset.level>level){ const x=n.nextElementSibling; n.remove(); n=x; }
-      btn.setAttribute("aria-expanded","false"); btn.textContent="▸"; return;
+    const btn=e.target.closest("button"); if(!btn || !el.contains(btn)) return;
+    const blocks=[...el.querySelectorAll(".maha-block")];
+    if(btn.classList.contains("s23-open")){
+      const tr=btn.closest("tr");
+      btn.getAttribute("aria-expanded")==="true" ? s23DashaRowClose(tr) : s23DashaRowOpen(tr);
+    } else if(btn.classList.contains("s23-open-all")){
+      s23DashaOpenBelow(btn.closest("tr"));
+    } else if(btn.classList.contains("s23-maha-toggle")){
+      s23DashaShowMaha(btn.closest(".maha-block"), btn.getAttribute("aria-expanded")!=="true");
+    } else if(btn.dataset.act==="collapse"){
+      for(const b of blocks){ b.querySelectorAll("tr.s23-bhukti").forEach(s23DashaRowClose); s23DashaShowMaha(b, false); }
+    } else if(btn.dataset.depth){
+      for(const b of blocks){ s23DashaShowMaha(b, true); s23DashaToDepth(b, +btn.dataset.depth); }
+    } else if(btn.dataset.act==="today"){
+      const b=blocks.find(x=>x.classList.contains("cur")); if(!b) return;
+      s23DashaShowMaha(b, true);
+      let tr=b.querySelector("tr.s23-bhukti.now");
+      while(tr){
+        s23DashaRowOpen(tr);
+        const next=s23DashaBelow(tr).find(r=>r.classList.contains("now") && +r.dataset.level===+tr.dataset.level+1);
+        if(!next){ tr.scrollIntoView({block:"center"}); break; }
+        tr=next;
+      }
     }
-    const kids=s23SubPeriods(tr.dataset.lord, new Date(+tr.dataset.start), +tr.dataset.years), now=new Date(), name=S23_DASHA_LEVELS[level+1];
-    const rows=kids.map(k=>`<tr class="s23-subrow${k.start<=now&&now<k.end?' now':''}" data-level="${level+1}" data-lord="${k.lord}" data-start="${k.start.getTime()}" data-years="${k.years}">`
-      +`<td style="padding-left:${12+level*14}px">${level+1<4?`<button type="button" class="s23-open" aria-expanded="false" title="Show the next level">▸</button> `:""}${name}: ${G[k.lord]} ${k.lord}</td>`
-      +`<td>${_fperiod(k.start, level+1)}</td><td>${_fperiod(k.end, level+1)}</td></tr>`).join("");
-    tr.insertAdjacentHTML("afterend", rows);
-    btn.setAttribute("aria-expanded","true"); btn.textContent="▾";
   };
+}
+/* The rows of the daśā tables (data-level 1 Bhukti … 4 Prāṇa) open and close in place: ▸ one level, ⇊ every level below */
+const S23_OPEN_ALL = `<button type="button" class="s23-open-all" title="Open every level below, down to Prāṇa" aria-label="Open every level below, down to Prāṇa">⇊</button>`;
+function s23DashaBelow(tr){                       // the rows opened under this one
+  const level=+tr.dataset.level, out=[];
+  for(let n=tr.nextElementSibling; n && n.classList.contains("s23-subrow") && +n.dataset.level>level; n=n.nextElementSibling) out.push(n);
+  return out;
+}
+function s23DashaRowClose(tr){
+  s23DashaBelow(tr).forEach(n=>n.remove());
+  const btn=tr.querySelector(".s23-open"); if(btn){ btn.setAttribute("aria-expanded","false"); btn.textContent="▸"; }
+}
+function s23DashaRowOpen(tr){
+  const btn=tr.querySelector(".s23-open"); if(!btn || btn.getAttribute("aria-expanded")==="true") return;
+  const level=+tr.dataset.level, G=DASHA_GLYPH, now=new Date(), name=S23_DASHA_LEVELS[level+1];
+  const kids=s23SubPeriods(tr.dataset.lord, new Date(+tr.dataset.start), +tr.dataset.years);
+  const rows=kids.map(k=>`<tr class="s23-subrow${k.start<=now&&now<k.end?' now':''}" data-level="${level+1}" data-lord="${k.lord}" data-start="${k.start.getTime()}" data-years="${k.years}">`
+    +`<td style="padding-left:${12+level*14}px">${level+1<4?`<button type="button" class="s23-open" aria-expanded="false" title="Show the next level">▸</button>${S23_OPEN_ALL} `:""}${name}: ${G[k.lord]} ${k.lord}</td>`
+    +`<td>${_fperiod(k.start, level+1)}</td><td>${_fperiod(k.end, level+1)}</td></tr>`).join("");
+  tr.insertAdjacentHTML("afterend", rows);
+  btn.setAttribute("aria-expanded","true"); btn.textContent="▾";
+}
+function s23DashaOpenBelow(tr){                   // down to Prāṇa: 819 rows under a Bhukti
+  s23DashaRowOpen(tr);
+  for(let level=+tr.dataset.level+1; level<4; level++)
+    s23DashaBelow(tr).filter(r=>+r.dataset.level===level).forEach(s23DashaRowOpen);
+}
+function s23DashaToDepth(block, depth){           // exactly down to level `depth` (1 Bhukti, 2 Pratyantara, 3 Sookshma)
+  block.querySelectorAll(`tr[data-level="${depth}"]`).forEach(s23DashaRowClose);
+  for(let level=1; level<depth; level++) block.querySelectorAll(`tr[data-level="${level}"]`).forEach(s23DashaRowOpen);
+}
+function s23DashaShowMaha(block, show){
+  block.querySelector("table").hidden=!show;
+  const b=block.querySelector(".s23-maha-toggle"); b.setAttribute("aria-expanded", String(show)); b.textContent=show?"▾":"▸";
 }
 
 function renderTransitPane(natalSid, natalMoonR, lagnaN){

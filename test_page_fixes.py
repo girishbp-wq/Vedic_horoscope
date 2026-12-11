@@ -1727,6 +1727,132 @@ SIMHA_SID = {"Sun": 11.80, "Moon": 346.91, "Mars": 27.21, "Mercury": 12.31, "Jup
 
 
 @needs_browser
+class DashaExpandCollapse(unittest.TestCase):
+    """The Vimśottarī tables open and close at every level (request of 11 Dec 2026): a toolbar that opens every
+    Mahādaśā down to the Bhuktis, Pratyantaras or Sookshmas, or opens the running path down to today's Prāṇa, or
+    collapses everything; a toggle on each Mahādaśā; a button on each row that opens every level below it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-05-15', '06:30');
+            await pickCity('Bengaluru');
+            await generate();
+            await page.evaluate(() => renderDashaPane(buildDasha(253.6103, '1982-06-08', '12:00:00'), null));
+            const S = '#s23-dasha-tables';
+            const click = sel => page.evaluate(sel => document.querySelector(sel).click(), sel);   // the section may be folded
+            const state = () => page.evaluate(S => {
+              const n = l => document.querySelectorAll(`${S} tr[data-level="${l}"]`).length;
+              const blocks = [...document.querySelectorAll(`${S} .maha-block`)];
+              return {l1: n(1), l2: n(2), l3: n(3), l4: n(4),
+                      hidden: blocks.filter(b => b.querySelector('table').hidden).length,
+                      toggles: blocks.map(b => b.querySelector('.s23-maha-toggle').getAttribute('aria-expanded'))};
+            }, S);
+            const out = {};
+            out.tools = await page.evaluate(() => {
+              const t = document.getElementById('s23-dasha-tools');
+              return t ? {text: t.textContent, buttons: [...t.querySelectorAll('button')].map(b => b.textContent.trim())} : null;
+            });
+            out.start = await state();
+            await click('#s23-dasha-tools [data-act="collapse"]');
+            out.collapsed = await state();
+            await click('#s23-dasha-tools [data-depth="1"]');
+            out.bhukti = await state();
+            await click('#s23-dasha-tools [data-depth="2"]');
+            out.pratyantara = await state();
+            await click('#s23-dasha-tools [data-depth="3"]');
+            out.sookshma = await state();
+            out.allOpenMarked = await page.evaluate(S => [...document.querySelectorAll(`${S} tr[data-level="2"] .s23-open`)]
+              .every(b => b.getAttribute('aria-expanded') === 'true'), S);
+            await click('#s23-dasha-tools [data-act="collapse"]');
+            out.collapsedAgain = await state();
+            await click(`${S} .maha-block .s23-maha-toggle`);
+            out.oneOpen = await state();
+            await click(`${S} .maha-block .s23-maha-toggle`);
+            out.oneClosed = await state();
+            await click('#s23-dasha-tools [data-depth="1"]');
+            await click(`${S} tr.s23-bhukti .s23-open-all`);
+            out.branch = await state();
+            out.prana = await page.evaluate(S => {
+              const rows = [...document.querySelectorAll(`${S} tr[data-level="4"]`)];
+              return {buttons: rows.filter(r => r.querySelector('button')).length, first: rows[0].cells[0].textContent,
+                      bhuktiOpen: document.querySelector(`${S} tr.s23-bhukti .s23-open`).getAttribute('aria-expanded')};
+            }, S);
+            out.noAllOnPrana = await page.evaluate(S => document.querySelectorAll(`${S} tr[data-level="4"] .s23-open-all`).length, S);
+            await click(`${S} tr.s23-bhukti .s23-open`);
+            out.branchClosed = await state();
+            await click('#s23-dasha-tools [data-act="collapse"]');
+            await click('#s23-dasha-tools [data-act="today"]');
+            out.today = await state();
+            out.todayPath = await page.evaluate(S => {
+              const D = buildDasha(253.6103, '1982-06-08', '12:00:00'), chain = s23DashaChain(D, new Date());
+              const now = [1, 2, 3, 4].map(l => {
+                const r = [...document.querySelectorAll(`${S} tr.now[data-level="${l}"]`)];
+                return r.length === 1 ? r[0].dataset.lord : r.length;
+              });
+              const open = [...document.querySelectorAll(`${S} .maha-block`)].filter(b => !b.querySelector('table').hidden);
+              return {now, chain: chain.slice(1).map(c => c.lord), open: open.map(b => b.dataset.maha), cur: chain[0].lord};
+            }, S);
+            await page.setViewportSize({width: 390, height: 800});
+            out.width = await page.evaluate(() => document.documentElement.scrollWidth);
+            await page.emulateMedia({media: 'print'});
+            out.print = await page.evaluate(() => getComputedStyle(document.getElementById('s23-dasha-tools')).display);
+            return out;
+        """, clock="2026-12-11T12:00:00+05:30")
+
+    def test_toolbar(self):
+        t = self.r["tools"]
+        self.assertIsNotNone(t)
+        self.assertEqual(t["buttons"], ["Open to today", "Bhukti", "Pratyantara", "Sookshma", "Collapse all"])
+        self.assertIn("Expand all to", t["text"])
+
+    def test_starts_as_before(self):
+        s = self.r["start"]
+        self.assertEqual((s["l1"], s["l2"], s["hidden"]), (81, 0, 0))
+        self.assertEqual(set(s["toggles"]), {"true"})
+
+    def test_collapse_all_leaves_the_mahadashas(self):
+        for key in ("collapsed", "collapsedAgain"):
+            s = self.r[key]
+            self.assertEqual((s["hidden"], s["l2"], s["l3"], s["l4"]), (9, 0, 0, 0), key)
+            self.assertEqual(set(s["toggles"]), {"false"}, key)
+
+    def test_expand_all_to_each_level(self):
+        b, p, s = self.r["bhukti"], self.r["pratyantara"], self.r["sookshma"]
+        self.assertEqual((b["hidden"], b["l2"]), (0, 0))
+        self.assertEqual(set(b["toggles"]), {"true"})
+        self.assertEqual((p["l2"], p["l3"]), (729, 0))
+        self.assertEqual((s["l2"], s["l3"], s["l4"]), (729, 6561, 0))
+        self.assertTrue(self.r["allOpenMarked"])
+
+    def test_a_mahadasha_toggle(self):
+        one, closed = self.r["oneOpen"], self.r["oneClosed"]
+        self.assertEqual(one["hidden"], 8)
+        self.assertEqual(one["toggles"][0], "true")
+        self.assertEqual(closed["hidden"], 9)
+
+    def test_open_every_level_below_a_bhukti(self):
+        b = self.r["branch"]
+        self.assertEqual((b["l2"], b["l3"], b["l4"]), (9, 81, 729))
+        self.assertEqual(self.r["prana"]["buttons"], 0)
+        self.assertEqual(self.r["noAllOnPrana"], 0)
+        self.assertTrue(self.r["prana"]["first"].startswith("Prāṇa:"), self.r["prana"]["first"])
+        self.assertEqual(self.r["prana"]["bhuktiOpen"], "true")
+        c = self.r["branchClosed"]
+        self.assertEqual((c["l2"], c["l3"], c["l4"]), (0, 0, 0))
+
+    def test_open_to_today(self):
+        s, path = self.r["today"], self.r["todayPath"]
+        self.assertEqual((s["l2"], s["l3"], s["l4"]), (9, 9, 9))
+        self.assertEqual(path["now"], path["chain"])
+        self.assertEqual(path["open"], [path["cur"]])
+
+    def test_phone_and_print(self):
+        self.assertLessEqual(self.r["width"], 390)
+        self.assertEqual(self.r["print"], "none")
+
+
+@needs_browser
 class BhavaView(unittest.TestCase):
     """The Prediction read bhāva by bhāva (spec 2026-10-13): the default view, its panels, links, phone and print."""
 
