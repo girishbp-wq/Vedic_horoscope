@@ -1429,6 +1429,60 @@ class DeeperDasha(unittest.TestCase):
             self.assertEqual(br.dasha_chain(RULES, br.vimshottari(RULES, moon, birth, now), now), [])
 
 
+class DashaTree(unittest.TestCase):
+    """Every period at every level, in reading order (request of 11 Dec 2026: the page's daśā tables open to all levels;
+    the Excel S23_DashaTree_Calc lists the same rows down to Sookshma)."""
+    BIRTH, MOON = _dt.datetime(1990, 5, 15, 1, 0), 123.4
+
+    @classmethod
+    def setUpClass(cls):
+        cls.v = br.vimshottari(RULES, cls.MOON, cls.BIRTH, cls.BIRTH)
+        cls.full = br.dasha_tree(RULES, cls.v, 5)
+
+    def test_row_counts_per_depth(self):
+        self.assertEqual([len(br.dasha_tree(RULES, self.v, d)) for d in (1, 2, 3, 4)], [9, 90, 819, 7380])
+        self.assertEqual(len(self.full), 9 + 81 + 729 + 6561 + 59049)
+        self.assertEqual(len(br.dasha_tree(RULES, self.v)), 7380)                    # down to Sookshma by default
+
+    def test_reading_order_and_children(self):
+        rows = self.full
+        for i, r in enumerate(rows):
+            self.assertEqual(r["name"], br.DASHA_LEVELS[r["level"]])
+            self.assertEqual(len(r["path"]), r["level"] + 1)
+            self.assertEqual(r["path"][-1], r["lord"])
+            if r["level"] == 4:
+                continue
+            kids, j = [], i + 1
+            while j < len(rows) and rows[j]["level"] > r["level"]:
+                if rows[j]["level"] == r["level"] + 1:
+                    kids.append(rows[j])
+                j += 1
+            self.assertEqual(len(kids), 9, i)
+            self.assertEqual((kids[0]["lord"], kids[0]["start"]), (r["lord"], r["start"]), i)
+            self.assertLess(abs((kids[-1]["end"] - r["end"]).total_seconds()), 0.001, i)
+            for a, b in zip(kids, kids[1:]):
+                self.assertEqual(a["end"], b["start"], i)
+            for k in kids:
+                self.assertEqual(k["path"][:-1], r["path"], i)
+
+    def test_same_periods_as_the_timeline_and_the_chain(self):
+        rows = self.full
+        mahas = [r for r in rows if r["level"] == 0]
+        self.assertEqual([(m["lord"], m["start"], m["end"]) for m in mahas],
+                         [(t["lord"], t["start"], t["end"]) for t in self.v["timeline"]])
+        bhuktis = [r for r in rows if r["level"] == 1]
+        self.assertEqual([(b["lord"], b["start"], b["end"]) for b in bhuktis],
+                         [(b["lord"], b["start"], b["end"]) for t in self.v["timeline"] for b in t["bhuktis"]])
+        by_path = {tuple(r["path"]): r for r in rows}
+        rnd = _random.Random(11)
+        for _ in range(25):
+            now = self.v["span_start"] + _dt.timedelta(days=rnd.uniform(0, 120 * 365.25))
+            chain = br.dasha_chain(RULES, br.vimshottari(RULES, self.MOON, self.BIRTH, now), now)
+            for k, c in enumerate(chain):
+                r = by_path[tuple(x["lord"] for x in chain[:k + 1])]
+                self.assertEqual((r["start"], r["end"]), (c["start"], c["end"]), (now, k))
+
+
 # ---------------------------------------------------------------- her dignity sentences (spec 2026-10-13)
 PROBE_M1 = {"Sun": 9, "Moon": 8, "Mars": 11, "Mercury": 9, "Jupiter": 4, "Venus": 3, "Saturn": 3, "Rahu": 11, "Ketu": 5}
 PROBE_M2 = {"Sun": 9, "Moon": 6, "Mars": 11, "Mercury": 9, "Jupiter": 7, "Venus": 1, "Saturn": 2, "Rahu": 2, "Ketu": 8}

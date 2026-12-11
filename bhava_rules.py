@@ -681,6 +681,30 @@ def sub_periods(rules, lord, start, years):
     return out
 
 
+def dasha_tree(rules, dasha, depth=4):
+    """Every period down to `depth` levels (1 Mahādaśā … 5 Prāṇa), in reading order: each Mahādaśā, then its first
+    Bhukti, that Bhukti's Pratyantaras (each followed by its own periods), the next Bhukti, … The rows are
+    {level, name, lord, path, start, end, years}; `path` is the lords from the Mahādaśā down. The Mahādaśās and
+    Bhuktis are the timeline's, the deeper periods sub_periods(). Down to Sookshma by default (7,380 rows, as
+    S23_DashaTree_Calc); Prāṇa for all 120 years adds 59,049."""
+    ys, out = rules["reference"]["VYEARS"], []
+
+    def walk(lord, start, end, years, level, path):
+        out.append({"level": level, "name": DASHA_LEVELS[level], "lord": lord, "path": path,
+                    "start": start, "end": end, "years": years})
+        if level + 1 < depth:
+            for k in sub_periods(rules, lord, start, years):
+                walk(k["lord"], k["start"], k["end"], k["years"], level + 1, path + [k["lord"]])
+
+    for t in dasha["timeline"]:
+        out.append({"level": 0, "name": DASHA_LEVELS[0], "lord": t["lord"], "path": [t["lord"]],
+                    "start": t["start"], "end": t["end"], "years": t["years"]})
+        if depth > 1:
+            for b in t["bhuktis"]:
+                walk(b["lord"], b["start"], b["end"], t["years"] * ys[b["lord"]] / 120, 1, [t["lord"], b["lord"]])
+    return out
+
+
 def dasha_chain(rules, dasha, now):
     """The running Mahādaśā, Bhukti, Pratyantara, Sookshma and Prāṇa: [{level, lord, start, end}]; [] outside the span."""
     m = next((t for t in dasha["timeline"] if t["start"] <= now < t["end"]), None)

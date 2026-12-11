@@ -20,6 +20,8 @@ Calculator sheets (all formulas — change the signs on S23_Chart and everything
   S23_Roles_Calc    Maraka / Badhaka / Dusthana / Trishadaya roles of the nine grahas
   S23_Dasha_Calc    Vimśottarī: nine Mahādaśās and 81 Bhuktis from the Moon's longitude, the running pair, and
                     (Session 29) the running Pratyantara, Sookshma and Prāṇa with the nine periods inside each level
+  S23_DashaTree_Calc every Mahādaśā, Bhukti, Pratyantara and Sookshma (7,380 rows), grouped so that Excel's outline
+                    buttons 1 2 3 4 and + / − open and close the levels, as the page's daśā tables (11 Dec 2026)
   S23_Predict_Calc  graha + bhāva: house, nature, the cell text, dignity, digbala, classes and class-rule texts,
                     the Session 26 lines, the 12th-house line and the conditional readings (with "active now");
                     Sessions 28-29: strength (strong / weak / mixed / depends) and why, the degree stage and age note,
@@ -49,7 +51,9 @@ import tempfile
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter as L
+from openpyxl.formatting.rule import FormulaRule
 from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.properties import Outline
 
 import build_session23 as b23
 import bhava_rules as br
@@ -57,7 +61,7 @@ import bhava_rules as br
 ROOT = pathlib.Path(__file__).resolve().parent
 PREFIX = b23.PREFIX
 JSON_PATH = ROOT / "session23_rules.json"
-CALC_NAMES = ["Chart", "Classes_Calc", "Roles_Calc", "Dasha_Calc", "Predict_Calc", "LifeArea_Calc", "Bhava_Calc", "Yoga_Calc",
+CALC_NAMES = ["Chart", "Classes_Calc", "Roles_Calc", "Dasha_Calc", "DashaTree_Calc", "Predict_Calc", "LifeArea_Calc", "Bhava_Calc", "Yoga_Calc",
               "Ref_Calc"]
 CALC_SHEETS = [PREFIX + n for n in CALC_NAMES]
 
@@ -80,6 +84,8 @@ DASHA_ROW0, DASHA_CUR_ROW = 24, 8            # Dasha_Calc: 81 Bhukti rows; runni
 DASHA_CHAIN_ROW0 = 108                       # Dasha_Calc: running Mahādaśā … Prāṇa (level, lord, start, end, years)
 DASHA_PRAT_ROW0 = 116                        # Dasha_Calc: the 9 Pratyantaras of the running Bhukti (then the Sookshmas
 DASHA_SUB_STEP = 12                          #   of the running Pratyantara and the Prāṇas of the running Sookshma, 12 rows apart)
+TREE_ROW0 = 4                                # DashaTree_Calc: bhava_rules.dasha_tree(…, 4) from this row (header row 3)
+TREE_COLS = dict(level=1, lord=2, path=3, start=4, end=5, years=6, now=7)
 PREDICT_ROW0 = 3                             # Predict_Calc (header row 2); 9 planets
 PREDICT_COLS = dict(planet=1, house=2, nature=3, status=4, points=5, dignity=6, dignity_line=7,
                     digbala_line=8, classes=9, class_texts=10, extra=11,
@@ -385,8 +391,11 @@ def _roles_sheet(ws):
 
 
 # ---- Dasha_Calc ---------------------------------------------------------------------------------
+VO_RANGE, VY_RANGE = "S23_Ref_Calc!$AG$3:$AG$11", "S23_Ref_Calc!$AH$3:$AH$11"   # the daśā order and its years
+
+
 def _dasha_sheet(ws):
-    vo, vy, nk = "S23_Ref_Calc!$AG$3:$AG$11", "S23_Ref_Calc!$AH$3:$AH$11", "S23_Ref_Calc!$AK$3:$AK$29"
+    vo, vy, nk = VO_RANGE, VY_RANGE, "S23_Ref_Calc!$AK$3:$AK$29"
     ws["A1"] = "Vimśottarī daśā from the Moon's birth-star (365.25-day years, as on the page)"
     ws["A1"].font = Font(bold=True, color="6B1D2B")
     rows = [(2, "Moon longitude (°)", f"=S23_Chart!{MOON_LON_CELL}"),
@@ -481,6 +490,75 @@ def _dasha_chain(ws, vo, vy, last):
     for r in range(c0, c0 + 5):
         for c in (3, 4):
             ws.cell(row=r, column=c).number_format = DATE_FMT
+
+
+# ---- DashaTree_Calc -----------------------------------------------------------------------------
+def _dasha_tree_sheet(ws):
+    """Every period down to Sookshma in reading order, as bhava_rules.dasha_tree(…, 4): the Mahādaśās and Bhuktis
+    from S23_Dasha_Calc, the deeper periods as sub_periods() (the ninth ends where its parent ends). Each level is an
+    Excel outline level under its parent, the parent row above its periods, so the outline buttons 1 2 3 4 open every
+    period to that level and + / − one period; the file opens at the Bhuktis, like the page."""
+    vo, vy, c = VO_RANGE, VY_RANGE, TREE_COLS
+    B, C, D, E, F, G = (L(c[k]) for k in ("lord", "path", "start", "end", "years", "now"))
+    dc, now = PREFIX + "Dasha_Calc", f"S23_Chart!{NOW_CELL}"
+    ws["A1"] = "Vimśottarī daśā: every Mahādaśā, Bhukti, Pratyantara and Sookshma (365.25-day years, as on the page)"
+    ws["A1"].font = Font(bold=True, color="6B1D2B")
+    ws["A2"] = ("Open and close the levels with the outline buttons 1 2 3 4 at the top left (1 the Mahādaśās, 2 with "
+                "their Bhuktis, 3 with the Pratyantaras, 4 with the Sookshmas), or with + and − beside a row. The Prāṇas "
+                "of the running Sookshma are on S23_Dasha_Calc; on the page, ⇊ opens any row down to Prāṇa.")
+    _head(ws, TREE_ROW0 - 1, ["Level", "Lord", "Mahādaśā – Bhukti – Pratyantara – Sookshma", "Starts", "Ends", "Years",
+                              "Running now"])
+    nxt = [TREE_ROW0]
+
+    def row(level, lord, start, end, years, path):
+        r = nxt[0]
+        nxt[0] += 1
+        ws.cell(row=r, column=c["level"], value=br.DASHA_LEVELS[level])
+        cell = ws.cell(row=r, column=c["lord"], value=lord)
+        cell.alignment = Alignment(indent=2 * level)
+        if level == 0:
+            cell.font = Font(bold=True)
+        ws.cell(row=r, column=c["path"], value=path)
+        for k, v in (("start", start), ("end", end)):
+            ws.cell(row=r, column=c[k], value=v).number_format = DATE_FMT
+        ws.cell(row=r, column=c["years"], value=years)
+        ws.cell(row=r, column=c["now"], value=f'=IF(AND({D}{r}<={now},{now}<{E}{r}),"◀ now","")')
+        dim = ws.row_dimensions[r]
+        if level:
+            dim.outlineLevel = level
+        dim.hidden = level >= 2                      # opens at the Bhuktis
+        dim.collapsed = level in (1, 2)              # their periods are folded under them
+        return r
+
+    def kids(p, level):                              # the nine periods inside row p, each followed by its own
+        prev = None
+        for j in range(9):
+            r = nxt[0]
+            row(level, f"=INDEX({vo},MOD(MATCH({B}{p},{vo},0)-1+{j},9)+1)",
+                f"={D}{p}" if j == 0 else f"={E}{prev}",
+                f"={D}{r}+{F}{r}*365.25" if j < 8 else f"={D}{p}+{F}{p}*365.25",
+                f"={F}{p}*INDEX({vy},MATCH({B}{r},{vo},0))/120", f'={C}{p}&" – "&{B}{r}')
+            if level < 3:
+                kids(r, level + 1)
+            prev = r
+
+    for i in range(9):
+        m = 13 + i
+        p = nxt[0]
+        row(0, f"={dc}!$B${m}", f"={dc}!$D${m}", f"={dc}!$E${m}", f"={dc}!$C${m}", f"={B}{p}")
+        for j in range(9):
+            k, r = DASHA_ROW0 + 9 * i + j, nxt[0]
+            row(1, f"={dc}!$D${k}", f"={dc}!$E${k}", f"={dc}!$F${k}",
+                f"={F}{p}*INDEX({vy},MATCH({B}{r},{vo},0))/120", f'={C}{p}&" – "&{B}{r}')
+            kids(r, 2)
+    last = nxt[0] - 1
+    ws.conditional_formatting.add(f"A{TREE_ROW0}:{G}{last}",
+                                  FormulaRule(formula=[f'${G}{TREE_ROW0}<>""'], fill=PatternFill("solid", fgColor="FFF4D6")))
+    ws.sheet_properties.outlinePr = Outline(summaryBelow=False, summaryRight=True)
+    ws.sheet_format.outlineLevelRow = 3
+    ws.freeze_panes = f"A{TREE_ROW0}"
+    for col, w in (("level", 14), ("lord", 16), ("path", 46), ("start", 18), ("end", 18), ("years", 12), ("now", 12)):
+        ws.column_dimensions[L(c[col])].width = w
 
 
 # ---- Predict_Calc -------------------------------------------------------------------------------
@@ -2149,6 +2227,7 @@ def build_calc_sheets(wb, rules):
     _classes_sheet(sheets["Classes_Calc"], rules)
     _roles_sheet(sheets["Roles_Calc"])
     _dasha_sheet(sheets["Dasha_Calc"])
+    _dasha_tree_sheet(sheets["DashaTree_Calc"])
     _predict_sheet(sheets["Predict_Calc"], rules)
     _life_area_sheet(sheets["LifeArea_Calc"], rules)
     _bhava_sheet(sheets["Bhava_Calc"], rules)

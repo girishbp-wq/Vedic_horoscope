@@ -1820,6 +1820,58 @@ class ExcelDasha(unittest.TestCase):
         a = self.books[0][mx.PREFIX + "Dasha_Calc"]
         self.assertEqual([a.cell(row=mx.DASHA_CHAIN_ROW0 + j, column=2).value for j in range(2)], ["Mars", "Moon"])
 
+    def test_tree_equals_python(self):
+        """S23_DashaTree_Calc (11 Dec 2026): every Mahādaśā, Bhukti, Pratyantara and Sookshma equals
+        bhava_rules.dasha_tree, and the rows marked running are the running chain down to Sookshma."""
+        mx, cols = self.mx, self.mx.TREE_COLS
+        for i, ((c, now), wb) in enumerate(zip(self.cases, self.books)):
+            ws = wb[mx.PREFIX + "DashaTree_Calc"]
+            d = br.vimshottari(RULES, c["signs"]["Moon"] * 30 + c["degs"]["Moon"], c["birth"], now)
+            tree = br.dasha_tree(RULES, d, 4)
+            self.assertEqual(ws.max_row, mx.TREE_ROW0 + len(tree) - 1, i)
+            marked = []
+            for k, t in enumerate(tree):
+                r = mx.TREE_ROW0 + k
+                where = (i, r, t["path"])
+                self.assertEqual(ws.cell(row=r, column=cols["level"]).value, t["name"], where)
+                self.assertEqual(ws.cell(row=r, column=cols["lord"]).value, t["lord"], where)
+                self.assertEqual(ws.cell(row=r, column=cols["path"]).value, " – ".join(t["path"]), where)
+                self.assertClose(ws.cell(row=r, column=cols["start"]).value, t["start"], where)
+                self.assertClose(ws.cell(row=r, column=cols["end"]).value, t["end"], where)
+                self.assertAlmostEqual(ws.cell(row=r, column=cols["years"]).value, t["years"], places=9, msg=where)
+                if ws.cell(row=r, column=cols["now"]).value:
+                    marked.append(t["path"])
+            chain = [x["lord"] for x in br.dasha_chain(RULES, d, now)]
+            self.assertEqual(marked, [chain[:k + 1] for k in range(4)] if chain else [], i)
+
+
+class ExcelDashaTreeLayout(unittest.TestCase):
+    """S23_DashaTree_Calc opens and closes like the page (11 Dec 2026): Excel row outline levels 1-3 under each
+    Mahādaśā, the summary row above its periods, the Mahādaśās and Bhuktis showing at first."""
+
+    def test_outline(self):
+        import tempfile
+        import make_session23_xlsx as mx
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp, "b.xlsx")
+            mx.build_workbook(path)
+            ws = openpyxl.load_workbook(path)[mx.PREFIX + "DashaTree_Calc"]
+        self.assertIn(mx.PREFIX + "DashaTree_Calc", mx.CALC_SHEETS)
+        d = br.vimshottari(RULES, 123.4, _dt.datetime(1990, 5, 15, 1), _dt.datetime(1990, 5, 15, 1))
+        tree = br.dasha_tree(RULES, d, 4)
+        self.assertEqual(len(tree), 7380)
+        levels = [ws.row_dimensions[mx.TREE_ROW0 + k].outlineLevel or 0 for k in range(len(tree))]
+        self.assertEqual(levels, [t["level"] for t in tree])
+        hidden = [bool(ws.row_dimensions[mx.TREE_ROW0 + k].hidden) for k in range(len(tree))]
+        self.assertEqual(hidden, [t["level"] >= 2 for t in tree])
+        self.assertFalse(ws.sheet_properties.outlinePr.summaryBelow)
+        self.assertEqual(ws.sheet_format.outlineLevelRow, 3)
+        self.assertEqual([ws.cell(row=mx.TREE_ROW0 - 1, column=c).value for c in sorted(mx.TREE_COLS.values())],
+                         ["Level", "Lord", "Mahādaśā – Bhukti – Pratyantara – Sookshma", "Starts", "Ends", "Years",
+                          "Running now"])
+        self.assertIn("1 2 3 4", ws["A2"].value)
+        self.assertEqual(ws.freeze_panes, f"A{mx.TREE_ROW0}")
+
 
 def yoga_charts():
     """Charts for the Excel yoga checks: her examples (S29 p.30 Mahā Bhāgya, a man by day and a woman by night), the
