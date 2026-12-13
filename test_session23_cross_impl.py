@@ -840,6 +840,12 @@ const EXTRACT = () => {
     blocks: $('#s23-dasha-body .maha-block').map(b => ({maha: b.dataset.maha, headRoles: $('.maha-head .s23-role', b).map(c => c.dataset.role),
               rows: $('tbody tr[data-bhukti]', b).map(tr => ({bhukti: tr.dataset.bhukti, now: tr.classList.contains('now'),
                                                               roles: $('.s23-role', tr).map(c => c.dataset.role)}))})),
+    tara: $('#s23-tara tbody tr[data-count]').map(tr => ({count: +tr.dataset.count, tara: tr.dataset.tara, nakshatra: tr.dataset.nak,
+              lord: tr.dataset.lord, start: +tr.dataset.start, end: +tr.dataset.end, cells: $('td', tr).map(td => norm(td.innerText))})),
+    taraPeriods: $('#s23-tara-periods tbody tr[data-maha]').map(tr => ({maha: tr.dataset.maha, bhukti: tr.dataset.bhukti, tara: tr.dataset.tara,
+              both: tr.dataset.both === 'yes', bothClass: tr.classList.contains('both'), start: +tr.dataset.start, end: +tr.dataset.end})),
+    taraChips: $('#s23-dasha-body .maha-block').map(b => ({head: $('.maha-head .s23-tara', b).map(c => c.dataset.tara),
+              rows: $('tbody tr[data-bhukti]', b).map(tr => $('.s23-tara', tr).map(c => c.dataset.tara))})),
     text: body.innerText,
   };
 };
@@ -1000,6 +1006,47 @@ class BrowserDasha(unittest.TestCase):
                     self.assertEqual(r["roles"], br._applicable_roles(roles[r["bhukti"]], False))
             current = [(b["maha"], r["bhukti"]) for b in d["blocks"] for r in b["rows"] if r["now"]]
             self.assertEqual(current, [(dasha["cur_maha"]["lord"], dasha["cur_bhukti"]["lord"])])
+
+    def test_troublesome_stars_equal_python(self):
+        # request of 13 Dec 2026: the 3rd, 5th and 7th stars from the birth star and the Mahādaśās of their lords
+        for d in self.out["charts"]:
+            lg, signs, dasha, roles = self.python_dasha(d)
+            want = br.tara_lords(RULES, dasha["nak_index"])
+            self.assertEqual([(g["count"], g["tara"], g["nakshatra"], g["lord"]) for g in d["tara"]],
+                             [(w["count"], w["tara"], w["nakshatra"], w["lord"]) for w in want])
+            for g, k in zip(d["tara"], (2, 4, 6)):                 # always the 3rd, 5th and 7th Mahādaśās
+                t = dasha["timeline"][k]
+                self.assertEqual(t["lord"], g["lord"])
+                self.assertAlmostEqual(g["start"], _ms_naive(t["start"]), delta=1000)
+                self.assertAlmostEqual(g["end"], _ms_naive(t["end"]), delta=1000)
+            for g, w in zip(d["tara"], want):
+                self.assertIn(w["meaning"], g["cells"][2])
+
+    def test_troublesome_bhuktis_equal_python(self):
+        for d in self.out["charts"]:
+            lg, signs, dasha, roles = self.python_dasha(d)
+            want = br.tara_periods(RULES, dasha, self.now, 30)
+            self.assertTrue(want)
+            self.assertEqual([(g["maha"], g["bhukti"], g["tara"], g["both"], g["bothClass"]) for g in d["taraPeriods"]],
+                             [(w["maha"], w["bhukti"], w["tara"], w["both"], w["both"]) for w in want])
+            for g, w in zip(d["taraPeriods"], want):
+                self.assertAlmostEqual(g["start"], _ms_naive(w["start"]), delta=1000)
+                self.assertAlmostEqual(g["end"], _ms_naive(w["end"]), delta=1000)
+
+    def test_troublesome_chips_in_the_tables(self):
+        for d in self.out["charts"]:
+            lg, signs, dasha, roles = self.python_dasha(d)
+            tara = {t["lord"]: t["tara"] for t in br.tara_lords(RULES, dasha["nak_index"])}
+            chip = lambda lord: [tara[lord]] if lord in tara else []
+            self.assertEqual([b["head"] for b in d["taraChips"]], [chip(t["lord"]) for t in dasha["timeline"]])
+            self.assertEqual([b["rows"] for b in d["taraChips"]],
+                             [[chip(x["lord"]) for x in t["bhuktis"]] for t in dasha["timeline"]])
+
+    def test_troublesome_section_needs_no_lagna(self):
+        self.assertIn("Troublesome daśās", self.out["noLagna"])
+        self.assertIn("Troublesome Bhuktis", self.out["noLagna"])
+        for d in self.out["charts"]:
+            self.assertIn("counted as 1", d["text"])
 
     def test_indicative_wording_present(self):
         for d in self.out["charts"]:
@@ -1819,6 +1866,32 @@ class ExcelDasha(unittest.TestCase):
         self.assertEqual(ran, 4)
         a = self.books[0][mx.PREFIX + "Dasha_Calc"]
         self.assertEqual([a.cell(row=mx.DASHA_CHAIN_ROW0 + j, column=2).value for j in range(2)], ["Mars", "Moon"])
+
+    def test_troublesome_stars_equal_python(self):
+        # request of 13 Dec 2026: the 3rd, 5th and 7th stars from the birth star, their lords, and the Mahādaśās and
+        # Bhuktis those lords rule (bhava_rules.tara_lords)
+        mx = self.mx
+        for i, ((c, now), wb) in enumerate(zip(self.cases, self.books)):
+            ws = wb[mx.PREFIX + "Dasha_Calc"]
+            d = br.vimshottari(RULES, c["signs"]["Moon"] * 30 + c["degs"]["Moon"], c["birth"], now)
+            want = br.tara_lords(RULES, d["nak_index"])
+            r0, c0 = mx.DASHA_TARA_ROW0, mx.DASHA_TARA_COL0
+            self.assertEqual([ws.cell(row=r0 - 1, column=c0 + j).value for j in range(4)],
+                             ["Troublesome tārā", "Star from the birth star", "Nakṣatra", "Lord"])
+            self.assertEqual([tuple(ws.cell(row=r0 + k, column=c0 + j).value for j in range(4)) for k in range(3)],
+                             [(w["tara"], w["count"], w["nakshatra"], w["lord"]) for w in want], i)
+            tara = {w["lord"]: w["tara"] for w in want}
+            self.assertEqual(ws.cell(row=12, column=mx.DASHA_MAHA_TARA_COL).value, "Troublesome star")
+            self.assertEqual([ws.cell(row=13 + k, column=mx.DASHA_MAHA_TARA_COL).value or "" for k in range(9)],
+                             [tara.get(t["lord"], "") for t in d["timeline"]], i)
+            rows = [(t["lord"], b["lord"]) for t in d["timeline"] for b in t["bhuktis"]]
+            col = mx.DASHA_BHUKTI_TARA_COL
+            self.assertEqual([ws.cell(row=mx.DASHA_ROW0 - 1, column=col + j).value for j in range(2)],
+                             ["Bhukti lord's troublesome star", "Both troublesome?"])
+            self.assertEqual([ws.cell(row=mx.DASHA_ROW0 + k, column=col).value or "" for k in range(81)],
+                             [tara.get(b, "") for m, b in rows], i)
+            self.assertEqual([ws.cell(row=mx.DASHA_ROW0 + k, column=col + 1).value for k in range(81)],
+                             [int(m in tara and b in tara) for m, b in rows], i)
 
     def test_tree_equals_python(self):
         """S23_DashaTree_Calc (11 Dec 2026): every Mahādaśā, Bhukti, Pratyantara and Sookshma equals

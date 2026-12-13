@@ -2193,3 +2193,46 @@ class Yogas(unittest.TestCase):
     def test_context_carries_birth_by_day(self):
         self.assertIsNone(br.context(0, {})["day_birth"])
         self.assertIs(br.context(0, {}, day_birth=True)["day_birth"], True)
+
+
+class TroublesomeDashas(unittest.TestCase):
+    """The troublesome daśās (request of 13 Dec 2026): counting the birth star as 1, the 3rd (Vipat), 5th (Pratyak) and
+    7th (Vadha) stars; the native struggles in the daśās of their lords. Counted as the page's Tārā Bala."""
+    BIRTH, MOON = _dt.datetime(1990, 5, 15, 1, 0), 123.4            # Magha (10th star), lord Ketu
+
+    def test_three_stars_and_lords(self):
+        t = br.tara_lords(RULES, 10)
+        self.assertEqual([(x["count"], x["tara"], x["meaning"], x["nakshatra"], x["lord"]) for x in t],
+                         [(3, "Vipat", "danger", "Uttara Phalguni", "Sun"),
+                          (5, "Pratyak", "obstacles", "Chitra", "Mars"),
+                          (7, "Vadha", "destruction", "Vishakha", "Jupiter")])
+
+    def test_counting_wraps_past_revati(self):
+        self.assertEqual([(x["nakshatra"], x["lord"]) for x in br.tara_lords(RULES, 27)],
+                         [("Bharani", "Venus"), ("Rohini", "Moon"), ("Ardra", "Rahu")])
+        self.assertEqual([(x["nakshatra"], x["lord"]) for x in br.tara_lords(RULES, 26)],
+                         [("Ashwini", "Ketu"), ("Krittika", "Sun"), ("Mrigashira", "Mars")])
+
+    def test_lords_are_the_3rd_5th_and_7th_mahadashas(self):
+        for i in range(27):
+            v = br.vimshottari(RULES, i * 360 / 27 + 1, self.BIRTH, self.BIRTH)
+            self.assertEqual(v["nak_index"], i + 1)
+            self.assertEqual([x["lord"] for x in br.tara_lords(RULES, v["nak_index"])],
+                             [v["timeline"][k]["lord"] for k in (2, 4, 6)], i)
+
+    def test_bhuktis_of_those_lords_in_the_window(self):
+        v = br.vimshottari(RULES, self.MOON, self.BIRTH, self.BIRTH)
+        now = _dt.datetime(2026, 12, 13)
+        got = br.tara_periods(RULES, v, now, 30)
+        lords = {"Sun": "Vipat", "Mars": "Pratyak", "Jupiter": "Vadha"}
+        end = now + _dt.timedelta(days=30 * 365.25)
+        want = [(t["lord"], b["lord"], b["start"], b["end"]) for t in v["timeline"] for b in t["bhuktis"]
+                if b["lord"] in lords and b["end"] > now and b["start"] < end]
+        self.assertEqual([(p["maha"], p["bhukti"], p["start"], p["end"]) for p in got], want)
+        self.assertTrue(want)
+        for p in got:
+            self.assertEqual(p["tara"], lords[p["bhukti"]])
+            self.assertEqual(p["both"], p["maha"] in lords)
+        self.assertEqual(sorted(p["start"] for p in got), [p["start"] for p in got])
+        self.assertIn(("Mars", "Mars"), [(p["maha"], p["bhukti"]) for p in got if p["both"]])
+        self.assertEqual(br.tara_periods(RULES, v, now, 30), br.tara_periods(RULES, v, now))   # 30 years by default

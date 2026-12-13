@@ -644,6 +644,9 @@ tr.s23-subrow.now td { font-weight: 600; }
 #s23-watch tr.favourable td { background: #f4faea; }
 #s23-watch tr.caution td { background: #fffaf3; }
 .maha-head .s23-role { margin-left: 4px; }
+/* troublesome daśās — the 3rd, 5th and 7th stars from the birth star (request of 13 Dec 2026) */
+.s23-tara { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 10px; border: 1px solid #dba3b8; background: #fbeaf0; color: #8a1e4a; white-space: nowrap; margin: 1px 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#s23-tara-periods tr.both td { background: #fbeaf0; font-weight: 600; }
 /* Prediction read bhāva by bhāva (spec 2026-10-13): two views, a planet table, a sticky row of the twelve houses, one panel per house. */
 .s23-view-btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
 .s23-step-btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
@@ -5822,7 +5825,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-11 · Daśā tables open and close at every level";
+const TOOL_VERSION = "2026-12-13 · Troublesome daśās: the 3rd, 5th and 7th stars";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
@@ -6008,6 +6011,7 @@ function renderDashaPane(D, roles){
   const el=document.getElementById("s23-dasha-tables"); if(!el) return;
   if(!D){ el.innerHTML="<p>Provide date &amp; time of birth to compute the Vimśottarī daśā.</p>"; return; }
   const G=DASHA_GLYPH, now=new Date();
+  const tara=Object.fromEntries(s23TaraLords(D.nak.index).map(t=>[t.lord,t])), taraChip=l=>tara[l]?" "+s23TaraChip(tara[l]):"";
   let h=`<h4 class="pane-h">Vimśottarī Daśā</h4>`;
   h+=`<p>Birth-star <strong>${D.nak.name}</strong> (lord <strong>${D.nak.lord}</strong>, pada ${D.nak.pada}). `;
   if(D.balance) h+=`Balance at birth: <strong>${fmtYMD(D.balance.years)}</strong> of ${D.balance.lord} mahādaśā. `;
@@ -6043,12 +6047,12 @@ function renderDashaPane(D, roles){
   for(const t of D.timeline){
     h+=`<div class="maha-block${t.cur?' cur':''}" data-maha="${t.lord}">`
       +`<div class="maha-head"><button type="button" class="s23-maha-toggle" aria-expanded="true" title="Show or hide its Bhuktis">▾</button>`
-      +`${G[t.lord]} <strong>${t.lord} Mahādaśā</strong>${roles?" "+s23RoleChips(roles[t.lord]):""}`
+      +`${G[t.lord]} <strong>${t.lord} Mahādaśā</strong>${roles?" "+s23RoleChips(roles[t.lord]):""}${taraChip(t.lord)}`
       +`<span class="maha-span">${_fdate(t.start)} — ${_fdate(t.end)} · ${t.years} yrs</span></div>`
       +`<table class="rtable dasha-table"><thead><tr><th>Bhukti (Antardaśā)</th><th>From</th><th>To</th></tr></thead><tbody>`;
     for(const b of t.bhuktis){
       h+=`<tr class="s23-bhukti${b.cur?' now':''}" data-bhukti="${b.lord}" data-level="1" data-lord="${b.lord}" data-start="${b.start.getTime()}" data-years="${t.years*VYEARS[b.lord]/120}">`
-        +`<td><button type="button" class="s23-open" aria-expanded="false" title="Show the Pratyantaras">▸</button>${S23_OPEN_ALL} ${G[t.lord]}–${G[b.lord]} ${t.lord}–${b.lord}${roles?" "+s23RoleChips(s23ApplicableRoles(roles[b.lord], false)):""}</td>`
+        +`<td><button type="button" class="s23-open" aria-expanded="false" title="Show the Pratyantaras">▸</button>${S23_OPEN_ALL} ${G[t.lord]}–${G[b.lord]} ${t.lord}–${b.lord}${roles?" "+s23RoleChips(s23ApplicableRoles(roles[b.lord], false)):""}${taraChip(b.lord)}</td>`
         +`<td>${_fdate(b.start)}</td><td>${_fdate(b.end)}</td></tr>`;
     }
     h+=`</tbody></table></div>`;
@@ -8410,6 +8414,53 @@ function s23RunPart(key, label, part, allRoles){
   return `<div class="s23-run-${key}" data-lord="${part.lord}"><strong>${G[part.lord]} ${part.lord} ${label}</strong> `
     +(part.roles.length ? s23RoleChips(part.roles)+`<ul class="s23-run-text">${part.text.map(t=>`<li>${_esc(t)}</li>`).join("")}</ul>` : none)+`</div>`;
 }
+/* Troublesome daśās (request of 13 Dec 2026) — mirrors tara_lords() / tara_periods(): counting the birth star as 1, as
+   the Tārā Bala pane does, the 3rd, 5th and 7th stars are the tārās Vipat, Pratyak and Vadha; the native struggles in
+   the daśās of their lords. The lords follow the daśā order, so they are always the 3rd, 5th and 7th Mahādaśās. */
+const S23_TARA_TROUBLE = [["Vipat",3,"danger"],["Pratyak",5,"obstacles"],["Vadha",7,"destruction"]];
+function s23TaraLords(nakIndex){
+  return S23_TARA_TROUBLE.map(([tara,count,meaning])=>{
+    const [nakshatra,lord]=NAKSHATRAS[(nakIndex-1+count-1)%27];
+    return {count, tara, meaning, nakshatra, lord};
+  });
+}
+function s23TaraPeriods(D, now, years){
+  const tara=Object.fromEntries(s23TaraLords(D.nak.index).map(t=>[t.lord,t.tara]));
+  const end=new Date(now.getTime()+(years==null?30:years)*365.25*864e5), out=[];
+  for(const t of D.timeline) for(const b of t.bhuktis)
+    if(tara[b.lord] && b.end>now && b.start<end)
+      out.push({start:b.start, end:b.end, maha:t.lord, bhukti:b.lord, tara:tara[b.lord], both:!!tara[t.lord]});
+  return out;
+}
+function s23TaraChip(t){
+  return `<span class="s23-tara" data-tara="${t.tara}" title="${s23Attr(`Lord of the ${ord(t.count)} star from the birth star (${t.nakshatra}, ${t.tara}: ${t.meaning}) — a troublesome daśā`)}">${ord(t.count)} star · ${t.tara}</span>`;
+}
+function s23TaraSection(D, now){
+  const G=DASHA_GLYPH, stars=s23TaraLords(D.nak.index), byLord=Object.fromEntries(stars.map(t=>[t.lord,t]));
+  let h=`<h4 class="pane-h">Troublesome daśās — the 3rd, 5th and 7th stars</h4>`
+    +`<p>Count from the birth star, <strong>${_esc(D.nak.name)}</strong>, counted as 1 (as in Tārā Bala): the 3rd, 5th and 7th stars are the tārās `
+    +`<em>Vipat</em> (danger), <em>Pratyak</em> (obstacles) and <em>Vadha</em> (destruction). The native struggles in the daśās of their lords — here `
+    +`<strong>${stars.map(t=>t.lord).join(", ")}</strong>. The lords follow the daśā order, so these are always the 3rd, 5th and 7th Mahādaśās from birth. `
+    +`Indicative — weigh it with the whole chart.</p>`
+    +`<div class="table-scroll s23-scroll"><table class="rtable s23-table" id="s23-tara"><thead><tr><th class="w10">Star</th><th class="w18">Nakṣatra</th><th class="w22">Tārā</th><th class="w16">Lord</th><th class="w34">Its Mahādaśā</th></tr></thead><tbody>`;
+  for(const t of stars){
+    const m=D.timeline.find(x=>x.lord===t.lord);
+    h+=`<tr data-count="${t.count}" data-tara="${t.tara}" data-nak="${t.nakshatra}" data-lord="${t.lord}" data-start="${m.start.getTime()}" data-end="${m.end.getTime()}">`
+      +`<td>${ord(t.count)}</td><td>${t.nakshatra}</td><td>${t.tara} — ${t.meaning}</td><td>${G[t.lord]} ${t.lord}</td><td>${_fdate(m.start)} — ${_fdate(m.end)}</td></tr>`;
+  }
+  h+=`</tbody></table></div>`;
+  const list=s23TaraPeriods(D, now, 30);
+  h+=`<h4 class="pane-h">Troublesome Bhuktis — the next 30 years</h4>`
+    +`<p class="rnote">Every Bhukti from ${_fdate(now)} whose lord is one of these three. A highlighted row falls in the Mahādaśā of one of them too (both) — the periods to watch most. The dates are approximate.</p>`;
+  h+=list.length
+    ? `<div class="table-scroll s23-scroll"><table class="rtable s23-table" id="s23-tara-periods"><thead><tr><th class="w16">From</th><th class="w16">To</th><th class="w22">Mahādaśā – Bhukti</th><th class="w46">Star</th></tr></thead><tbody>`
+      +list.map(p=>`<tr class="${p.both?"both":""}" data-maha="${p.maha}" data-bhukti="${p.bhukti}" data-tara="${p.tara}" data-both="${p.both?"yes":"no"}" data-start="${p.start.getTime()}" data-end="${p.end.getTime()}">`
+        +`<td>${_fdate(p.start)}</td><td>${_fdate(p.end)}</td><td>${G[p.maha]}–${G[p.bhukti]} ${p.maha}–${p.bhukti}</td>`
+        +`<td>${p.both?`${s23TaraChip(byLord[p.maha])} `:""}${s23TaraChip(byLord[p.bhukti])}${p.both?" both":""}</td></tr>`).join("")
+      +`</tbody></table></div>`
+    : `<p class="rnote" id="s23-tara-periods">No Bhukti of these lords falls in the next 30 years.</p>`;
+  return h;
+}
 function renderS23Dasha(D, roles, now){
   const el=document.getElementById("s23-dasha-body"); if(!el) return;
   if(!D){ el.innerHTML="<p>Provide date &amp; time of birth to compute the Vimśottarī daśā.</p>"; return; }
@@ -8444,6 +8495,7 @@ function renderS23Dasha(D, roles, now){
         +`</tbody></table></div>`
       : `<p class="rnote" id="s23-watch">No Bhukti in the next ten years carries one of these roles.</p>`;
   }
+  h+=s23TaraSection(D, now);
   h+=`<div id="s23-dasha-tables"></div>`;
   el.innerHTML=h;
   renderDashaPane(D, roles);

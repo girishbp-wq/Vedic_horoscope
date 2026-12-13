@@ -84,6 +84,9 @@ DASHA_ROW0, DASHA_CUR_ROW = 24, 8            # Dasha_Calc: 81 Bhukti rows; runni
 DASHA_CHAIN_ROW0 = 108                       # Dasha_Calc: running Mahādaśā … Prāṇa (level, lord, start, end, years)
 DASHA_PRAT_ROW0 = 116                        # Dasha_Calc: the 9 Pratyantaras of the running Bhukti (then the Sookshmas
 DASHA_SUB_STEP = 12                          #   of the running Pratyantara and the Prāṇas of the running Sookshma, 12 rows apart)
+DASHA_TARA_ROW0, DASHA_TARA_COL0 = 3, 4      # Dasha_Calc: the troublesome 3rd, 5th and 7th stars in D3:G5 (tārā, count, nakṣatra, lord)
+DASHA_MAHA_TARA_COL = 6                      # Dasha_Calc: the Mahādaśā lord's troublesome star (F13:F21)
+DASHA_BHUKTI_TARA_COL = 8                    # Dasha_Calc: the Bhukti lord's troublesome star (H), both lords troublesome (I)
 TREE_ROW0 = 4                                # DashaTree_Calc: bhava_rules.dasha_tree(…, 4) from this row (header row 3)
 TREE_COLS = dict(level=1, lord=2, path=3, start=4, end=5, years=6, now=7)
 PREDICT_ROW0 = 3                             # Predict_Calc (header row 2); 9 planets
@@ -408,6 +411,7 @@ def _dasha_sheet(ws):
         ws.cell(row=r, column=1, value=label)
         ws.cell(row=r, column=2, value=f)
     ws["B7"].number_format = DATE_FMT
+    _tara_block(ws, nk)
     ws.cell(row=DASHA_CUR_ROW, column=1, value="Running Mahādaśā")
     ws.cell(row=DASHA_CUR_ROW + 1, column=1, value="Running Bhukti")
     ws.cell(row=DASHA_CUR_ROW + 2, column=1, value="Row of the running Bhukti (below)")
@@ -418,7 +422,7 @@ def _dasha_sheet(ws):
     ws.cell(row=DASHA_CUR_ROW + 3, column=1, value="A daśā is running at 'Now'?")
     ws.cell(row=DASHA_CUR_ROW + 3, column=2, value=f"=ISNUMBER(MATCH(1,G{DASHA_ROW0}:G{last},0))")
     # Mahādaśā table
-    _head(ws, 12, ["#", "Mahādaśā lord", "Years", "Starts", "Ends"])
+    _head(ws, 12, ["#", "Mahādaśā lord", "Years", "Starts", "Ends", "Troublesome star"])
     for i in range(9):
         r = 13 + i
         ws.cell(row=r, column=1, value=i)
@@ -426,10 +430,12 @@ def _dasha_sheet(ws):
         ws.cell(row=r, column=3, value=f"=INDEX({vy},MATCH(B{r},{vo},0))")
         ws.cell(row=r, column=4, value="=$B$7" if i == 0 else f"=E{r - 1}")
         ws.cell(row=r, column=5, value=f"=D{r}+C{r}*365.25")
+        ws.cell(row=r, column=DASHA_MAHA_TARA_COL, value=_tara_of(f"B{r}"))
         for c in (4, 5):
             ws.cell(row=r, column=c).number_format = DATE_FMT
     # Bhukti table
-    _head(ws, DASHA_ROW0 - 1, ["Mahādaśā #", "Bhukti #", "Mahādaśā", "Bhukti", "Starts", "Ends", "Running?"])
+    _head(ws, DASHA_ROW0 - 1, ["Mahādaśā #", "Bhukti #", "Mahādaśā", "Bhukti", "Starts", "Ends", "Running?",
+                               "Bhukti lord's troublesome star", "Both troublesome?"])
     for k in range(81):
         r = DASHA_ROW0 + k
         i, j = divmod(k, 9)
@@ -440,12 +446,50 @@ def _dasha_sheet(ws):
         ws.cell(row=r, column=5, value=f"=INDEX($D$13:$D$21,A{r}+1)" if j == 0 else f"=F{r - 1}")
         ws.cell(row=r, column=6, value=(f"=E{r}+INDEX($C$13:$C$21,A{r}+1)*INDEX({vy},MATCH(D{r},{vo},0))/120*365.25"))
         ws.cell(row=r, column=7, value=f"=IF(AND(E{r}<=S23_Chart!{NOW_CELL},S23_Chart!{NOW_CELL}<F{r}),1,0)")
+        t = L(DASHA_BHUKTI_TARA_COL)
+        ws.cell(row=r, column=DASHA_BHUKTI_TARA_COL, value=_tara_of(f"D{r}"))
+        ws.cell(row=r, column=DASHA_BHUKTI_TARA_COL + 1,
+                value=f'=IF(AND({t}{r}<>"",INDEX(${L(DASHA_MAHA_TARA_COL)}$13:${L(DASHA_MAHA_TARA_COL)}$21,A{r}+1)<>""),1,0)')
         for c in (5, 6):
             ws.cell(row=r, column=c).number_format = DATE_FMT
     _dasha_chain(ws, vo, vy, last)
+    pink = PatternFill("solid", fgColor="FBEAF0")
+    m, t = L(DASHA_MAHA_TARA_COL), L(DASHA_BHUKTI_TARA_COL)
+    ws.conditional_formatting.add(f"A13:{m}21", FormulaRule(formula=[f'${m}13<>""'], fill=pink))
+    ws.conditional_formatting.add(f"A{DASHA_ROW0}:{L(DASHA_BHUKTI_TARA_COL + 1)}{last}",
+                                  FormulaRule(formula=[f'${L(DASHA_BHUKTI_TARA_COL + 1)}{DASHA_ROW0}=1'], fill=pink))
     ws.column_dimensions["A"].width = 38
     for c in "BCDEFG":
         ws.column_dimensions[c].width = 18
+    ws.column_dimensions[t].width = 22
+    ws.column_dimensions[L(DASHA_BHUKTI_TARA_COL + 1)].width = 14
+
+
+def _tara_lords_range(k):
+    """Column k (0 tārā … 3 lord) of the troublesome-star block, as an absolute range."""
+    c = L(DASHA_TARA_COL0 + k)
+    return f"${c}${DASHA_TARA_ROW0}:${c}${DASHA_TARA_ROW0 + 2}"
+
+
+def _tara_of(lord_cell):
+    """The troublesome tārā whose star this lord rules, or "" (bhava_rules.tara_lords)."""
+    return f'=IFERROR(INDEX({_tara_lords_range(0)},MATCH({lord_cell},{_tara_lords_range(3)},0)),"")'
+
+
+def _tara_block(ws, nk):
+    """The troublesome daśās (request of 13 Dec 2026; bhava_rules.tara_lords): counting the birth star as 1, the 3rd,
+    5th and 7th stars (Vipat, Pratyak, Vadha) and their lords; the native struggles in the daśās of these lords."""
+    r0, c0, names = DASHA_TARA_ROW0, DASHA_TARA_COL0, "S23_Ref_Calc!$AJ$3:$AJ$29"
+    _head(ws, r0 - 1, ["Troublesome tārā", "Star from the birth star", "Nakṣatra", "Lord"], col0=c0)
+    for k, (tara, count, meaning) in enumerate(br.TARA_TROUBLE):
+        r, n = r0 + k, f"{L(c0 + 1)}{r0 + k}"
+        ws.cell(row=r, column=c0, value=tara)
+        ws.cell(row=r, column=c0 + 1, value=count)
+        ws.cell(row=r, column=c0 + 2, value=f"=INDEX({names},MOD($B$3+{n}-1,27)+1)")
+        ws.cell(row=r, column=c0 + 3, value=f"=INDEX({nk},MOD($B$3+{n}-1,27)+1)")
+    ws.cell(row=r0 + 3, column=c0, value=(
+        "Counting the birth star as 1: the 3rd (Vipat, danger), 5th (Pratyak, obstacles) and 7th (Vadha, destruction) "
+        "stars. The native struggles in the daśās of their lords — marked in the tables below."))
 
 
 def _dasha_chain(ws, vo, vy, last):

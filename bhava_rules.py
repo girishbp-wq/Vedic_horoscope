@@ -761,6 +761,34 @@ def watch_periods(rules, dasha, roles, now, years=10):
     return sorted(out, key=lambda w: w["start"])
 
 
+# The troublesome daśās (request of 13 Dec 2026): counting the birth star as 1, as the page's Tārā Bala does, the 3rd,
+# 5th and 7th stars are the tārās Vipat, Pratyak and Vadha; the native struggles in the daśās of their lords.
+TARA_TROUBLE = (("Vipat", 3, "danger"), ("Pratyak", 5, "obstacles"), ("Vadha", 7, "destruction"))
+
+
+def tara_lords(rules, nak_index):
+    """The 3rd, 5th and 7th stars from the birth star `nak_index` (1–27, as vimshottari() gives it), each
+    {count, tara, meaning, nakshatra, lord}. The stars' lords follow the daśā order, so they are always the lords of
+    the 3rd, 5th and 7th Mahādaśās from birth."""
+    naks = rules["reference"]["NAKSHATRAS"]
+    out = []
+    for tara, count, meaning in TARA_TROUBLE:
+        name, lord = naks[(nak_index - 1 + count - 1) % 27]
+        out.append({"count": count, "tara": tara, "meaning": meaning, "nakshatra": name, "lord": lord})
+    return out
+
+
+def tara_periods(rules, dasha, now, years=30):
+    """The Bhuktis within `years` of `now` whose lord is one of tara_lords(), in date order, each
+    {start, end, maha, bhukti, tara (the Bhukti lord's), both (its Mahādaśā lord is one too)}."""
+    tara = {t["lord"]: t["tara"] for t in tara_lords(rules, dasha["nak_index"])}
+    window_end = now + datetime.timedelta(days=years * _YEAR_DAYS)
+    return [{"start": b["start"], "end": b["end"], "maha": t["lord"], "bhukti": b["lord"], "tara": tara[b["lord"]],
+             "both": t["lord"] in tara}
+            for t in dasha["timeline"] for b in t["bhuktis"]
+            if b["lord"] in tara and b["end"] > now and b["start"] < window_end]
+
+
 # ---------------------------------------------------------------- prediction layers
 def aspect_name(planet, h):
     """The name of a planet's aspect on the house h counted forward. Rahu and Ketu count anti-clockwise
