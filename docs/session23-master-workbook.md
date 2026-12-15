@@ -347,6 +347,30 @@ If you have not yet done the update of 11 Dec above, one `--install` covers both
 2. Run `python make_session23_xlsx.py --install`. It rebuilds the calculator sheets; no data sheet changes.
 3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
 
+## Divisional charts (15 Dec 2026) — one-time update
+Parāśara's sixteen divisional charts (Ṣoḍaśavarga, Brihat Parashara Hora Shastra ch. 6): D1 Rāśi, D2 Horā, D3 Drekkāṇa,
+D4 Chaturthāṁśa, D7 Saptāṁśa, D9 Navāṁśa, D10 Daśāṁśa, D12 Dvādaśāṁśa, D16 Ṣoḍaśāṁśa, D20 Viṁśāṁśa, D24
+Chaturviṁśāṁśa, D27 Bhāṁśa, D30 Triṁśāṁśa, D40 Khavedāṁśa, D45 Akṣavedāṁśa and D60 Ṣaṣṭyāṁśa. Each splits a sign into N
+parts and maps the part a graha (or the Lagna) is in to a sign; a point exactly on a division starts the next part
+(3°20′ Aries is in the Taurus Navāṁśa). A varga gives a sign, not a degree; houses are whole signs from the varga's Lagna.
+- **On the page**, a new top tab **Divisional Charts** (after Charts) opens on the Navāṁśa: sixteen buttons D1 … D60, the
+  rule of the chosen chart, the chart itself (South or North Indian, the same switch as the Rāśi chart) and a table of
+  all sixteen vargas for the Lagna and the nine grahas. Without a birth time there is no Lagna: the table lists the
+  grahas and the charts are not drawn. The Lagna moves about 1° every 4 minutes, so the Navāṁśa Lagna changes about
+  every 13 minutes of birth time and the Ṣaṣṭyāṁśa Lagna about every 2 — read the finer vargas only with a well-checked
+  time.
+- **In the workbook**, `S23_Chart` has a new input, **the Lagna's degree in C3** (yellow, 0 to under 30), next to the
+  Lagna's sign; it is used only by the divisional charts. A new calculator sheet `S23_Varga_Calc` shows the sixteen
+  vargas of the Lagna and the nine grahas (C4:R14), and the twelve houses of the chart picked in B2 (D9 to start).
+- **In Python**, `varga.py`: `varga_sign(longitude, n)`, `varga_chart(longitudes, n)` and `all_vargas(longitudes)`;
+  `python varga.py 123.5` prints the sixteen signs of a longitude.
+
+To update:
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python make_session23_xlsx.py --install`. It rebuilds the calculator sheets (S23_Chart included, so enter your
+   chart again, now with the Lagna's degree in C3); no data sheet changes.
+3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".
@@ -448,7 +472,7 @@ without its small note and no source references; the page shows everything.
 | `S23_ChartReadings` | Session 28: her Chart 3 sentences. `Kind` is `in` (Planet in House, With in the same sign), `aspects` (Planet aspects House, With too), `aspects lord` (Planet aspects the lord of House) or `aspects planet` (Planet aspects the planet in With; House blank). Planet / With: a planet, `benefic`, `malefic` or `Nth lord` (`8th lord`); `Condition` blank, `exalted` or `debilitated` |
 | `S23_Yogas` | her yogas of 2024 (S29, S30): `Key` (keep it as it is; `about` = her lines on yogas in general), Name, Group, Definition, Results, Source |
 | `S23_DegreeStages` | Session 28: the degree bands (From up to, not including, To), her sentence for each, `Applies` = `any` or `malefic` (Mars, Saturn, Rāhu, Ketu), `AfterAge` = the age from which the planet gives its results |
-| `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender, Retrograde and Born by day on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa, and the troublesome 3rd, 5th and 7th stars with the periods of their lords; `S23_DashaTree_Calc` every period down to Sookshma, opened and closed with Excel's outline buttons; `S23_Yoga_Calc` her yogas of 2024 in the chart |
+| `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender, Retrograde and Born by day on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa, and the troublesome 3rd, 5th and 7th stars with the periods of their lords; `S23_DashaTree_Calc` every period down to Sookshma, opened and closed with Excel's outline buttons; `S23_Yoga_Calc` her yogas of 2024 in the chart; `S23_Varga_Calc` the sixteen divisional charts (Lagna's degree in C3 of `S23_Chart`; the chart to list by house in B2) |
 
 ## Python
 `bhava_rules.py` reads `session23_rules.json` (generated by the publish step). Its main functions are `classification_tables`, `badhaka`,
@@ -456,11 +480,12 @@ without its small note and no source references; the page shows everything.
 Sessions 24-27 `context`, `chart_conditions`, `aspect_meaning`, `life_area` and `life_areas`, and for Sessions 28-29
 `strength_detail`, `chart_readings`, `degree_stage`, `sub_periods`, `dasha_chain`, `dasha_tree` (every period to a level), `tara_lords` and `tara_periods` (the troublesome daśās), and for the bhāva-by-bhāva
 view `planet_facts` and `bhava_reading`, and for the class of 22 Oct 2026 `planet_remedies` (her Mars remedies), and for her 2024 decks `yogas`.
+`varga.py` gives Parāśara's sixteen divisional charts: `varga_sign`, `varga_chart` and `all_vargas`.
 
 ## A standalone copy
 `python make_session23_xlsx.py --export Session23_Rules.xlsx` writes a separate workbook with the same sheets
 (handy for sharing); the master stays the source of truth.
 
 ## Checks
-`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl`
+`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl`
 — compares Python, the page and the Excel formulas on random charts and on the teacher's own example charts.
