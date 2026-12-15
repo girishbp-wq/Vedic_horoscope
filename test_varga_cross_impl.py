@@ -190,7 +190,7 @@ const SHOW = [9, 10, 30, 60, 1, 2];
         head: [...document.querySelectorAll('#planet-table thead th')].map(th => th.textContent.trim()),
         rows: [...document.querySelectorAll('#planet-table tbody tr')].map(tr => ({body: tr.dataset.body,
           house: (tr.querySelector('td.pt-house') || {}).textContent, d9: +(tr.querySelector('td.pt-d9') || {dataset: {}}).dataset.sign,
-          d9text: (tr.querySelector('td.pt-d9') || {}).textContent})),
+          d9text: (tr.querySelector('td.pt-d9') || {}).textContent, nak: (tr.querySelector('td.pt-nak') || {}).textContent})),
       },
     }));
     d.first = await read();
@@ -378,6 +378,17 @@ class BrowserVargaTab(unittest.TestCase):
             for r in d["placements"]["rows"]:
                 lon = d["lagnaLon"] if r["body"] == "Lagna" else d["sid"][r["body"]]
                 self.assertEqual(r["house"].strip(), str((int(lon // 30) - lagna) % 12 + 1), r["body"])
+
+    def test_graha_placements_give_the_nakshatra_and_its_pada_number(self):
+        names = [n for n, _ in json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))["reference"]["NAKSHATRAS"]]
+        self.assertIn("Nakshatra (Pada)", self.out["charts"][0]["placements"]["head"])
+        for d in self.out["charts"]:
+            lons = dict(d["sid"], Lagna=d["lagnaLon"])
+            for r in d["placements"]["rows"]:
+                lon = lons[r["body"]] % 360
+                k = int(lon // (360 / 27))
+                pada = int((lon - k * (360 / 27)) // (360 / 27 / 4)) + 1
+                self.assertEqual(" ".join((r["nak"] or "").split()), f"{names[k]} ({pada})", r["body"])
 
     def test_graha_placements_fit_a_phone_and_a4(self):
         ph = self.out["phonePlacements"]

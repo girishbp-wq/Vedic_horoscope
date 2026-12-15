@@ -4267,7 +4267,7 @@ function renderPlanetTable(sidereal, lagnaRashiNum, retroSet, lagnaLon) {
       <td><span class="glyph-mini">⬆</span><strong>Lagna</strong> <span style="color:var(--muted); font-size:.82em">(Ascendant)</span></td>
       <td>${lr.glyph} ${lr.sanskrit} (${lr.english})</td>
       <td>${fmtDeg(lo.deg)}</td>
-      <td>${lnak.name} <span style="color:var(--muted)">(pada ${lnak.pada})</span></td>
+      <td class="pt-nak">${lnak.name} <span style="color:var(--muted)">(${lnak.pada})</span></td>
       <td class="pt-house">1</td>
       <td>${lr.lord}</td>
       ${d9Cell(lagnaLon)}
@@ -4287,7 +4287,7 @@ function renderPlanetTable(sidereal, lagnaRashiNum, retroSet, lagnaLon) {
       <td><span class="glyph-mini">${GLYPHS[p]}</span><strong>${p}</strong></td>
       <td>${r.glyph} ${r.sanskrit} (${r.english})</td>
       <td>${fmtDeg(deg)}${retro}</td>
-      <td>${nak.name} <span style="color:var(--muted)">(pada ${nak.pada})</span></td>
+      <td class="pt-nak">${nak.name} <span style="color:var(--muted)">(${nak.pada})</span></td>
       <td class="pt-house">${house}</td>
       <td>${r.lord}</td>
       ${d9Cell(sidereal[p])}
@@ -5987,7 +5987,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-15 · Graha Placements: the Navāṁśa (D9) of each point, house as a number";
+const TOOL_VERSION = "2026-12-15 · Graha Placements: the Navāṁśa (D9) of each point; house and pada as numbers";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
