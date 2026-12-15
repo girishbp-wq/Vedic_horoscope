@@ -530,6 +530,23 @@ details.section[open] > summary::after { content: "−"; }
 .rpane h4.pane-h { font-family: 'Cinzel', serif; color: var(--maroon); font-size: 15px; margin: 4px 0 10px; }
 .rlist { margin: 6px 0 10px 0; padding-left: 20px; }
 .rlist li { margin: 3px 0; }
+/* Divisional charts (vargas) */
+.varga-tabs { margin-top: 4px; }
+.varga-tab small { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 12.5px; text-transform: none; letter-spacing: 0; margin-left: 2px; }
+@media (max-width: 680px) { .varga-tab small { display: none; } }   /* a phone shows D1 … D60; the chart's title names the varga */
+#varga-rule { margin: 2px 0 14px; }
+.varga-table th, .varga-table td { text-align: center; padding: 5px 5px; white-space: nowrap; }
+.varga-table td.varga-name { text-align: left; font-weight: 600; padding-left: 9px; }
+.varga-table th.on, .varga-table td.on { background: #fff4d6; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media print {
+  #report #vargaStyleTabs { display: none !important; }
+  #report .varga-scroll { overflow: visible; border: 0; break-inside: avoid; page-break-inside: avoid; }
+  #report .varga-table { display: table; table-layout: fixed; width: 100%; font-size: 8px; }
+  #report .varga-table th, #report .varga-table td { padding: 2px 1px; letter-spacing: 0; }
+  #report .varga-table th { font-size: 7.5px; }
+  #report .varga-table td.varga-name { white-space: normal; padding-left: 3px; }
+  #report .varga-table th:first-child { width: 11%; }
+}
 /* Ashtakavarga tab */
 .av-table th, .av-table td { text-align: center; padding: 5px 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .av-table th small { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
@@ -801,6 +818,7 @@ ol.s23-7steps > li { margin: 10px 0 14px; overflow-wrap: anywhere; }
 
 /* South-Indian 4x4 grid chart */
 #chartSouth { width: 460px; max-width: 100%; container-type: inline-size; }   /* the chart sizes its cells and text from this width */
+#vargaSouth { width: 460px; max-width: 100%; container-type: inline-size; }   /* the divisional chart, sized the same way */
 .south-chart {
   width: 460px;
   max-width: 100%;
@@ -1108,7 +1126,7 @@ body { overflow-x: hidden; overflow-x: clip; }   /* clip, not hidden: the body m
   .dual-chart-wrap { grid-template-columns: 1fr !important; justify-items: center; gap: 16px; }
   .chart-svg { width: 100% !important; max-width: 340px; }
   .chart-panel { padding: 12px 4px 14px; justify-self: stretch; }   /* the panel fills the column … */
-  #chartSouth, .south-chart { width: 100%; }                         /* … and the chart fills the panel */
+  #chartSouth, #vargaSouth, .south-chart { width: 100%; }            /* … and the chart fills the panel */
   .chart-legend { min-width: 0; }
 
   /* Bigger tap targets; let control rows wrap */
@@ -1417,6 +1435,15 @@ body { overflow-x: hidden; overflow-x: clip; }   /* clip, not hidden: the body m
           </div>
           <div id="chartLegend" class="chart-legend"></div>
         </div>
+      </details>
+
+      <details class="section" open>
+        <summary>
+          <span class="section-num">I·b</span>
+          <span class="section-title">Divisional Charts — the Sixteen Vargas</span>
+          <span class="section-sub">Parāśara's Ṣoḍaśavarga, D1 to D60 · houses counted as whole signs from each varga's Lagna</span>
+        </summary>
+        <div class="section-body" id="varga-body"></div>
       </details>
 
       <details class="section" open>
@@ -3865,7 +3892,8 @@ function renderNakshatraSection(moonLon){
   el.innerHTML=h;
 }
 
-function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg) {
+function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg, target) {
+  // target (optional): {wheel, legend} element ids — the divisional charts draw with this same function
   // Standard North-Indian layout positions (cx, cy) for houses 1-12.
   // The diamond chart has 4 outer triangles and 4 inner diamonds, arranged so:
   //   house 1 = top center (Lagna)
@@ -3964,8 +3992,8 @@ function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg) {
     </div>`;
   }
 
-  document.getElementById("chartWheel").innerHTML = svg;
-  document.getElementById("chartLegend").innerHTML = legend;
+  document.getElementById((target && target.wheel) || "chartWheel").innerHTML = svg;
+  document.getElementById((target && target.legend) || "chartLegend").innerHTML = legend;
 }
 
 /* South Indian rashi chakra — 4×4 grid with rāśis in FIXED positions.
@@ -3975,7 +4003,8 @@ function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg) {
        Row 2:          Kumbha(11)  [center]   [center]      Karka(4)
        Row 3:          Makara(10)  [center]   [center]      Simha(5)
        Bottom row L→R: Dhanus(9)  Vrischika(8) Tula(7)      Kanya(6)                       */
-function renderSouthIndianChart(lagnaRashiNum, planetsByRashi, planetsWithDignity, planetsDeg) {
+function renderSouthIndianChart(lagnaRashiNum, planetsByRashi, planetsWithDignity, planetsDeg, target) {
+  // target (optional): {el, title} — the element id and the centre title (the divisional charts use both)
   // Map rashi number -> grid cell index (0..15), reading row-major left-to-right top-to-bottom.
   // Centre cells (5, 6, 9, 10) are reserved for the title block.
   const RASHI_TO_CELL = {
@@ -4013,7 +4042,7 @@ function renderSouthIndianChart(lagnaRashiNum, planetsByRashi, planetsWithDignit
         html += `<div class="south-cell center" style="grid-column: 2 / span 2; grid-row: 2 / span 2;">
           <div>
             <div class="om-glyph">ॐ</div>
-            <div style="font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--maroon);">Rāśi Chakra</div>
+            <div style="font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--maroon);">${(target && target.title) || "Rāśi Chakra"}</div>
             <div style="margin-top:6px; font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--muted); font-size:13px;">
               Lagna: <strong style="color:var(--saffron);">${lagnaR.sanskrit}</strong>
             </div>
@@ -4050,7 +4079,133 @@ function renderSouthIndianChart(lagnaRashiNum, planetsByRashi, planetsWithDignit
   }
   html += `</div>`;
 
-  document.getElementById("chartSouth").innerHTML = html;
+  document.getElementById((target && target.el) || "chartSouth").innerHTML = html;
+}
+
+/* ===== Divisional charts — Parāśara's sixteen vargas (Bṛhat Parāśara Horā Śāstra ch. 6) ===== */
+/* VARGA-START — the sixteen vargas; hand-maintained, mirrors varga.py (test_varga_cross_impl.py keeps them identical) */
+const VARGA_SIGNS=["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+const VARGA_BODIES=["Lagna", "Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
+const VARGAS=[
+  {n:1, code:"D1", name:"Rāśi", rule:"The sign itself."},
+  {n:2, code:"D2", name:"Horā", rule:"Odd sign: Leo (the Sun's horā) for 0°–15°, then Cancer (the Moon's). Even sign: Cancer, then Leo."},
+  {n:3, code:"D3", name:"Drekkāṇa", rule:"10° each: the sign itself, then the 5th, then the 9th from it."},
+  {n:4, code:"D4", name:"Chaturthāṁśa", rule:"7°30′ each: the sign itself, then the 4th, 7th and 10th from it."},
+  {n:7, code:"D7", name:"Saptāṁśa", rule:"Odd sign: count from the sign itself. Even sign: from the 7th."},
+  {n:9, code:"D9", name:"Navāṁśa", rule:"3°20′ each. Movable sign: count from itself. Fixed: from the 9th. Dual: from the 5th."},
+  {n:10, code:"D10", name:"Daśāṁśa", rule:"3° each. Odd sign: count from itself. Even sign: from the 9th."},
+  {n:12, code:"D12", name:"Dvādaśāṁśa", rule:"2°30′ each, counted from the sign itself."},
+  {n:16, code:"D16", name:"Ṣoḍaśāṁśa", rule:"Movable sign: count from Aries. Fixed: from Leo. Dual: from Sagittarius."},
+  {n:20, code:"D20", name:"Viṁśāṁśa", rule:"Movable sign: count from Aries. Fixed: from Sagittarius. Dual: from Leo."},
+  {n:24, code:"D24", name:"Chaturviṁśāṁśa", rule:"Odd sign: count from Leo. Even sign: from Cancer."},
+  {n:27, code:"D27", name:"Saptaviṁśāṁśa (Bhāṁśa)", rule:"Fire sign: count from Aries. Earth: from Cancer. Air: from Libra. Water: from Capricorn."},
+  {n:30, code:"D30", name:"Triṁśāṁśa", rule:"Unequal parts. Odd sign: 0°–5° Aries, 5°–10° Aquarius, 10°–18° Sagittarius, 18°–25° Gemini, 25°–30° Libra. Even sign: 0°–5° Taurus, 5°–12° Virgo, 12°–20° Pisces, 20°–25° Capricorn, 25°–30° Scorpio."},
+  {n:40, code:"D40", name:"Khavedāṁśa", rule:"Odd sign: count from Aries. Even sign: from Libra."},
+  {n:45, code:"D45", name:"Akṣavedāṁśa", rule:"Movable sign: count from Aries. Fixed: from Leo. Dual: from Sagittarius."},
+  {n:60, code:"D60", name:"Ṣaṣṭyāṁśa", rule:"Double the degrees in the sign, drop the fraction, divide by 12; count the remainder on from the sign itself."}
+];
+const VARGA_DIVISIONS=VARGAS.map(v=>v.n);
+const VARGA_EPS=1e-9;   // a point exactly on a division starts the next part, as 30° starts the next sign (varga.py)
+const VARGA_TRIMSAMSA={odd:[[5,0],[10,10],[18,8],[25,2],[30,6]], even:[[5,1],[12,5],[20,11],[25,9],[30,7]]};
+function vargaIsOdd(s){ return s%2===0; }          // Vedic odd sign: Aries = 0, Gemini = 2, Leo = 4 … (an even index)
+function vargaByQuality(s,movable,fixed,dual){ return [movable,fixed,dual][s%3]; }
+function vargaSplit(lon){ let x=lon%360; if(x<0) x+=360; const q=Math.floor(x/30); return [q%12, x-30*q]; }
+function vargaPart(d,n){ return Math.min(Math.floor((d+VARGA_EPS)*n/30), n-1); }
+function vargaTrimsamsa(s,d){
+  const x=d+VARGA_EPS, t=VARGA_TRIMSAMSA[vargaIsOdd(s)?"odd":"even"];
+  for(const [end,sign] of t) if(x<end) return sign;
+  return t[t.length-1][1];
+}
+function vargaStart(s,n){
+  if(n===1||n===12||n===60) return s;
+  if(n===7) return vargaIsOdd(s)?s:s+6;
+  if(n===9) return vargaByQuality(s,s,s+8,s+4);
+  if(n===10) return vargaIsOdd(s)?s:s+8;
+  if(n===16||n===45) return vargaByQuality(s,0,4,8);
+  if(n===20) return vargaByQuality(s,0,8,4);
+  if(n===24) return vargaIsOdd(s)?4:3;
+  if(n===27) return [0,3,6,9][s%4];                // fire, earth, air, water
+  if(n===40) return vargaIsOdd(s)?0:6;
+  throw new Error(`D${n} is not one of the sixteen Parashari vargas`);
+}
+function vargaSign(lon,n){                         // sign 0-11 of a sidereal longitude in the D-n chart
+  if(!VARGA_DIVISIONS.includes(n)) throw new Error(`D${n} is not one of the sixteen Parashari vargas`);
+  const [s,d]=vargaSplit(lon);
+  if(n===1) return s;
+  if(n===30) return vargaTrimsamsa(s,d);
+  const p=vargaPart(d,n);
+  if(n===2) return vargaIsOdd(s)?(p===0?4:3):(p===0?3:4);
+  if(n===3) return (s+4*p)%12;
+  if(n===4) return (s+3*p)%12;
+  if(n===60) return (s+p%12)%12;
+  return (vargaStart(s,n)+p)%12;
+}
+function vargaChart(lons,n){                       // {lagna, signs, houses}; houses are whole signs from the varga Lagna
+  const signs={};
+  for(const b of VARGA_BODIES) if(lons[b]!=null) signs[b]=vargaSign(lons[b],n);
+  const lagna=("Lagna" in signs)?signs.Lagna:null, houses={};
+  if(lagna!=null) for(const [b,s] of Object.entries(signs)) houses[b]=((s-lagna)%12+12)%12+1;
+  return {lagna, signs, houses};
+}
+function vargaAll(lons){ const out={}; for(const v of VARGAS) out[v.code]=vargaChart(lons,v.n).signs; return out; }
+/* VARGA-END */
+
+/* The Divisional Charts section: a button per varga, the chosen varga drawn as the birth chart is (South or North,
+   one switch for both sections), and a table of all sixteen. */
+const vargaView={n:9, lons:null};
+const VARGA_ABBR=VARGA_SIGNS.map(x=>x.slice(0,3));
+function renderVargaSection(sid, lagnaLon){
+  const el=document.getElementById("varga-body"); if(!el) return;
+  const lons={};
+  if(lagnaLon!=null) lons.Lagna=lagnaLon;
+  for(const b of VARGA_BODIES) if(b!=="Lagna") lons[b]=sid[b];
+  vargaView.lons=lons;
+  const all=vargaAll(lons), G=Object.assign({Lagna:"Asc"}, DASHA_GLYPH);
+  const view=(document.getElementById("dualChartWrap")||{dataset:{}}).dataset.view||"south";
+  let h=`<p>Each 30° sign is divided into N parts. The part the Lagna or a planet falls in is mapped to a sign by the chart's own rule `
+    +`(Bṛhat Parāśara Horā Śāstra — the sixteen vargas, Ṣoḍaśavarga). The varga Lagna's sign is the 1st house and the houses are counted `
+    +`as whole signs from it. A varga gives a sign, not a degree, so no degrees are shown.</p>`;
+  h+=`<div class="rtab-bar varga-tabs">`+VARGAS.map(v=>`<button type="button" class="rtab varga-tab" data-n="${v.n}">${v.code} <small>${v.name}</small></button>`).join("")+`</div>`;
+  h+=`<p class="rnote" id="varga-rule"></p>`;
+  if(lagnaLon!=null){
+    h+=`<div class="chart-tabs" id="vargaStyleTabs">`
+      +[["south","South-Indian"],["north","North-Indian"]].map(([k,t])=>`<button type="button" class="chart-tab${view===k?" active":""}" data-view="${k}">${t}</button>`).join("")+`</div>`
+      +`<div class="dual-chart-wrap" id="vargaChartWrap" data-view="${view}">`
+      +`<div class="chart-panel chart-panel-north"><h4 class="chart-panel-title" id="vargaTitleN"></h4><div class="chart-panel-sub">Houses fixed · Rāśis rotate · varga Lagna at top</div><div id="vargaWheel"></div></div>`
+      +`<div class="chart-panel chart-panel-south"><h4 class="chart-panel-title" id="vargaTitleS"></h4><div class="chart-panel-sub">Rāśis fixed · varga Lagna marked · planets placed by sign</div><div id="vargaSouth"></div></div>`
+      +`</div><div id="vargaLegend" class="chart-legend"></div>`;
+  } else {
+    h+=`<p class="rnote">The varga charts need the Lagna, which needs the birth time and place. The table gives the grahas' signs in each varga.</p>`;
+  }
+  h+=`<h4 class="pane-h">All sixteen vargas</h4><div class="table-scroll varga-scroll"><table class="rtable varga-table" id="varga-table"><thead><tr><th>Graha</th>`
+    +VARGAS.map(v=>`<th data-n="${v.n}" title="${v.name}">${v.code}</th>`).join("")+`</tr></thead><tbody>`;
+  for(const b of VARGA_BODIES){
+    if(!(b in lons)) continue;
+    h+=`<tr data-body="${b}"><td class="varga-name">${G[b]} ${b}</td>`+VARGAS.map(v=>{
+      const s=all[v.code][b], r=getRashi(s+1);
+      return `<td data-n="${v.n}" data-sign="${s}" title="${v.code}: ${r.english} · ${r.sanskrit}">${VARGA_ABBR[s]}</td>`;
+    }).join("")+`</tr>`;
+  }
+  h+=`</tbody></table></div>`;
+  el.innerHTML=h;
+  showVarga(vargaView.n);
+}
+function showVarga(n){
+  const v=VARGAS.find(x=>x.n===n), body=document.getElementById("varga-body");
+  if(!v || !vargaView.lons || !body) return;
+  vargaView.n=n;
+  body.querySelectorAll(".varga-tab").forEach(b=>b.classList.toggle("active", +b.dataset.n===n));
+  body.querySelectorAll("#varga-table [data-n]").forEach(c=>c.classList.toggle("on", +c.dataset.n===n));
+  document.getElementById("varga-rule").innerHTML=`<strong>${v.code} ${v.name}</strong> — ${v.rule}`;
+  const c=vargaChart(vargaView.lons, n);
+  if(c.lagna==null) return;
+  const pbr={};
+  for(const [b,s] of Object.entries(c.signs)) if(b!=="Lagna") pbr[b]=s+1;
+  const title=`${v.code} ${v.name}`;
+  renderNorthIndianChart(c.lagna+1, pbr, null, {wheel:"vargaWheel", legend:"vargaLegend"});
+  renderSouthIndianChart(c.lagna+1, pbr, null, null, {el:"vargaSouth", title});
+  document.getElementById("vargaTitleN").textContent=title;
+  document.getElementById("vargaTitleS").textContent=title;
 }
 
 /* Render Lagna section */
@@ -5544,6 +5699,7 @@ function generate() {
   }
   renderNorthIndianChart(lagnaRashiInfo.n, planetsByRashi, planetsDeg);
   renderSouthIndianChart(lagnaRashiInfo.n, planetsByRashi, planetsWithDignity, planetsDeg);
+  renderVargaSection(chart.sidereal, lagnaLon);
   renderNakshatraSection(chart.sidereal.Moon);
 
   renderLagnaSection(lagnaRashi, lagnaRashiInfo.deg);
@@ -8532,13 +8688,18 @@ document.querySelectorAll("#reportTabs .rtab").forEach(btn=>{
   });
 });
 
-/* North / South chart toggle */
+/* North / South chart toggle — one switch for the birth chart and the divisional charts */
+function setChartView(view){
+  for (const id of ["dualChartWrap", "vargaChartWrap"]) { const w = document.getElementById(id); if (w) w.dataset.view = view; }
+  document.querySelectorAll("#chartTabs .chart-tab, #vargaStyleTabs .chart-tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+}
 document.querySelectorAll("#chartTabs .chart-tab").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("#chartTabs .chart-tab").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("dualChartWrap").dataset.view = btn.dataset.view;
-  });
+  btn.addEventListener("click", () => setChartView(btn.dataset.view));
+});
+/* Divisional charts: the varga buttons and the section's own style switch */
+document.getElementById("varga-body").addEventListener("click", e => {
+  const t = e.target.closest(".varga-tab"); if (t) { showVarga(+t.dataset.n); return; }
+  const s = e.target.closest("#vargaStyleTabs .chart-tab"); if (s) setChartView(s.dataset.view);
 });
 
 /* On load */
@@ -8593,6 +8754,7 @@ function runUxRefine(){
     const GROUPS=[
       ["Summary",["Nakṣatra","Janma Lagna","Janma Rāśi","Tithi"]],
       ["Charts",["Rāśi Chakra"]],
+      ["Divisional Charts",["Divisional"]],
       ["Planetary Details",["Graha Placements","Graha Drishti","Tatwa","Chara","Exaltation","Kuja","Classification"]],
       ["Bhāvas (Houses)",["Bhāva Analysis"]],
       ["Daśā–Bhukti",["Daśā–Bhukti"]],
@@ -8602,7 +8764,8 @@ function runUxRefine(){
       ["Choughadiya",["Choughadiya"]],
       ["Mantras",["Akshara","Beejakshari","Mantra"]]
     ];
-    const groupOf=t=>{ for(let i=0;i<GROUPS.length;i++){ if(GROUPS[i][1].some(k=>t.includes(k))) return i; } return 2; };
+    const OTHER=GROUPS.findIndex(g=>g[0]==="Planetary Details");   // a section no group names goes there
+    const groupOf=t=>{ for(let i=0;i<GROUPS.length;i++){ if(GROUPS[i][1].some(k=>t.includes(k))) return i; } return OTHER; };
     sections.forEach(s=>{
       const t=(s.querySelector('.section-title')||{}).textContent||'';
       s.dataset.grp=groupOf(t); s.open=true; s.setAttribute('data-tabbed','');

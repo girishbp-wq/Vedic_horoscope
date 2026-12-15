@@ -683,7 +683,8 @@ class BrowserSession23(unittest.TestCase):
             self.assertEqual([m["title"] for m in d["nav"]["mine"]],
                              ["Bhāva Analysis — the 12 Houses", "Bhāva Analysis — The 10 Bhāva Classes",
                               "Bhāva Analysis — Prediction Layers"])
-            self.assertTrue(all(m["shown"] and m["grp"] == "3" for m in d["nav"]["mine"]), d["nav"])
+            bhavas = str(d["nav"]["grp"].index("Bhāvas (Houses)"))       # its place in the top navigation
+            self.assertTrue(all(m["shown"] and m["grp"] == bhavas for m in d["nav"]["mine"]), d["nav"])
         self.assertEqual(self.out["hiddenElsewhere"], ["none", "none", "none"])
 
     def test_ten_class_tables_equal_python(self):
