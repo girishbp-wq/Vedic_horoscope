@@ -13,8 +13,8 @@ Rows kept as you edited them do not get the release's new text; --reset-data ove
 
 Calculator sheets (all formulas — change the signs on S23_Chart and everything recalculates):
 
-  S23_Chart         inputs: Lagna, the nine grahas' signs, degrees and retrograde flags, birth date-time, "now", gender,
-                    born by day
+  S23_Chart         inputs: Lagna and its degree, the nine grahas' signs, degrees and retrograde flags, birth date-time,
+                    "now", gender, born by day
   S23_Classes_Calc  the ten class tables (house, rāśi, planets, lord, where the lord sits), the house x class matrix,
                     the Badhaka block and the twelve house lords
   S23_Roles_Calc    Maraka / Badhaka / Dusthana / Trishadaya roles of the nine grahas
@@ -34,6 +34,8 @@ Calculator sheets (all formulas — change the signs on S23_Chart and everything
   S23_Yoga_Calc     her yogas of 2024 (S29, S30): for each, whether the chart has it, its planets, strength and
                     whether it is active in the running daśā, what cancels Kemadruma, and her rule and results
                     (S23_Yogas)
+  S23_Varga_Calc    Parāśara's sixteen divisional charts (D1 … D60, varga.py) of the Lagna and the nine grahas, and the
+                    twelve houses of the chart picked in B2 (15 Dec 2026)
   S23_Ref_Calc      lookup tables copied from the page (rāśi table, dignity degrees and grid, daśā constants)
 
 The text rows are looked up in the S23_ data sheets (GrahaInBhava, ClassRules, DignityEffect, Digbala, ChartReadings,
@@ -57,16 +59,18 @@ from openpyxl.worksheet.properties import Outline
 
 import build_session23 as b23
 import bhava_rules as br
+import varga as vg
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PREFIX = b23.PREFIX
 JSON_PATH = ROOT / "session23_rules.json"
 CALC_NAMES = ["Chart", "Classes_Calc", "Roles_Calc", "Dasha_Calc", "DashaTree_Calc", "Predict_Calc", "LifeArea_Calc", "Bhava_Calc", "Yoga_Calc",
-              "Ref_Calc"]
+              "Varga_Calc", "Ref_Calc"]
 CALC_SHEETS = [PREFIX + n for n in CALC_NAMES]
 
 # ---- layout contract (used by the tests) -------------------------------------------------------
 LAGNA_CELL, PLANET_ROW0 = "B3", 5            # Chart: Lagna sign; planets in rows 5-13 (name, sign, degree, sign #, house)
+LAGNA_DEG_CELL = "C3"                        # Chart: the Lagna's degree in its sign (used by the divisional charts)
 MOON_LON_CELL, SUN_LON_CELL, WAXING_CELL = "B15", "B16", "B17"
 BIRTH_CELL, NOW_CELL = "B18", "B19"
 GENDER_CELL, AGE_CELL = "B20", "B21"          # Chart: Male / Female / blank; age in years at "Now"
@@ -87,6 +91,11 @@ DASHA_SUB_STEP = 12                          #   of the running Pratyantara and 
 DASHA_TARA_ROW0, DASHA_TARA_COL0 = 3, 4      # Dasha_Calc: the troublesome 3rd, 5th and 7th stars in D3:G5 (tārā, count, nakṣatra, lord)
 DASHA_MAHA_TARA_COL = 6                      # Dasha_Calc: the Mahādaśā lord's troublesome star (F13:F21)
 DASHA_BHUKTI_TARA_COL = 8                    # Dasha_Calc: the Bhukti lord's troublesome star (H), both lords troublesome (I)
+VARGA_CODE_CELL = "B2"                       # Varga_Calc: the chart whose houses are listed (D1 … D60, a drop-down)
+VARGA_ROW0, VARGA_COL0 = 5, 3                # Varga_Calc: Lagna then the nine grahas in rows 5-14; D1 … D60 in C:R
+                                             #   (codes in row 4), then the chart picked in B2 (S) and the house in it (T)
+VARGA_HOUSE_ROW0 = 18                        # Varga_Calc: houses 1-12 of the chart picked in B2 (house, sign, grahas)
+VARGA_REF_ROW0 = 33                          # Varga_Calc: the sixteen vargas (code, name, how the sign is found)
 TREE_ROW0 = 4                                # DashaTree_Calc: bhava_rules.dasha_tree(…, 4) from this row (header row 3)
 TREE_COLS = dict(level=1, lord=2, path=3, start=4, end=5, years=6, now=7)
 PREDICT_ROW0 = 3                             # Predict_Calc (header row 2); 9 planets
@@ -227,8 +236,9 @@ def _ref_sheet(ws, rules):
 def _chart_sheet(ws, rules):
     ws["A1"] = "Session 23 calculator — set the Lagna and the grahas' signs and degrees; the other sheets recalculate"
     ws["A1"].font = Font(bold=True, size=13, color="6B1D2B")
-    ws["A3"] = "Lagna (rising sign)"
+    ws["A3"] = "Lagna (rising sign, its degree)"
     ws[LAGNA_CELL] = "Simha"
+    ws[LAGNA_DEG_CELL] = 15
     ws["D3"] = '=MATCH(B3,S23_Ref_Calc!$B$3:$B$14,0)-1'
     _head(ws, 4, ["Graha", "Sign", "Degree in sign", "Sign # (0-11)", "House from Lagna"])
     sample = {"Moon": 6, "Ketu": 7, "Saturn": 9, "Jupiter": 10, "Mars": 3, "Sun": 2, "Venus": 2, "Mercury": 1, "Rahu": 1}
@@ -242,7 +252,7 @@ def _chart_sheet(ws, rules):
         ws.cell(row=r, column=5, value=f"=MOD(D{r}-$D$3,12)+1")
         for col in (2, 3):
             ws.cell(row=r, column=col).fill = INPUT_FILL
-    ws["B3"].fill = INPUT_FILL
+    ws["B3"].fill = ws[LAGNA_DEG_CELL].fill = INPUT_FILL
     moon, sun = PLANET_ROW0 + 1, PLANET_ROW0
     ws["A15"], ws[MOON_LON_CELL] = "Moon longitude (°)", f"=D{moon}*30+C{moon}"
     ws["A16"], ws[SUN_LON_CELL] = "Sun longitude (°)", f"=D{sun}*30+C{sun}"
@@ -265,7 +275,8 @@ def _chart_sheet(ws, rules):
                  "Houses count from the Lagna sign. Enter each degree as the degree within its sign (0 to under 30), "
                  "not the absolute longitude; degrees decide Deep Exalted / Deep Debilitated and Moolatrikona. "
                  "Gender and the retrograde column feed the Sessions 24-27 readings (S23_Predict_Calc, S23_LifeArea_Calc). "
-                 "Born by day (between sunrise and sunset) and Gender decide Mahā Bhāgya Yoga (S23_Yoga_Calc).")
+                 "Born by day (between sunrise and sunset) and Gender decide Mahā Bhāgya Yoga (S23_Yoga_Calc). "
+                 "The Lagna's degree (C3) is used only by the divisional charts (S23_Varga_Calc).")
     ws["A23"].alignment = WRAP
     sex = DataValidation(type="list", formula1='"Male,Female"', allow_blank=True, showErrorMessage=True,
                          errorTitle="Gender", error="Choose Male or Female, or leave the cell empty.")
@@ -296,6 +307,7 @@ def _chart_sheet(ws, rules):
                          error="Enter the degree inside the sign: 0 up to (but not including) 30.")
     ws.add_data_validation(deg)
     deg.add(f"C{PLANET_ROW0}:C{PLANET_ROW0 + 8}")
+    deg.add(LAGNA_DEG_CELL)
     ws.column_dimensions["A"].width = 30
     for c in "BCDEF":
         ws.column_dimensions[c].width = 18
@@ -2260,6 +2272,104 @@ def yogas_from_sheet(ws):
     return out
 
 
+# ---- Varga_Calc (15 Dec 2026): Parāśara's sixteen divisional charts, the rules of varga.py -------------
+def _varga_sign(n, x):
+    """Excel expression for the sign (0 = Aries … 11 = Pisces) of longitude cell x in the D-n chart — varga.varga_sign:
+    the sign s and degree d as varga.split, the part p as varga.part (a point on a division starts the next part)."""
+    s = f"MOD(INT({x}/30),12)"
+    d = f"({x}-30*INT({x}/30))"
+    xd = f"({d}+{vg.EPS:.9f})"                # 0.000000001: plain digits, as Excel stores them
+    p = f"MIN(INT({xd}*{n}/30),{n - 1})"
+    odd = f"MOD({s},2)=0"                          # varga.is_odd: Aries, Gemini, Leo … are the even indexes
+    quality = lambda m, f, u: f"CHOOSE(MOD({s},3)+1,{m},{f},{u})"
+    if n == 1:
+        return s
+    if n == 2:
+        return f"IF({odd},4-{p},3+{p})"
+    if n == 30:
+        def ladder(parts):
+            (end, sign), rest = parts[0], parts[1:]
+            return str(sign) if not rest else f"IF({xd}<{end},{sign},{ladder(rest)})"
+        return f"IF({odd},{ladder(vg.TRIMSAMSA['odd'])},{ladder(vg.TRIMSAMSA['even'])})"
+    start = {3: None, 4: None, 60: None, 12: s, 7: f"{s}+IF({odd},0,6)", 9: f"{s}+{quality(0, 8, 4)}",
+             10: f"{s}+IF({odd},0,8)", 16: quality(0, 4, 8), 45: quality(0, 4, 8), 20: quality(0, 8, 4),
+             24: f"IF({odd},4,3)", 27: f"CHOOSE(MOD({s},4)+1,0,3,6,9)", 40: f"IF({odd},0,6)"}[n]
+    if n == 3:
+        return f"MOD({s}+4*{p},12)"
+    if n == 4:
+        return f"MOD({s}+3*{p},12)"
+    if n == 60:
+        return f"MOD({s}+MOD({p},12),12)"
+    return f"MOD({start}+{p},12)"
+
+
+def _varga_sheet(ws):
+    signs = "S23_Ref_Calc!$B$3:$B$14"
+    r0, c0, h0, f0 = VARGA_ROW0, VARGA_COL0, VARGA_HOUSE_ROW0, VARGA_REF_ROW0
+    chosen, house = c0 + 16, c0 + 17
+    ws["A1"] = "Divisional charts — Parāśara's sixteen vargas of the Lagna and the nine grahas (from S23_Chart)"
+    ws["A1"].font = Font(bold=True, size=13, color="6B1D2B")
+    ws["A2"] = "Chart to list by house (D1 … D60)"
+    ws[VARGA_CODE_CELL] = "D9"
+    ws[VARGA_CODE_CELL].fill = INPUT_FILL
+    ref = f"$A${f0}:$A${f0 + 15}"
+    ws["C2"] = (f'=INDEX($B${f0}:$B${f0 + 15},MATCH({VARGA_CODE_CELL},{ref},0))&" — "'
+                f'&INDEX($C${f0}:$C${f0 + 15},MATCH({VARGA_CODE_CELL},{ref},0))')
+    ws["A3"] = (f'=IF(S23_Chart!{LAGNA_DEG_CELL.replace("C", "$C$")}="","The Lagna\'s degree is empty on S23_Chart (C3): '
+                f'the Lagna below is taken at 0° of its sign, so its vargas may be wrong.","")')
+    ws["A3"].font = Font(bold=True, color="B00020")
+    _head(ws, r0 - 1, ["Graha", "Longitude (°)"] + [v["code"] for v in vg.VARGAS] + ["Chart in B2", "House in it"])
+    lagna_lon = f"=S23_Chart!$D$3*30+S23_Chart!{LAGNA_DEG_CELL.replace('C', '$C$')}"
+    for k, body in enumerate(vg.BODIES):
+        r = r0 + k
+        ws.cell(row=r, column=1, value=body)
+        src = PLANET_ROW0 + k - 1
+        ws.cell(row=r, column=2, value=lagna_lon if k == 0 else f"=S23_Chart!$D${src}*30+S23_Chart!$C${src}")
+        ws.cell(row=r, column=2).number_format = "0.0000"
+        for j, v in enumerate(vg.VARGAS):
+            ws.cell(row=r, column=c0 + j, value=f"=INDEX({signs},{_varga_sign(v['n'], f'$B{r}')}+1)")
+        ws.cell(row=r, column=chosen,
+                value=f"=INDEX(${L(c0)}{r}:${L(c0 + 15)}{r},MATCH({VARGA_CODE_CELL},${L(c0)}${r0 - 1}:${L(c0 + 15)}${r0 - 1},0))")
+        ws.cell(row=r, column=house,
+                value=f"=MOD(MATCH(${L(chosen)}{r},{signs},0)-MATCH(${L(chosen)}${r0},{signs},0),12)+1")
+    _head(ws, h0 - 1, ["House", "Sign", "Grahas (the chart in B2)"])
+    for h in range(1, 13):
+        r = h0 + h - 1
+        ws.cell(row=r, column=1, value=h)
+        ws.cell(row=r, column=2, value=f"=INDEX({signs},MOD(MATCH(${L(chosen)}${r0},{signs},0)+{h - 2},12)+1)")
+        parts = "&".join(f'IF(${L(house)}${r0 + k}=$A{r},", "&$A${r0 + k},"")' for k in range(1, 10))
+        ws.cell(row=r, column=3, value=f"=MID({parts},3,200)")
+        ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=c0 + 15)
+    _head(ws, f0 - 1, ["Varga", "Name", "How the sign is found"])
+    for k, v in enumerate(vg.VARGAS):
+        for j, val in enumerate((v["code"], v["name"], v["rule"]), 1):
+            ws.cell(row=f0 + k, column=j, value=val)
+        ws.cell(row=f0 + k, column=3).alignment = WRAP
+        ws.merge_cells(start_row=f0 + k, start_column=3, end_row=f0 + k, end_column=c0 + 15)
+        if len(v["rule"]) > 150:
+            ws.row_dimensions[f0 + k].height = 30
+    note = f0 + 17
+    ws.cell(row=note, column=1, value=(
+        "Each varga splits every 30° sign into N parts and maps the part a graha (or the Lagna) is in to a sign by the "
+        "rule above (Brihat Parashara Hora Shastra ch. 6); a point exactly on a division starts the next part. A varga "
+        "gives a sign, not a degree. Houses are whole signs counted from the varga's own Lagna. The page's Divisional "
+        "Charts tab shows the same charts.")).alignment = WRAP
+    ws.merge_cells(start_row=note, start_column=1, end_row=note, end_column=c0 + 15)
+    ws.row_dimensions[note].height = 45
+    dv = DataValidation(type="list", formula1=f"=${L(c0)}${r0 - 1}:${L(c0 + 15)}${r0 - 1}", allow_blank=False,
+                        showErrorMessage=True, errorTitle="Pick a varga",
+                        error="Choose one of D1 … D60 from the drop-down.")
+    ws.add_data_validation(dv)
+    dv.add(VARGA_CODE_CELL)
+    ws.freeze_panes = ws.cell(row=r0, column=3)
+    ws.column_dimensions["A"].width = 22
+    ws.column_dimensions["B"].width = 14
+    for j in range(16):
+        ws.column_dimensions[L(c0 + j)].width = 11
+    ws.column_dimensions[L(chosen)].width = 13
+    ws.column_dimensions[L(house)].width = 10
+
+
 # ---- assembly --------------------------------------------------------------------------------------
 def build_calc_sheets(wb, rules):
     """(Re)create the calculator sheets at the end of `wb`; the data sheets and everything else stay as they are."""
@@ -2276,6 +2386,7 @@ def build_calc_sheets(wb, rules):
     _life_area_sheet(sheets["LifeArea_Calc"], rules)
     _bhava_sheet(sheets["Bhava_Calc"], rules)
     _yoga_sheet(sheets["Yoga_Calc"], rules)
+    _varga_sheet(sheets["Varga_Calc"])
     _ref_sheet(sheets["Ref_Calc"], rules)
     for ws in sheets.values():
         ws.sheet_properties.tabColor = "2E7D78"
@@ -2518,10 +2629,11 @@ def install_in_master(master, rules=None, reset_data=False, previous=None):
 
 
 def set_inputs(wb, chart, now):
-    """Fill the S23_Chart sheet from a test/chart dict: {lagna, signs, degs, birth}; signs are 0-based."""
+    """Fill the S23_Chart sheet from a test/chart dict: {lagna, lagna_deg, signs, degs, birth}; signs are 0-based."""
     names = [r["sanskrit"] for r in _rules()["reference"]["RASHI"]]
     ws = wb[PREFIX + "Chart"]
     ws[LAGNA_CELL] = names[chart["lagna"]]
+    ws[LAGNA_DEG_CELL] = chart.get("lagna_deg")
     for k, p in enumerate(br.PLANET_ORDER):
         ws.cell(row=PLANET_ROW0 + k, column=2, value=names[chart["signs"][p]])
         ws.cell(row=PLANET_ROW0 + k, column=3, value=chart["degs"][p])

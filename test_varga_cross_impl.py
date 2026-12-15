@@ -353,5 +353,144 @@ class BrowserVargaTab(unittest.TestCase):
         self.assertIn("Lagna", nl["text"])
 
 
+SOFFICE = shutil.which("soffice") or shutil.which("libreoffice")
+# the degrees in a sign where some varga changes sign (and a hair either side): the cases most likely to split engines
+EDGES = sorted({round(30 * k / n, 12) for n in vg.DIVISIONS for k in range(1, n)} | {5.0, 10.0, 12.0, 18.0, 20.0, 25.0})
+EXCEL_CODES = ["D9", "D10", "D30", "D60", "D1", "D2", "D27", "D45"]
+
+
+def excel_charts():
+    """Inputs for S23_Chart (signs 0-11, degrees in the sign), one per chosen varga in EXCEL_CODES: half random degrees,
+    half degrees on a division or 1e-7 either side of one; the last chart leaves the Lagna's degree empty."""
+    import datetime
+    rng = random.Random(2026_12_15)
+    out = []
+    for i, code in enumerate(EXCEL_CODES):
+        def deg():
+            if i % 2 == 0:
+                return rng.uniform(0, 29.999999)
+            return min(max(rng.choice(EDGES) + rng.choice((-1e-7, 0.0, 0.0, 1e-7)), 0.0), 29.999999)
+        planets = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
+        out.append({"code": code, "lagna": rng.randrange(12), "lagna_deg": deg(),
+                    "signs": {p: rng.randrange(12) for p in planets}, "degs": {p: deg() for p in planets},
+                    "birth": datetime.datetime(1980, 1, 1, 12, 0)})
+    out[-1]["lagna_deg"] = None
+    return out
+
+
+def excel_lons(c):
+    lons = {p: c["signs"][p] * 30 + c["degs"][p] for p in c["signs"]}
+    lons["Lagna"] = c["lagna"] * 30 + (c["lagna_deg"] or 0)
+    return lons
+
+
+@unittest.skipUnless(SOFFICE, "LibreOffice not installed")
+class ExcelVarga(unittest.TestCase):
+    """S23_Varga_Calc, recalculated by LibreOffice: the sixteen vargas of the Lagna and the nine grahas, and the houses
+    of the chart picked in B2, equal varga.py — on random degrees and on the division points themselves."""
+
+    @classmethod
+    def setUpClass(cls):
+        import datetime
+        import tempfile
+        import openpyxl
+        import make_session23_xlsx as mx
+        from test_session23_cross_impl import _lo_recalc
+        cls.mx = mx
+        cls.names = [r["sanskrit"] for r in mx._rules()["reference"]["RASHI"]]
+        cls.tmp_dir = tempfile.TemporaryDirectory()
+        tmp = pathlib.Path(cls.tmp_dir.name)
+        base = tmp / "base.xlsx"
+        mx.build_workbook(base)
+        cls.built = openpyxl.load_workbook(base)
+        src, out = tmp / "in", tmp / "out"
+        src.mkdir()
+        out.mkdir()
+        cls.cases, paths = excel_charts(), []
+        for i, c in enumerate(cls.cases):
+            wb = openpyxl.load_workbook(base)
+            mx.set_inputs(wb, c, datetime.datetime(2026, 12, 15, 12, 0))
+            wb[mx.PREFIX + "Varga_Calc"][mx.VARGA_CODE_CELL] = c["code"]
+            f = src / f"v{i}.xlsx"
+            wb.save(f)
+            paths.append(f)
+        _lo_recalc(paths, out)
+        cls.books = [openpyxl.load_workbook(out / p.name, data_only=True) for p in paths]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp_dir.cleanup()
+
+    def sheet(self, i):
+        return self.books[i][self.mx.PREFIX + "Varga_Calc"]
+
+    def test_the_sheet_is_a_calculator_sheet_with_the_sixteen_codes_and_a_drop_down(self):
+        mx = self.mx
+        self.assertIn(mx.PREFIX + "Varga_Calc", mx.CALC_SHEETS)
+        ws = self.built[mx.PREFIX + "Varga_Calc"]
+        head = [ws.cell(row=mx.VARGA_ROW0 - 1, column=mx.VARGA_COL0 + j).value for j in range(16)]
+        self.assertEqual(head, [v["code"] for v in vg.VARGAS])
+        self.assertEqual([ws.cell(row=mx.VARGA_ROW0 + k, column=1).value for k in range(10)], list(vg.BODIES))
+        self.assertEqual(ws[mx.VARGA_CODE_CELL].value, "D9")
+        lists = [dv for dv in ws.data_validations.dataValidation if dv.type == "list"]
+        self.assertEqual([str(dv.sqref) for dv in lists], [mx.VARGA_CODE_CELL])
+        first, last = L_(mx.VARGA_COL0), L_(mx.VARGA_COL0 + 15)
+        self.assertEqual(lists[0].formula1, f"=${first}${mx.VARGA_ROW0 - 1}:${last}${mx.VARGA_ROW0 - 1}")
+        ref = [[ws.cell(row=mx.VARGA_REF_ROW0 + k, column=j).value for j in (1, 2, 3)] for k in range(16)]
+        self.assertEqual(ref, [[v["code"], v["name"], v["rule"]] for v in vg.VARGAS])
+
+    def test_the_chart_sheet_takes_the_lagna_degree(self):
+        mx = self.mx
+        ws = self.built[mx.PREFIX + "Chart"]
+        self.assertEqual(mx.LAGNA_DEG_CELL, "C3")
+        self.assertEqual(ws[mx.LAGNA_DEG_CELL].value, 15)
+        self.assertEqual(ws[mx.LAGNA_DEG_CELL].fill.fgColor.rgb[-6:], "FFF3D6")
+        decimals = [str(dv.sqref) for dv in ws.data_validations.dataValidation if dv.type == "decimal"]
+        self.assertTrue(any(mx.LAGNA_DEG_CELL in s.split() for s in decimals), decimals)
+
+    def test_every_varga_sign_equals_python(self):
+        mx = self.mx
+        for i, c in enumerate(self.cases):
+            ws, want = self.sheet(i), vg.all_vargas(excel_lons(c))
+            for k, b in enumerate(vg.BODIES):
+                r = mx.VARGA_ROW0 + k
+                self.assertAlmostEqual(ws.cell(row=r, column=2).value, excel_lons(c)[b], places=9)
+                for j, v in enumerate(vg.VARGAS):
+                    got = ws.cell(row=r, column=mx.VARGA_COL0 + j).value
+                    self.assertEqual(got, self.names[want[v["code"]][b]],
+                                     (i, b, v["code"], excel_lons(c)[b]))
+
+    def test_the_chosen_chart_and_its_houses_equal_python(self):
+        mx = self.mx
+        for i, c in enumerate(self.cases):
+            ws = self.sheet(i)
+            n = int(c["code"][1:])
+            ch = vg.varga_chart(excel_lons(c), n)
+            v = vg.VARGAS[vg.DIVISIONS.index(n)]
+            self.assertEqual(ws[mx.VARGA_CODE_CELL].value, c["code"])
+            self.assertIn(v["name"], ws.cell(row=2, column=3).value)
+            self.assertIn(v["rule"], ws.cell(row=2, column=3).value)
+            for k, b in enumerate(vg.BODIES):
+                r = mx.VARGA_ROW0 + k
+                self.assertEqual(ws.cell(row=r, column=mx.VARGA_COL0 + 16).value, self.names[ch["signs"][b]], (i, b))
+                self.assertEqual(ws.cell(row=r, column=mx.VARGA_COL0 + 17).value, ch["houses"][b], (i, b))
+            for h in range(1, 13):
+                r = mx.VARGA_HOUSE_ROW0 + h - 1
+                grahas = ", ".join(b for b in vg.BODIES[1:] if ch["houses"][b] == h)
+                row = [ws.cell(row=r, column=j).value for j in (1, 2, 3)]
+                self.assertEqual(row[:2], [h, self.names[(ch["lagna"] + h - 1) % 12]], (i, h))
+                self.assertEqual(row[2] or "", grahas, (i, h))
+
+    def test_an_empty_lagna_degree_is_flagged(self):
+        notes = [self.sheet(i).cell(row=3, column=1).value or "" for i in range(len(self.cases))]
+        self.assertTrue(all(n == "" for n in notes[:-1]), notes)
+        self.assertIn("C3", notes[-1])
+
+
+def L_(col):
+    from openpyxl.utils import get_column_letter
+    return get_column_letter(col)
+
+
 if __name__ == "__main__":
     unittest.main()
