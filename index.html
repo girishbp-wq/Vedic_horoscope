@@ -437,6 +437,7 @@ details.section[open] > summary::after { content: "−"; }
   background: rgba(231,200,118,.18);
 }
 .planet-table tr:hover td { background: rgba(231,200,118,.10); }
+.planet-table .pt-house { text-align: center; }
 .planet-table td .glyph-mini { display: inline-block; width: 22px; color: var(--saffron); font-weight: 700; }
 .deva { font-size: 19px; color: var(--maroon); font-weight: 600; line-height: 1.5;
         font-family: 'Noto Sans Devanagari','Nirmala UI','Mangal',serif; }
@@ -4251,21 +4252,25 @@ function renderPlanetTable(sidereal, lagnaRashiNum, retroSet, lagnaLon) {
                     Venus:"♀", Saturn:"♄", Rahu:"☊", Ketu:"☋" };
   const balaStr = b => b==null ? "" : ` · ${b % 1 === 0 ? b : b.toFixed(1)}%`;
   let html = `<thead>
-    <tr><th>Point</th><th>Rashi</th><th>Degree</th><th>Nakshatra (Pada)</th><th>House</th><th>Lord</th><th>Dignity · Sthana Bala</th></tr>
+    <tr><th>Point</th><th>Rashi</th><th>Degree</th><th>Nakshatra (Pada)</th><th class="pt-house">House</th><th>Lord</th><th>D9 (Navāṁśa)</th><th>Dignity · Sthana Bala</th></tr>
   </thead><tbody>`;
+  // the Navāṁśa (D9) sign of a longitude, from the divisional-chart engine (vargaSign, varga.py)
+  const d9Cell = lon => { const s = vargaSign(lon, 9), r = getRashi(s + 1);
+    return `<td class="pt-d9" data-sign="${s}">${r.glyph} ${r.sanskrit} (${r.english})</td>`; };
   // Lagna (Ascendant) — the rising point; carries a rashi, degree and nakshatra like a graha,
   // but has no dignity/Sthana Bala (it is a chart point, not a planet). Always house 1.
   if (lagnaLon != null) {
     const lo = rashiOf(lagnaLon);
     const lr = getRashi(lo.n);
     const lnak = nakshatraOf(lagnaLon);
-    html += `<tr style="background:rgba(245,158,11,.07)">
+    html += `<tr data-body="Lagna" style="background:rgba(245,158,11,.07)">
       <td><span class="glyph-mini">⬆</span><strong>Lagna</strong> <span style="color:var(--muted); font-size:.82em">(Ascendant)</span></td>
       <td>${lr.glyph} ${lr.sanskrit} (${lr.english})</td>
       <td>${fmtDeg(lo.deg)}</td>
       <td>${lnak.name} <span style="color:var(--muted)">(pada ${lnak.pada})</span></td>
-      <td>House 1</td>
+      <td class="pt-house">1</td>
       <td>${lr.lord}</td>
+      ${d9Cell(lagnaLon)}
       <td><span style="color:var(--muted)">— (chart point, no bala)</span></td>
     </tr>`;
   }
@@ -4278,13 +4283,14 @@ function renderPlanetTable(sidereal, lagnaRashiNum, retroSet, lagnaLon) {
     const retro = retroSet.has(p) ? ` <span class="section-flag flag-retro">℞ Retro</span>` : "";
     const combust = isCombust(p, sidereal) ? ` <span class="section-flag flag-debilitated">Combust ${sunGap(p, sidereal).toFixed(1)}°</span>` : "";
     const eclipsed = isRahuEclipsed(p, sidereal) ? ` <span class="section-flag flag-debilitated flag-deep" title="${RAHU_ECLIPSE_NOTE}">🌑 Eclipsed by Rahu</span>` : "";
-    html += `<tr>
+    html += `<tr data-body="${p}">
       <td><span class="glyph-mini">${GLYPHS[p]}</span><strong>${p}</strong></td>
       <td>${r.glyph} ${r.sanskrit} (${r.english})</td>
       <td>${fmtDeg(deg)}${retro}</td>
       <td>${nak.name} <span style="color:var(--muted)">(pada ${nak.pada})</span></td>
-      <td>House ${house}</td>
+      <td class="pt-house">${house}</td>
       <td>${r.lord}</td>
+      ${d9Cell(sidereal[p])}
       <td><span class="section-flag flag-${dig.flag}${dig.label.startsWith('Deep') ? ' flag-deep' : ''}">${dig.label}${balaStr(dig.bala)}</span>${combust}${eclipsed}
         ${dig.note ? `<span class="dig-note">${dig.note}</span>` : ""}${eclipsed ? `<span class="dig-note">${RAHU_ECLIPSE_NOTE}</span>` : ""}</td>
     </tr>`;
@@ -5981,7 +5987,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-15 · Divisional charts: the sixteen vargas";
+const TOOL_VERSION = "2026-12-15 · Graha Placements: the Navāṁśa (D9) of each point, house as a number";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }

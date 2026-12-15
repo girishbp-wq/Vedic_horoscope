@@ -186,6 +186,12 @@ const SHOW = [9, 10, 30, 60, 1, 2];
       table: [...document.querySelectorAll('#varga-table tbody tr')].map(tr => ({body: tr.dataset.body,
         cells: [...tr.querySelectorAll('td[data-n]')].map(td => ({n: +td.dataset.n, sign: +td.dataset.sign, text: td.textContent.trim()}))})),
       head: [...document.querySelectorAll('#varga-table thead th')].map(th => th.textContent.trim()),
+      placements: {
+        head: [...document.querySelectorAll('#planet-table thead th')].map(th => th.textContent.trim()),
+        rows: [...document.querySelectorAll('#planet-table tbody tr')].map(tr => ({body: tr.dataset.body,
+          house: (tr.querySelector('td.pt-house') || {}).textContent, d9: +(tr.querySelector('td.pt-d9') || {dataset: {}}).dataset.sign,
+          d9text: (tr.querySelector('td.pt-d9') || {}).textContent})),
+      },
     }));
     d.first = await read();
     d.views = {};
@@ -217,6 +223,13 @@ const SHOW = [9, 10, 30, 60, 1, 2];
                 wrapW: Math.round(w.getBoundingClientRect().width), scrolls: t.scrollWidth > w.clientWidth,
                 chartRight: Math.round(c.right)};
       });
+      await page.click('#reportNav button:has-text("Planetary Details")');
+      out.phonePlacements = await page.evaluate(() => {
+        const t = document.getElementById('planet-table');
+        return {vw: window.innerWidth, pageScrollW: document.documentElement.scrollWidth,
+                tableRight: Math.round(t.getBoundingClientRect().right)};
+      });
+      await page.click('#reportNav button:has-text("Divisional Charts")');
       await page.setViewportSize({width: 695, height: 1000});
       await page.emulateMedia({media: 'print'});
       out.print = await page.evaluate(() => {
@@ -224,7 +237,9 @@ const SHOW = [9, 10, 30, 60, 1, 2];
         return {tabs: getComputedStyle(document.querySelector('#varga-body .varga-tabs')).display,
                 style: getComputedStyle(document.getElementById('vargaStyleTabs')).display,
                 section: getComputedStyle(document.getElementById('varga-body').closest('details')).display,
-                wrapClient: w.clientWidth, tableScroll: t.scrollWidth};
+                wrapClient: w.clientWidth, tableScroll: t.scrollWidth,
+                placements: (() => { const p = document.getElementById('planet-table');
+                  return {table: p.scrollWidth, room: p.parentElement.clientWidth}; })()};
       });
       await page.emulateMedia({media: 'screen'});
       await page.setViewportSize({width: 1280, height: 900});
@@ -345,6 +360,31 @@ class BrowserVargaTab(unittest.TestCase):
         self.assertEqual(pr["style"], "none")
         self.assertNotEqual(pr["section"], "none")
         self.assertLessEqual(pr["tableScroll"], pr["wrapClient"])
+
+    def test_graha_placements_show_the_navamsa_sign_of_each_point(self):
+        for d in self.out["charts"]:
+            pl = d["placements"]
+            self.assertEqual(pl["head"][-2:], ["D9 (Navāṁśa)", "Dignity · Sthana Bala"])
+            self.assertEqual([r["body"] for r in pl["rows"]], list(vg.BODIES))
+            lons = dict(d["sid"], Lagna=d["lagnaLon"])
+            for r in pl["rows"]:
+                s = vg.varga_sign(lons[r["body"]], 9)
+                self.assertEqual(r["d9"], s, r["body"])
+                self.assertIn(f"({vg.SIGNS[s]})", r["d9text"])
+
+    def test_graha_placements_give_the_house_as_a_bare_number(self):
+        for d in self.out["charts"]:
+            lagna = int(d["lagnaLon"] // 30)
+            for r in d["placements"]["rows"]:
+                lon = d["lagnaLon"] if r["body"] == "Lagna" else d["sid"][r["body"]]
+                self.assertEqual(r["house"].strip(), str((int(lon // 30) - lagna) % 12 + 1), r["body"])
+
+    def test_graha_placements_fit_a_phone_and_a4(self):
+        ph = self.out["phonePlacements"]
+        self.assertLessEqual(ph["pageScrollW"], ph["vw"])
+        self.assertLessEqual(ph["tableRight"], ph["vw"])
+        pr = self.out["print"]["placements"]
+        self.assertLessEqual(pr["table"], pr["room"])
 
     def test_without_a_lagna_the_table_lists_the_grahas_and_says_why(self):
         nl = self.out["noLagna"]
