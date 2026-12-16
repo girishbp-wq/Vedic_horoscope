@@ -71,6 +71,8 @@ CALC_SHEETS = [PREFIX + n for n in CALC_NAMES]
 # ---- layout contract (used by the tests) -------------------------------------------------------
 LAGNA_CELL, PLANET_ROW0 = "B3", 5            # Chart: Lagna sign; planets in rows 5-13 (name, sign, degree, sign #, house)
 LAGNA_DEG_CELL = "C3"                        # Chart: the Lagna's degree in its sign (used by the divisional charts)
+NAK_COL0, NAK_HELP_COL0 = 9, 14              # Chart: nakṣatra, pada, star lord, KP sub lord, D9 in I:M (Lagna row 3, grahas
+                                             #   rows 5-13); hidden helpers in N:O (nakṣatra # 0-26, degree in it)
 MOON_LON_CELL, SUN_LON_CELL, WAXING_CELL = "B15", "B16", "B17"
 BIRTH_CELL, NOW_CELL = "B18", "B19"
 GENDER_CELL, AGE_CELL = "B20", "B21"          # Chart: Male / Female / blank; age in years at "Now"
@@ -222,6 +224,12 @@ def _ref_sheet(ws, rules):
     for i, r in enumerate(ref["RASHI"]):
         for j, v in enumerate([r["tatwa"], r["direction"], r["varna"], ", ".join(r["traits"])]):
             ws.cell(row=3 + i, column=REF_RASHI_COL0 + j, value=v)
+    _head(ws, 2, ["Years before (KP)"], col0=REF_KPCUM_COL)
+    cum, order = 0, ref["VORDER"] + ref["VORDER"][:-1]
+    for i in range(18):                          # a nakṣatra whose star lord is order[i] has its subs from here
+        ws.cell(row=3 + i, column=REF_KPCUM_COL, value=cum)
+        if i < 17:
+            cum += ref["VYEARS"][order[i]]
     _head(ws, 2, ["Qualities", "Signifies", "Combustion effect"], col0=REF_PLANET_COL0)
     for k, p in enumerate(br.PLANET_ORDER):
         kk = ref["KARAKATWAS"][p]
@@ -276,7 +284,8 @@ def _chart_sheet(ws, rules):
                  "not the absolute longitude; degrees decide Deep Exalted / Deep Debilitated and Moolatrikona. "
                  "Gender and the retrograde column feed the Sessions 24-27 readings (S23_Predict_Calc, S23_LifeArea_Calc). "
                  "Born by day (between sunrise and sunset) and Gender decide Mahā Bhāgya Yoga (S23_Yoga_Calc). "
-                 "The Lagna's degree (C3) is used only by the divisional charts (S23_Varga_Calc).")
+                 "The Lagna's degree (C3) is used only by the divisional charts (S23_Varga_Calc) and its nakṣatra. "
+                 "Columns I-M show each point's nakṣatra, pada, star lord, KP sub lord and Navāṁśa (D9).")
     ws["A23"].alignment = WRAP
     sex = DataValidation(type="list", formula1='"Male,Female"', allow_blank=True, showErrorMessage=True,
                          errorTitle="Gender", error="Choose Male or Female, or leave the cell empty.")
@@ -311,6 +320,31 @@ def _chart_sheet(ws, rules):
     ws.column_dimensions["A"].width = 30
     for c in "BCDEF":
         ws.column_dimensions[c].width = 18
+    _nakshatra_columns(ws)
+
+
+def _nakshatra_columns(ws):
+    """Each point's nakṣatra, pada, star lord, KP sub lord (nakshatra.py) and Navāṁśa (S23_Varga_Calc), as on the page."""
+    names, lords = "S23_Ref_Calc!$AJ$3:$AJ$29", "S23_Ref_Calc!$AK$3:$AK$29"
+    cum = f"S23_Ref_Calc!${L(REF_KPCUM_COL)}$3:${L(REF_KPCUM_COL)}$20"
+    c, n, d = NAK_COL0, L(NAK_HELP_COL0), L(NAK_HELP_COL0 + 1)
+    _head(ws, 4, ["Nakṣatra", "Pada", "Star lord", "Sub lord (KP)", "D9 (Navāṁśa)"], col0=c)
+    _head(ws, 4, ["Nakṣatra # (0-26)", "Degree in it"], col0=NAK_HELP_COL0)
+    d9 = L(VARGA_COL0 + vg.DIVISIONS.index(9))
+    for k, r in enumerate([3] + [PLANET_ROW0 + i for i in range(9)]):
+        lon = f"MOD($D{r}*30+$C{r},360)"
+        ws.cell(row=r, column=NAK_HELP_COL0, value=f"=INT({lon}/(360/27))")
+        ws.cell(row=r, column=NAK_HELP_COL0 + 1, value=f"={lon}-{n}{r}*(360/27)")
+        ws.cell(row=r, column=c, value=f"=INDEX({names},{n}{r}+1)")
+        ws.cell(row=r, column=c + 1, value=f"=INT({d}{r}/((360/27)/4))+1")
+        ws.cell(row=r, column=c + 2, value=f"=INDEX({lords},{n}{r}+1)")
+        i0 = f"MOD({n}{r},9)"
+        ws.cell(row=r, column=c + 3, value=f"=INDEX({VO_RANGE},MOD(MIN(MATCH(INDEX({cum},{i0}+1)+{d}{r}*9,{cum},1)-1,{i0}+8),9)+1)")
+        ws.cell(row=r, column=c + 4, value=f"=S23_Varga_Calc!${d9}${VARGA_ROW0 + k}")
+    for j, w in enumerate((18, 7, 12, 14, 14)):
+        ws.column_dimensions[L(c + j)].width = w
+    for col in (NAK_HELP_COL0, NAK_HELP_COL0 + 1):
+        ws.column_dimensions[L(col)].hidden = True
 
 
 # ---- Classes_Calc ---------------------------------------------------------------------------------
@@ -1043,6 +1077,7 @@ BHAVA_CELL = "B2"
 REF_FULLNAME_COL, REF_KARAKA_COL = 46, 47     # Ref_Calc: per house (rows 3-14) the full name and its karakas
 REF_RASHI_COL0 = 49                           # Ref_Calc: per sign (rows 3-14) tatwa, direction, varna, traits
 REF_PLANET_COL0 = 54                          # Ref_Calc: per planet (rows 3-11) qualities, signifies, combustion effect
+REF_KPCUM_COL = 58                            # Ref_Calc: rows 3-20, the daśā years before each lord, twice round (KP subs)
 BV_CLASS_ROW0 = 19                            # Bhava_Calc: the ten classes (header row 18)
 BV_FACT_ROW0 = 32                             # Bhava_Calc: one row per planet (header row 31)
 BV_FACT_COLS = dict(planet=1, house=2, classes=3, roles=4, dignity=5, dignity_effect=6, digbala=7, digbala_text=8,

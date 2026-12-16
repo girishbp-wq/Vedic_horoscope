@@ -207,5 +207,93 @@ class BrowserNakshatra(unittest.TestCase):
         self.assertLessEqual(self.out["print"]["table"], self.out["print"]["room"])
 
 
+SOFFICE = shutil.which("soffice") or shutil.which("libreoffice")
+
+
+def excel_charts():
+    """S23_Chart inputs: random degrees, and degrees 1e-7 either side of a pada or sub-lord division (spreadsheet
+    engines round a value a hair from an integer differently, so a point exactly on a division is not compared)."""
+    import datetime
+    rng = random.Random(1612)
+    edges = sorted({(b - 30 * int(b // 30), int(b // 30)) for k in range(27) for _, b, _ in nk.subs(k)[1:]}
+                   | {((k * nk.NAK_SIZE + q * nk.PADA_SIZE) % 30, int((k * nk.NAK_SIZE + q * nk.PADA_SIZE) // 30))
+                      for k in range(27) for q in range(4)})
+    planets = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
+    out = []
+    for i in range(6):
+        def pick():
+            if i % 2 == 0:
+                return rng.randrange(12), rng.uniform(0, 29.999999)
+            d, s = rng.choice(edges)
+            return s, min(max(d + rng.choice((-1e-7, 1e-7)), 0.0), 29.999999)
+        lagna, ldeg = pick()
+        pos = {p: pick() for p in planets}
+        out.append({"lagna": lagna, "lagna_deg": ldeg, "signs": {p: pos[p][0] for p in planets},
+                    "degs": {p: pos[p][1] for p in planets}, "birth": datetime.datetime(1980, 1, 1, 12, 0)})
+    return out
+
+
+@unittest.skipUnless(SOFFICE, "LibreOffice not installed")
+class ExcelNakshatra(unittest.TestCase):
+    """S23_Chart, recalculated by LibreOffice: each point's nakshatra, pada, star lord, KP sub lord and D9 equal
+    nakshatra.py and varga.py."""
+
+    @classmethod
+    def setUpClass(cls):
+        import datetime
+        import tempfile
+        import openpyxl
+        import make_session23_xlsx as mx
+        from test_session23_cross_impl import _lo_recalc
+        cls.mx = mx
+        cls.names = [r["sanskrit"] for r in mx._rules()["reference"]["RASHI"]]
+        cls.tmp_dir = tempfile.TemporaryDirectory()
+        tmp = pathlib.Path(cls.tmp_dir.name)
+        base = tmp / "base.xlsx"
+        mx.build_workbook(base)
+        cls.built = openpyxl.load_workbook(base)
+        src, out = tmp / "in", tmp / "out"
+        src.mkdir()
+        out.mkdir()
+        cls.cases, paths = excel_charts(), []
+        for i, c in enumerate(cls.cases):
+            wb = openpyxl.load_workbook(base)
+            mx.set_inputs(wb, c, datetime.datetime(2026, 12, 16, 12, 0))
+            f = src / f"n{i}.xlsx"
+            wb.save(f)
+            paths.append(f)
+        _lo_recalc(paths, out)
+        cls.books = [openpyxl.load_workbook(out / p.name, data_only=True)[mx.PREFIX + "Chart"] for p in paths]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp_dir.cleanup()
+
+    def rows(self):
+        mx = self.mx
+        return [("Lagna", 3)] + [(p, mx.PLANET_ROW0 + k) for k, p in enumerate(vg.BODIES[1:])]
+
+    def test_the_columns_and_the_years_table(self):
+        mx, ws = self.mx, self.built[self.mx.PREFIX + "Chart"]
+        head = [ws.cell(row=4, column=mx.NAK_COL0 + j).value for j in range(5)]
+        self.assertEqual(head, ["Nakṣatra", "Pada", "Star lord", "Sub lord (KP)", "D9 (Navāṁśa)"])
+        ref = self.built[mx.PREFIX + "Ref_Calc"]
+        self.assertEqual([ref.cell(row=3 + i, column=mx.REF_KPCUM_COL).value for i in range(18)], nk.CUM)
+        for col in (mx.NAK_HELP_COL0, mx.NAK_HELP_COL0 + 1):
+            self.assertTrue(ws.column_dimensions[mx.L(col)].hidden)
+
+    def test_every_point_equals_python(self):
+        mx = self.mx
+        for i, c in enumerate(self.cases):
+            ws = self.books[i]
+            lons = {p: c["signs"][p] * 30 + c["degs"][p] for p in c["signs"]}
+            lons["Lagna"] = c["lagna"] * 30 + c["lagna_deg"]
+            for body, r in self.rows():
+                n = nk.nakshatra(lons[body])
+                got = [ws.cell(row=r, column=mx.NAK_COL0 + j).value for j in range(5)]
+                want = [n["name"], n["pada"], n["lord"], n["sub_lord"], self.names[vg.varga_sign(lons[body], 9)]]
+                self.assertEqual(got, want, (i, body, lons[body]))
+
+
 if __name__ == "__main__":
     unittest.main()

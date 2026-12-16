@@ -371,6 +371,38 @@ To update:
    chart again, now with the Lagna's degree in C3); no data sheet changes.
 3. Open the workbook in Excel, save once, close it, and run `publish.bat` — it should report no changes.
 
+## Planet profiles, star lords and sub lords (16 Dec 2026) — one-time update
+- **The Sun's kārakatwas** from her slides (PPT 1 to 30, pp. 120–122) — portfolio King, tatwa Agni, guna Sathwa, varna
+  Kshatriya, colour Orange / Red, metal Copper, grain Wheat, gem Ruby, devatha Lord Shiva, taste Pungent, flower Lotus,
+  direction East, letters (the vowels), education, season, gender, shape, pārāyaṇa, plants, months of pregnancy,
+  spices, household articles, animals, places and his beejākṣari; the 1st son joins his relations.
+- **Rahu and Ketu** in the Planet Profile: the cells that read "(later session)" or were empty now carry what the
+  workbook's own Node Comparison (Session 13) and her p. 261 give — grandparents, profession, body parts, doṣa,
+  diseases, nature (natural malefics, chāyā grahas), avatar, birthday, gothra, consort, number, portfolio, tatwa, guna,
+  colour, metal, grain, gem, deity, taste, aspect, direction, gender, pārāyaṇa, household articles, animals, places,
+  beejākṣari. What a node does not have (deep degrees, soul/mind/body, reputation) reads "— (chāyā graha)"; Ketu's
+  vehicle, not stated in Session 13, stays as it is. On the page, the Graha Attributes table now has Ketu's gothra
+  (Jaimini), avatar (Matsya) and birthday.
+- **Star lord and sub lord (KP).** Graha Placements gains a **Star · Sub lord** column; the Janma Nakṣatra table gives
+  the Moon's sub lord; the reference table of the 27 nakṣatras says where each lies (for example Krittika: Mesha
+  26°40′ – Vrishaba 10°00′). Each nakṣatra's nine subs run in the daśā order from its own star lord, each in
+  proportion to that lord's years (years ÷ 120 × 13°20′). Sub lords are a Krishnamurti Paddhati idea, not in her
+  sessions 1–30.
+- **In the workbook**, `S23_Chart` columns **I–M** show the nakṣatra, pada, star lord, sub lord and Navāṁśa (D9) of the
+  Lagna (row 3) and the nine grahas; `S23_Ref_Calc` holds the daśā years the sub lords are counted from.
+- **In Python**, `nakshatra.py`: `nakshatra(longitude)` gives the name, pada, star lord and sub lord;
+  `python nakshatra.py 128.5` prints them.
+
+To update — **in this order**, so that the publish keeps the Sun's and the nodes' new profiles:
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python patch_master_workbook.py`. It copies the workbook to `backups` first and fills only cells that are still
+   empty or read "(later session)"; a cell you have written yourself is listed as "skipped" and left alone.
+3. Run `python make_session23_xlsx.py --install` (it rebuilds the calculator sheets, `S23_Chart` included — enter your
+   chart again).
+4. Open the workbook in Excel, save once, close it, and run `publish.bat`. If publish runs before step 2, it rebuilds
+   the page's planet profiles from the unpatched workbook and the Sun's and the nodes' new entries disappear from the
+   site until the patch is run.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".
@@ -472,7 +504,7 @@ without its small note and no source references; the page shows everything.
 | `S23_ChartReadings` | Session 28: her Chart 3 sentences. `Kind` is `in` (Planet in House, With in the same sign), `aspects` (Planet aspects House, With too), `aspects lord` (Planet aspects the lord of House) or `aspects planet` (Planet aspects the planet in With; House blank). Planet / With: a planet, `benefic`, `malefic` or `Nth lord` (`8th lord`); `Condition` blank, `exalted` or `debilitated` |
 | `S23_Yogas` | her yogas of 2024 (S29, S30): `Key` (keep it as it is; `about` = her lines on yogas in general), Name, Group, Definition, Results, Source |
 | `S23_DegreeStages` | Session 28: the degree bands (From up to, not including, To), her sentence for each, `Applies` = `any` or `malefic` (Mars, Saturn, Rāhu, Ketu), `AfterAge` = the age from which the planet gives its results |
-| `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender, Retrograde and Born by day on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa, and the troublesome 3rd, 5th and 7th stars with the periods of their lords; `S23_DashaTree_Calc` every period down to Sookshma, opened and closed with Excel's outline buttons; `S23_Yoga_Calc` her yogas of 2024 in the chart; `S23_Varga_Calc` the sixteen divisional charts (Lagna's degree in C3 of `S23_Chart`; the chart to list by house in B2) |
+| `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender, Retrograde and Born by day on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa, and the troublesome 3rd, 5th and 7th stars with the periods of their lords; `S23_DashaTree_Calc` every period down to Sookshma, opened and closed with Excel's outline buttons; `S23_Yoga_Calc` her yogas of 2024 in the chart; `S23_Varga_Calc` the sixteen divisional charts (Lagna's degree in C3 of `S23_Chart`; the chart to list by house in B2); `S23_Chart` columns I–M each point's nakṣatra, pada, star lord, KP sub lord and D9 |
 
 ## Python
 `bhava_rules.py` reads `session23_rules.json` (generated by the publish step). Its main functions are `classification_tables`, `badhaka`,
@@ -480,12 +512,13 @@ without its small note and no source references; the page shows everything.
 Sessions 24-27 `context`, `chart_conditions`, `aspect_meaning`, `life_area` and `life_areas`, and for Sessions 28-29
 `strength_detail`, `chart_readings`, `degree_stage`, `sub_periods`, `dasha_chain`, `dasha_tree` (every period to a level), `tara_lords` and `tara_periods` (the troublesome daśās), and for the bhāva-by-bhāva
 view `planet_facts` and `bhava_reading`, and for the class of 22 Oct 2026 `planet_remedies` (her Mars remedies), and for her 2024 decks `yogas`.
-`varga.py` gives Parāśara's sixteen divisional charts: `varga_sign`, `varga_chart` and `all_vargas`.
+`varga.py` gives Parāśara's sixteen divisional charts: `varga_sign`, `varga_chart` and `all_vargas`; `nakshatra.py` the
+nakṣatra, pada, star lord and KP sub lord of a longitude.
 
 ## A standalone copy
 `python make_session23_xlsx.py --export Session23_Rules.xlsx` writes a separate workbook with the same sheets
 (handy for sharing); the master stays the source of truth.
 
 ## Checks
-`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl`
+`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl test_nakshatra test_nakshatra_cross_impl test_patch_master_workbook`
 — compares Python, the page and the Excel formulas on random charts and on the teacher's own example charts.
