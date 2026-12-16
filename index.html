@@ -438,6 +438,7 @@ details.section[open] > summary::after { content: "−"; }
 }
 .planet-table tr:hover td { background: rgba(231,200,118,.10); }
 .planet-table .pt-house { text-align: center; }
+.planet-table td.pt-kp, .rtable td.nk-span { white-space: nowrap; }
 .planet-table td .glyph-mini { display: inline-block; width: 22px; color: var(--saffron); font-weight: 700; }
 .deva { font-size: 19px; color: var(--maroon); font-weight: 600; line-height: 1.5;
         font-family: 'Noto Sans Devanagari','Nirmala UI','Mangal',serif; }
@@ -1061,6 +1062,8 @@ ol.s23-7steps > li { margin: 10px 0 14px; overflow-wrap: anywhere; }
   /* Tables: compact and never split a row; repeat header on each page */
   .planet-table { font-size: 10.5px; page-break-inside: auto; }
   .planet-table th, .planet-table td { padding: 5px 6px; }
+  #planet-table th, #planet-table td { padding: 4px 3px; }          /* Graha Placements: nine columns on A4 */
+  #planet-table td.pt-kp { white-space: normal; }
   .planet-table thead { display: table-header-group; }
   .planet-table tr { page-break-inside: avoid; }
   .dig-note { font-size: 9.5px; }
@@ -3915,6 +3918,11 @@ function nakSymGlyph(name){ return NAK_SYMBOL_EMOJI[name] || "✨"; }
 function nakDeityGlyph(deity){ if(deity==='Ashwini Kumaras') return CADUCEUS_SVG; return DEITY_EMOJI[deity] || "🕉️"; }
 /* Session 16 slide specifications for the 5 nakshatras taught in detail */
 /* Native personality traits per nakshatra (Sessions 16-17) */
+function nakSpanText(k){                          // "Mesha 26°40′ – Vrishaba 10°00′"
+  const s = nakshatraSpan(k), dm = x => { const t = Math.round(x * 60); return `${Math.floor(t / 60)}°${String(t % 60).padStart(2, "0")}′`; };
+  const a = `${getRashi(s.fromSign + 1).sanskrit} ${dm(s.fromDeg)}`;
+  return s.fromSign === s.toSign ? `${a} – ${dm(s.toDeg)}` : `${a} – ${getRashi(s.toSign + 1).sanskrit} ${dm(s.toDeg)}`;
+}
 function renderNakshatraSection(moonLon){
   const el=document.getElementById("nakshatraBody"); if(!el) return;
   const nk=nakshatraOf(moonLon);
@@ -3929,6 +3937,7 @@ function renderNakshatraSection(moonLon){
   h+=`<table class="rtable"><tbody>`;
   h+=`<tr><th>Janma Nak\u1e63atra</th><td>${nk.name} \u2014 pada ${nk.pada}</td></tr>`;
   h+=`<tr><th>Nak\u1e63atra lord</th><td>${nk.lord}</td></tr>`;
+  h+=`<tr><th>Sub lord (KP)</th><td>${kpSubLord(moonLon)}</td></tr>`;
   h+=`<tr><th>Deity</th><td>${deiG} ${info.deity}</td></tr>`;
   h+=`<tr><th>Symbol</th><td>${symG} ${info.symbol}</td></tr>`;
   h+=`<tr><th>Gana</th><td>${info.gana} \u2014 ${GANA_TEMPERAMENT[info.gana]||""}</td></tr>`;
@@ -3946,9 +3955,9 @@ function renderNakshatraSection(moonLon){
   const tr=NAKSHATRA_TRAITS[nk.name];
   if(tr){ h+=`<h4 class="pane-h" style="margin-top:12px">${nk.name} native \u2014 characteristics</h4><p>${tr}</p>`; }
   h+=`<details style="margin-top:10px"><summary style="cursor:pointer; font-family:'Cinzel',serif; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--maroon);">Reference \u2014 all 27 nak\u1e63atras</summary>`;
-  h+=`<div class="table-scroll"><table class="rtable"><thead><tr><th>#</th><th>Nak\u1e63atra</th><th>Lord</th><th>Deity</th><th>Symbol</th><th>Gana</th><th>Syllables (padas 1\u20134)</th></tr></thead><tbody>`;
+  h+=`<div class="table-scroll"><table class="rtable"><thead><tr><th>#</th><th>Nak\u1e63atra</th><th>Lord</th><th>Span</th><th>Deity</th><th>Symbol</th><th>Gana</th><th>Syllables (padas 1\u20134)</th></tr></thead><tbody>`;
   for(let i=0;i<NAKSHATRAS.length;i++){ const nm=NAKSHATRAS[i][0], ld=NAKSHATRAS[i][1]; const inf=NAKSHATRA_INFO[nm]; const hi = nm===nk.name ? ' class="now"' : '';
-    h+=`<tr${hi}><td>${i+1}</td><td>${nm}</td><td>${ld}</td><td>${nakDeityGlyph(inf.deity)} ${inf.deity}</td><td>${nakSymGlyph(nm)} ${inf.symbol}</td><td>${inf.gana}</td><td>${inf.syl.join(", ")}</td></tr>`; }
+    h+=`<tr${hi}><td>${i+1}</td><td>${nm}</td><td>${ld}</td><td class="nk-span">${nakSpanText(i)}</td><td>${nakDeityGlyph(inf.deity)} ${inf.deity}</td><td>${nakSymGlyph(nm)} ${inf.symbol}</td><td>${inf.gana}</td><td>${inf.syl.join(", ")}</td></tr>`; }
   h+=`</tbody></table></div></details>`;
   el.innerHTML=h;
 }
@@ -4312,7 +4321,7 @@ function renderPlanetTable(sidereal, lagnaRashiNum, retroSet, lagnaLon) {
                     Venus:"♀", Saturn:"♄", Rahu:"☊", Ketu:"☋" };
   const balaStr = b => b==null ? "" : ` · ${b % 1 === 0 ? b : b.toFixed(1)}%`;
   let html = `<thead>
-    <tr><th>Point</th><th>Rashi</th><th>Degree</th><th>Nakshatra (Pada)</th><th class="pt-house">House</th><th>Lord</th><th>D9 (Navāṁśa)</th><th>Dignity · Sthana Bala</th></tr>
+    <tr><th>Point</th><th>Rashi</th><th>Degree</th><th>Nakshatra (Pada)</th><th>Star · Sub lord</th><th class="pt-house">House</th><th>Lord</th><th>D9 (Navāṁśa)</th><th>Dignity · Sthana Bala</th></tr>
   </thead><tbody>`;
   // the Navāṁśa (D9) sign of a longitude, from the divisional-chart engine (vargaSign, varga.py)
   const d9Cell = lon => { const s = vargaSign(lon, 9), r = getRashi(s + 1);
@@ -4328,6 +4337,7 @@ function renderPlanetTable(sidereal, lagnaRashiNum, retroSet, lagnaLon) {
       <td>${lr.glyph} ${lr.sanskrit} (${lr.english})</td>
       <td>${fmtDeg(lo.deg)}</td>
       <td class="pt-nak">${lnak.name} <span style="color:var(--muted)">(${lnak.pada})</span></td>
+      <td class="pt-kp">${lnak.lord} · ${kpSubLord(lagnaLon)}</td>
       <td class="pt-house">1</td>
       <td>${lr.lord}</td>
       ${d9Cell(lagnaLon)}
@@ -4348,6 +4358,7 @@ function renderPlanetTable(sidereal, lagnaRashiNum, retroSet, lagnaLon) {
       <td>${r.glyph} ${r.sanskrit} (${r.english})</td>
       <td>${fmtDeg(deg)}${retro}</td>
       <td class="pt-nak">${nak.name} <span style="color:var(--muted)">(${nak.pada})</span></td>
+      <td class="pt-kp">${nak.lord} · ${kpSubLord(sidereal[p])}</td>
       <td class="pt-house">${house}</td>
       <td>${r.lord}</td>
       ${d9Cell(sidereal[p])}
@@ -6188,6 +6199,22 @@ const KAALA_SARPA_NOTE = "Kaala Sarpa forms when all seven grahas (Sun to Saturn
    ============================================================ */
 const VORDER = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"];
 const VYEARS = { Ketu:7, Venus:20, Sun:6, Moon:10, Mars:7, Rahu:18, Jupiter:16, Saturn:19, Mercury:17 }; // Σ = 120
+/* NAKSHATRA-KP-START — the star lord's KP sub lord and where each nakshatra lies; mirrors nakshatra.py (test_nakshatra_cross_impl.py) */
+// Each nakshatra splits into nine subs in the daśā order from its own star lord, each in proportion to that lord's
+// years (years / 120 × 13°20′). KP_CUM: the years before each lord, twice round the order.
+const KP_SUB_SCALE = 9;                          // 120 years over 13°20′
+const KP_CUM = VORDER.concat(VORDER.slice(0, -1)).reduce((c, p) => (c.push(c[c.length - 1] + VYEARS[p]), c), [0]);
+function kpSubLord(lonDeg){
+  const n = nakshatraOf(lonDeg), i0 = (n.index - 1) % 9, t = KP_CUM[i0] + n.degIn * KP_SUB_SCALE;
+  let pos = i0;
+  while (pos + 1 < KP_CUM.length && KP_CUM[pos + 1] <= t) pos++;   // a point on a division starts the next sub
+  return VORDER[Math.min(pos, i0 + 8) % 9];
+}
+function nakshatraSpan(k){                       // signs 0-11; an end on a sign boundary is 30° of the sign before
+  const a = k * NAK_SIZE, b = (k + 1) * NAK_SIZE, fs = Math.floor(a / 30 + 1e-9), ts = Math.floor(b / 30 - 1e-9);
+  return { fromSign: fs, fromDeg: a - 30 * fs, toSign: ts, toDeg: b - 30 * ts };
+}
+/* NAKSHATRA-KP-END */
 const PRED_PLANETS = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
 const _esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const _fdate = d => d.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"});
