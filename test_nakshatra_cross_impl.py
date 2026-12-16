@@ -29,7 +29,7 @@ const pick = (re, what) => { const m = html.match(re); if (!m) { console.log(JSO
 const src = [
   pick(/const norm360 = [^\n]*\n/, 'norm360'),
   pick(/const NAKSHATRAS = \[[\s\S]*?\n\];/, 'NAKSHATRAS'),
-  pick(/const NAK_SIZE[\s\S]*?\nfunction nakshatraOf[\s\S]*?\n}\n/, 'nakshatraOf'),
+  pick(/const NAK_SIZE[\s\S]*?\nfunction nakshatraOf[\s\S]*?\n}\n/, 'nakshatraOf'),   // NAK_EPS lies between them
   pick(/const VORDER = [^\n]*\n/, 'VORDER'),
   pick(/const VYEARS = [^\n]*\n/, 'VYEARS'),
   pick(/\/\* NAKSHATRA-KP-START[\s\S]*?\/\* NAKSHATRA-KP-END \*\//, 'NAKSHATRA-KP block'),
@@ -60,9 +60,11 @@ def test_longitudes():
     lons = [rng.uniform(0, 360) for _ in range(3000)] + [0.0, 359.999999, -0.5, 365.0]
     for k in range(27):
         for lord, a, _ in nk.subs(k):
-            lons += [a + 1e-7, a - 1e-7]
+            lons += [a + 1e-7, a, a - 1e-7]                      # a sub's first point and a hair either side
         for q in range(4):
-            lons += [k * nk.NAK_SIZE + q * nk.PADA_SIZE + d for d in (-1e-7, 1e-7)]
+            lons += [k * nk.NAK_SIZE + q * nk.PADA_SIZE + d for d in (-1e-7, 0.0, 1e-7)]
+    lons += [s * 30 + q * 10 / 3 for s in range(12) for q in range(9)]     # pada starts as typed: degrees in the sign
+    lons += [360 - 1e-10]
     return [x % 360 if x < 0 else x for x in lons]
 
 
@@ -211,8 +213,7 @@ SOFFICE = shutil.which("soffice") or shutil.which("libreoffice")
 
 
 def excel_charts():
-    """S23_Chart inputs: random degrees, and degrees 1e-7 either side of a pada or sub-lord division (spreadsheet
-    engines round a value a hair from an integer differently, so a point exactly on a division is not compared)."""
+    """S23_Chart inputs: random degrees, and degrees on a pada or sub-lord division or 1e-7 either side of one."""
     import datetime
     rng = random.Random(1612)
     edges = sorted({(b - 30 * int(b // 30), int(b // 30)) for k in range(27) for _, b, _ in nk.subs(k)[1:]}
@@ -225,11 +226,16 @@ def excel_charts():
             if i % 2 == 0:
                 return rng.randrange(12), rng.uniform(0, 29.999999)
             d, s = rng.choice(edges)
-            return s, min(max(d + rng.choice((-1e-7, 1e-7)), 0.0), 29.999999)
+            return s, min(max(d + rng.choice((-1e-7, 0.0, 0.0, 1e-7)), 0.0), 29.999999)
         lagna, ldeg = pick()
         pos = {p: pick() for p in planets}
         out.append({"lagna": lagna, "lagna_deg": ldeg, "signs": {p: pos[p][0] for p in planets},
                     "degs": {p: pos[p][1] for p in planets}, "birth": datetime.datetime(1980, 1, 1, 12, 0)})
+    # every point exactly on a first point, as typed: the Moon at 23°20' Vrishabha begins Mrigashira (Mars's daśā)
+    exact = {"Sun": (0, 20.0), "Moon": (1, 70 / 3), "Mars": (1, 0.0), "Mercury": (3, 10 / 3), "Jupiter": (4, 0.0),
+             "Venus": (8, 80 / 3), "Saturn": (2, 20.0), "Rahu": (6, 20 / 3), "Ketu": (0, 40 / 3)}
+    out.append({"lagna": 5, "lagna_deg": 10.0, "signs": {p: exact[p][0] for p in planets},
+                "degs": {p: exact[p][1] for p in planets}, "birth": datetime.datetime(1980, 1, 1, 12, 0)})
     return out
 
 
@@ -263,7 +269,9 @@ class ExcelNakshatra(unittest.TestCase):
             wb.save(f)
             paths.append(f)
         _lo_recalc(paths, out)
-        cls.books = [openpyxl.load_workbook(out / p.name, data_only=True)[mx.PREFIX + "Chart"] for p in paths]
+        books = [openpyxl.load_workbook(out / p.name, data_only=True) for p in paths]
+        cls.books = [b[mx.PREFIX + "Chart"] for b in books]
+        cls.dasha = [b[mx.PREFIX + "Dasha_Calc"] for b in books]
 
     @classmethod
     def tearDownClass(cls):
@@ -293,6 +301,17 @@ class ExcelNakshatra(unittest.TestCase):
                 got = [ws.cell(row=r, column=mx.NAK_COL0 + j).value for j in range(5)]
                 want = [n["name"], n["pada"], n["lord"], n["sub_lord"], self.names[vg.varga_sign(lons[body], 9)]]
                 self.assertEqual(got, want, (i, body, lons[body]))
+
+    def test_the_dasha_sheet_takes_the_moons_star_the_same_way(self):
+        # S23_Dasha_Calc B3 (nakshatra #) and B5 (part already gone) as bhava_rules.vimshottari counts them
+        import bhava_rules as br
+        rules = self.mx._rules()
+        for i, c in enumerate(self.cases):
+            moon = c["signs"]["Moon"] * 30 + c["degs"]["Moon"]
+            d = br.vimshottari(rules, moon, c["birth"], c["birth"])
+            self.assertEqual(self.dasha[i]["B3"].value, d["nak_index"] - 1, (i, moon))
+            idx, part = nk.star_of(moon)
+            self.assertAlmostEqual(self.dasha[i]["B5"].value, part / nk.NAK_SIZE, places=9)
 
 
 if __name__ == "__main__":

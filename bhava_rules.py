@@ -626,6 +626,7 @@ def chart_conditions(rules, ctx):
 # ---------------------------------------------------------------- Vimshottari daśā and role linking
 _YEAR_DAYS = 365.25            # same civil-year length as buildDasha() in index.html
 _NAK_SIZE = 360 / 27
+_NAK_EPS = 1e-9                # a Moon exactly on a nakshatra's first point is in it (nakshatra.EPS; the page's nakshatraOf)
 
 
 def vimshottari(rules, moon_lon, birth, now):
@@ -636,9 +637,12 @@ def vimshottari(rules, moon_lon, birth, now):
     ref = rules["reference"]
     order, years = ref["VORDER"], ref["VYEARS"]
     lon = moon_lon % 360
-    idx = math.floor(lon / _NAK_SIZE)        # as the page: 40° // (40/3) would floor to 2, not 3
+    idx = math.floor((lon + _NAK_EPS) / _NAK_SIZE)    # as the page's nakshatraOf: 23°20' Vrishabha is Mrigashira
+    part = max(0.0, lon - idx * _NAK_SIZE)
+    if idx >= 27:                                         # a hair below 360° is 0° Ashwini
+        idx, part = 0, 0.0
     nak_lord = ref["NAKSHATRAS"][idx][1]
-    frac = (lon - idx * _NAK_SIZE) / _NAK_SIZE
+    frac = part / _NAK_SIZE
     add = lambda dt, y: dt + datetime.timedelta(days=y * _YEAR_DAYS)
     start = add(birth, -frac * years[nak_lord])            # virtual start of the Mahādaśā running at birth
     first = order.index(nak_lord)

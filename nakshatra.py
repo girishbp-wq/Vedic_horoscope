@@ -4,7 +4,8 @@
 27 nakshatras of 13°20' (four padas of 3°20' each) run from 0° Mesha. Their lords follow the Vimshottari daśā order
 from Ashwini (Ketu, Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury), three rounds. In Krishnamurti Paddhati
 each nakshatra is split again into nine unequal "subs" in the same order, starting from its own star lord, each in
-proportion to that lord's daśā years (years / 120 × 13°20'). A point exactly on a division starts the next part.
+proportion to that lord's daśā years (years / 120 × 13°20'). A point exactly on a division starts the next part
+(EPS below), in the page, in bhava_rules.vimshottari and in the workbook alike.
 
 The names, lords and daśā years are the page's (session23_rules.json reference). index.html computes the same between
 the NAKSHATRA-KP-START / NAKSHATRA-KP-END markers and make_session23_xlsx.py on S23_Chart; test_nakshatra_cross_impl.py
@@ -27,6 +28,10 @@ ABBR = {"Ketu": "Ke", "Venus": "Ve", "Sun": "Su", "Moon": "Mo", "Mars": "Ma", "R
 NAK_SIZE = 360 / 27                                          # 13°20', as the page writes it
 PADA_SIZE = NAK_SIZE / 4                                     # 3°20'
 SUB_SCALE = 9                                                # 120 years over 13°20': 9 years a degree
+# A point exactly on a division (a nakshatra, pada or sub) belongs to the next part, as 30° belongs to the next sign.
+# Floating-point arithmetic lands many such points a hair below (20° Mesha, the start of Bharani pada 3, divides to
+# 2.9999999999999996 padas), so every engine adds the same 1e-9° before it counts — as varga.py does.
+EPS = 1e-9
 # years before each lord, the daśā order twice round: a nakshatra whose star lord is ORDER[i] has its subs
 # between CUM[i] and CUM[i + 9]
 CUM = [0]
@@ -39,15 +44,22 @@ def norm360(x):
     return x + 360 if x < 0 else x
 
 
+def star_of(L):
+    """(index 0-26, degrees into it) of a longitude in 0-360, a point on a division starting the next nakshatra;
+    a hair below 360° is 0° Ashwini."""
+    idx = math.floor((L + EPS) / NAK_SIZE)
+    if idx >= 27:
+        return 0, 0.0
+    return idx, max(0.0, L - idx * NAK_SIZE)
+
+
 def nakshatra(lon):
     """{index (1-27), name, pada (1-4), lord, sub_lord, deg_in} of a sidereal longitude."""
-    L = norm360(lon)
-    idx = math.floor(L / NAK_SIZE)
-    deg_in = L - idx * NAK_SIZE
-    pada = math.floor(deg_in / PADA_SIZE) + 1
+    idx, deg_in = star_of(norm360(lon))
+    pada = min(math.floor((deg_in + EPS) / PADA_SIZE) + 1, 4)
     name, lord = NAKSHATRAS[idx]
     i0 = idx % 9
-    pos = min(bisect.bisect_right(CUM, CUM[i0] + deg_in * SUB_SCALE) - 1, i0 + 8)
+    pos = min(bisect.bisect_right(CUM, CUM[i0] + (deg_in + EPS) * SUB_SCALE) - 1, i0 + 8)
     return {"index": idx + 1, "name": name, "pada": pada, "lord": lord, "sub_lord": ORDER[pos % 9], "deg_in": deg_in}
 
 

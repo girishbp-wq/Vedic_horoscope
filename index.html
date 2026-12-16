@@ -3592,11 +3592,13 @@ const NAKSHATRA_DETAIL = {
 /* NAKSHATRA-END */
 const NAK_SIZE = 360 / 27;          // 13.3333° per nakshatra
 const PADA_SIZE = NAK_SIZE / 4;     // 3.3333° per pada
+const NAK_EPS = 1e-9;   // a point exactly on a division starts the next nakshatra, pada or sub (nakshatra.py, varga.py)
 function nakshatraOf(lonDeg) {
   const L = norm360(lonDeg);
-  const idx = Math.floor(L / NAK_SIZE);          // 0-26
-  const degIn = L - idx * NAK_SIZE;
-  const pada = Math.floor(degIn / PADA_SIZE) + 1; // 1-4
+  let idx = Math.floor((L + NAK_EPS) / NAK_SIZE); // 0-26; float error put 20° Mesha in Bharani pada 2, not 3
+  let degIn = Math.max(0, L - idx * NAK_SIZE);
+  if (idx >= 27) { idx = 0; degIn = 0; }         // a hair below 360° is 0° Ashwini
+  const pada = Math.min(Math.floor((degIn + NAK_EPS) / PADA_SIZE) + 1, 4); // 1-4
   const [name, lord] = NAKSHATRAS[idx];
   return { index: idx + 1, name, pada, degIn, lord };
 }
@@ -6058,7 +6060,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-16 · Sun and node profiles from her slides; nakshatra star and sub lords";
+const TOOL_VERSION = "2026-12-16 · A point on a nakshatra, pada or sub boundary starts the next part";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
@@ -6205,7 +6207,7 @@ const VYEARS = { Ketu:7, Venus:20, Sun:6, Moon:10, Mars:7, Rahu:18, Jupiter:16, 
 const KP_SUB_SCALE = 9;                          // 120 years over 13°20′
 const KP_CUM = VORDER.concat(VORDER.slice(0, -1)).reduce((c, p) => (c.push(c[c.length - 1] + VYEARS[p]), c), [0]);
 function kpSubLord(lonDeg){
-  const n = nakshatraOf(lonDeg), i0 = (n.index - 1) % 9, t = KP_CUM[i0] + n.degIn * KP_SUB_SCALE;
+  const n = nakshatraOf(lonDeg), i0 = (n.index - 1) % 9, t = KP_CUM[i0] + (n.degIn + NAK_EPS) * KP_SUB_SCALE;
   let pos = i0;
   while (pos + 1 < KP_CUM.length && KP_CUM[pos + 1] <= t) pos++;   // a point on a division starts the next sub
   return VORDER[Math.min(pos, i0 + 8) % 9];

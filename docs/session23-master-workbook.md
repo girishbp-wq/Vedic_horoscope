@@ -392,6 +392,10 @@ To update:
   Lagna (row 3) and the nine grahas; `S23_Ref_Calc` holds the daśā years the sub lords are counted from.
 - **In Python**, `nakshatra.py`: `nakshatra(longitude)` gives the name, pada, star lord and sub lord;
   `python nakshatra.py 128.5` prints them.
+- **A point exactly on a division** (the first point of a nakṣatra, pada or sub) now belongs to that part on the page,
+  in Python and in the workbook (`S23_Chart` and `S23_Dasha_Calc`), as for the vargas. Before, rounding put many of
+  them in the part before: 20°00′ Mesha read Bharani pada 2 (it is pada 3), 0°00′ Vrishabha Krittika pada 1 (pada 2),
+  and a Moon typed at 23°20′ Vrishabha read Rohini, so the daśā began with the Moon's instead of Mars's.
 
 To update — **in this order**, so that the publish keeps the Sun's and the nodes' new profiles:
 1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.

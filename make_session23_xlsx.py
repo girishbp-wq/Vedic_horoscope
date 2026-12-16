@@ -333,13 +333,13 @@ def _nakshatra_columns(ws):
     d9 = L(VARGA_COL0 + vg.DIVISIONS.index(9))
     for k, r in enumerate([3] + [PLANET_ROW0 + i for i in range(9)]):
         lon = f"MOD($D{r}*30+$C{r},360)"
-        ws.cell(row=r, column=NAK_HELP_COL0, value=f"=INT({lon}/(360/27))")
-        ws.cell(row=r, column=NAK_HELP_COL0 + 1, value=f"={lon}-{n}{r}*(360/27)")
+        ws.cell(row=r, column=NAK_HELP_COL0, value=f"={_star_index(lon)}")
+        ws.cell(row=r, column=NAK_HELP_COL0 + 1, value=f"={_star_part(lon, f'{n}{r}')}")
         ws.cell(row=r, column=c, value=f"=INDEX({names},{n}{r}+1)")
-        ws.cell(row=r, column=c + 1, value=f"=INT({d}{r}/((360/27)/4))+1")
+        ws.cell(row=r, column=c + 1, value=f"=MIN(INT(({d}{r}+{NAK_EPS})/((360/27)/4))+1,4)")
         ws.cell(row=r, column=c + 2, value=f"=INDEX({lords},{n}{r}+1)")
         i0 = f"MOD({n}{r},9)"
-        ws.cell(row=r, column=c + 3, value=f"=INDEX({VO_RANGE},MOD(MIN(MATCH(INDEX({cum},{i0}+1)+{d}{r}*9,{cum},1)-1,{i0}+8),9)+1)")
+        ws.cell(row=r, column=c + 3, value=f"=INDEX({VO_RANGE},MOD(MIN(MATCH(INDEX({cum},{i0}+1)+({d}{r}+{NAK_EPS})*9,{cum},1)-1,{i0}+8),9)+1)")
         ws.cell(row=r, column=c + 4, value=f"=S23_Varga_Calc!${d9}${VARGA_ROW0 + k}")
     for j, w in enumerate((18, 7, 12, 14, 14)):
         ws.column_dimensions[L(c + j)].width = w
@@ -441,6 +441,18 @@ def _roles_sheet(ws):
 
 # ---- Dasha_Calc ---------------------------------------------------------------------------------
 VO_RANGE, VY_RANGE = "S23_Ref_Calc!$AG$3:$AG$11", "S23_Ref_Calc!$AH$3:$AH$11"   # the daśā order and its years
+NAK_EPS = "0.000000001"     # nakshatra.EPS: a point exactly on a nakshatra, pada or sub starts the next one
+
+
+def _star_index(lon):
+    """Excel: the nakshatra (0-26) of longitude expression `lon` (0-360), as nakshatra.star_of — a hair below 360° is 0."""
+    i = f"INT(({lon}+{NAK_EPS})/(360/27))"
+    return f"IF({i}>=27,0,{i})"
+
+
+def _star_part(lon, idx):
+    """Excel: the degrees into nakshatra `idx` (a cell) of longitude expression `lon`, never below 0."""
+    return f"IF(INT(({lon}+{NAK_EPS})/(360/27))>=27,0,MAX(0,{lon}-{idx}*(360/27)))"
 
 
 def _dasha_sheet(ws):
@@ -448,9 +460,9 @@ def _dasha_sheet(ws):
     ws["A1"] = "Vimśottarī daśā from the Moon's birth-star (365.25-day years, as on the page)"
     ws["A1"].font = Font(bold=True, color="6B1D2B")
     rows = [(2, "Moon longitude (°)", f"=S23_Chart!{MOON_LON_CELL}"),
-            (3, "Nakṣatra # (0-26)", "=INT(MOD(B2,360)/(360/27))"),
+            (3, "Nakṣatra # (0-26)", f"={_star_index('MOD(B2,360)')}"),
             (4, "Nakṣatra lord", f"=INDEX({nk},B3+1)"),
-            (5, "Part of the nakṣatra already gone", "=(MOD(B2,360)-B3*(360/27))/(360/27)"),
+            (5, "Part of the nakṣatra already gone", f"={_star_part('MOD(B2,360)', 'B3')}/(360/27)"),
             (6, "Index of that lord in the daśā order", f"=MATCH(B4,{vo},0)-1"),
             (7, "Virtual start of the first Mahādaśā", f"=S23_Chart!{BIRTH_CELL}-B5*INDEX({vy},B6+1)*365.25")]
     for r, label, f in rows:

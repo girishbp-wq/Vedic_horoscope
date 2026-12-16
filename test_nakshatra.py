@@ -57,6 +57,27 @@ class Nakshatra(unittest.TestCase):
                 self.assertEqual(nk.nakshatra(a + 1e-7)["sub_lord"], lord)
                 self.assertNotEqual(nk.nakshatra(a - 1e-7)["sub_lord"], lord)
 
+    def test_a_point_exactly_on_a_division_starts_the_next_part(self):
+        # as for the vargas: a pada, nakshatra or sub begins at its first point (float error put many in the one before)
+        for k in range(27):
+            for q in range(4):
+                n = nk.nakshatra(k * nk.NAK_SIZE + q * nk.PADA_SIZE)
+                self.assertEqual((n["index"], n["pada"]), (k + 1, q + 1), (k, q))
+            for lord, a, _ in nk.subs(k):
+                self.assertEqual(nk.nakshatra(a)["sub_lord"], lord, (k, lord))
+        for s in range(12):                       # as typed: degrees in the sign
+            for q in range(9):
+                n = nk.nakshatra(s * 30 + q * 10 / 3)
+                k, p = divmod(s * 9 + q, 4)               # the pada that starts here
+                self.assertEqual((n["index"], n["pada"]), (k + 1, p + 1), (s, q))
+        self.assertEqual((nk.nakshatra(20.0)["name"], nk.nakshatra(20.0)["pada"]), ("Bharani", 3))
+        self.assertEqual((nk.nakshatra(30.0)["name"], nk.nakshatra(30.0)["pada"]), ("Krittika", 2))
+        m = nk.nakshatra(30 + 70 / 3)                                           # 23°20' Vrishabha
+        self.assertEqual((m["name"], m["pada"], m["deg_in"]), ("Mrigashira", 1, 0.0))
+        self.assertEqual(nk.nakshatra(3.3333333333)["pada"], 2)                 # 3°20' typed to ten places
+        w = nk.nakshatra(360 - 1e-10)                                           # a hair before 360° is 0°
+        self.assertEqual((w["name"], w["pada"], w["deg_in"]), ("Ashwini", 1, 0.0))
+
     def test_the_cumulative_years_table_the_workbook_uses(self):
         self.assertEqual(nk.CUM[:10], [0, 7, 27, 33, 43, 50, 68, 84, 103, 120])
         self.assertEqual(len(nk.CUM), 18)

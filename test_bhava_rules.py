@@ -346,6 +346,7 @@ class Vimshottari(unittest.TestCase):
             b = _dt.datetime(rnd.randint(1930, 2015), rnd.randint(1, 12), rnd.randint(1, 28),
                              rnd.randint(0, 23), rnd.randint(0, 59), 0)
             cases.append((round(rnd.uniform(0, 360), 4), b))
+        cases += [(s * 30 + d, _dt.datetime(1970, 1, 1, 12, 0)) for s, d in ((1, 70 / 3), (4, 0.0), (8, 80 / 3), (2, 20.0))]
         arg = _json.dumps([[lon, b.strftime("%Y-%m-%d"), b.strftime("%H:%M:%S")] for lon, b in cases])
         env = dict(_os.environ, PW_MODULE=_playwright(), PLAYWRIGHT_BROWSERS_PATH="/opt/pw-browsers")
         index = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "index.html")
@@ -374,6 +375,17 @@ class Vimshottari(unittest.TestCase):
             self.assertEqual(d["nak_lord"], RULES["reference"]["NAKSHATRAS"][k][1])
         self.assertTrue(br.moon_waxing(0.0, 168.0))           # tithi 15 (Purnima) is Shukla
         self.assertFalse(br.moon_waxing(0.0, 180.0))          # tithi 16 starts Krishna
+
+    def test_moon_typed_on_a_nakshatra_boundary(self):
+        # sign × 30 + degree in the sign, as the chart sheets add them: 23°20' Vrishabha is the first point of
+        # Mrigashira, so the first daśā is Mars's, in full
+        for k in range(27):
+            s = int(k * 40 / 3 // 30 + 1e-9)
+            lon = s * 30 + (k * 40 / 3 - s * 30)
+            d = br.vimshottari(RULES, lon, BIRTH, NOW)
+            self.assertEqual(d["nak_index"], k + 1, (k, lon))
+            first = d["timeline"][0]
+            self.assertAlmostEqual((first["start"] - BIRTH).total_seconds(), 0, delta=1, msg=(k, lon))
 
     def test_running_pair_at_boundaries(self):
         base = br.vimshottari(RULES, MOON_LON, BIRTH, NOW)["timeline"]
