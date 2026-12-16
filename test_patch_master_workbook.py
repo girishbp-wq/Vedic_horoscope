@@ -338,5 +338,73 @@ class FixedFormulasCompute(unittest.TestCase):
         self.assertEqual(v["Analysis!B80"], "Remedy")
 
 
+# ---- Planet Profile: the Sun (her slides pp. 120-122) and Rahu / Ketu (Session 13, p. 261) — 16 Dec 2026 --------
+def page_consts(*names):
+    """Constants exactly as index.html holds them (read through node)."""
+    import json
+    import build_session23 as b23
+    node = shutil.which("node")
+    p = subprocess.run([node, "-e", b23.GRAB_JS, str(b23.INDEX), json.dumps(list(names))], capture_output=True,
+                       text=True, timeout=120)
+    assert p.returncode == 0, p.stderr[-600:]
+    return json.loads(p.stdout)
+
+
+class ProfileFills(unittest.TestCase):
+    def test_the_columns_are_the_page_profile_order(self):
+        # build_data.py writes a planet's fields in the sheet's column order, so the Moon (every field filled) is the map
+        moon = page_consts("PLANET_PROFILE")["PLANET_PROFILE"]["Moon"]
+        self.assertEqual(pm.PROFILE_FIELDS, list(moon))
+        self.assertEqual(pm.profile_cell("Sun", "Sanskrit Name"), "B5")
+        self.assertEqual(pm.profile_cell("Moon", "Time for Full Zodiac"), "G6")
+        self.assertEqual(pm.profile_cell("Mars", "Relationships"), "Q7")
+        self.assertEqual(pm.profile_cell("Mercury", "Letters"), "AS8")
+        self.assertEqual(pm.profile_cell("Ketu", "Personality Traits"), "T13")
+
+    def test_the_sun_takes_her_slides_and_the_nodes_their_comparison(self):
+        wb = audit_state_workbook()
+        pm.apply_patches(wb)
+        pp = wb["Planet Profile"]
+        at = lambda planet, field: pp[pm.profile_cell(planet, field)].value
+        self.assertEqual(at("Sun", "Color"), "Orange / Red")
+        self.assertEqual(at("Sun", "Devatha"), "Lord Shiva")
+        self.assertEqual(at("Sun", "Taste"), "Pungent")
+        self.assertEqual(at("Sun", "Direction"), "East")
+        self.assertEqual(at("Sun", "Tatwa (Element)"), "Agni (Fire)")
+        self.assertEqual(at("Sun", "Gender"), "Male")
+        self.assertEqual(at("Sun", "Relationships"), "Father, Father-in-law, 1st son")
+        self.assertEqual(at("Rahu", "Relationships"), "Paternal grandfather / ancestors")
+        self.assertEqual(at("Ketu", "Relationships"), "Maternal grandfather")
+        self.assertEqual(at("Rahu", "Gender"), "Female")
+        self.assertEqual(at("Ketu", "Gender"), "Male")
+        self.assertEqual(at("Rahu", "Deep Exaltation Degree"), pm.NODE_NONE)
+        self.assertTrue(at("Rahu", "Nature").startswith("Natural malefic"))
+        self.assertIsNone(at("Ketu", "Vehicle (Vahana)"))            # not stated in Session 13: left as it is
+
+    def test_a_node_cell_you_filled_yourself_is_kept(self):
+        wb = audit_state_workbook()
+        cell = pm.profile_cell("Rahu", "Gothra")
+        wb["Planet Profile"][cell] = "My own gothra"
+        res = {(p.sheet, p.cell): s for s, p, _ in pm.apply_patches(wb)}
+        self.assertEqual(res[("Planet Profile", cell)], "skipped")
+        self.assertEqual(wb["Planet Profile"][cell].value, "My own gothra")
+
+    @unittest.skipUnless(shutil.which("node"), "node needed to read the page")
+    def test_the_page_already_holds_what_the_patch_writes(self):
+        # the page shows the profile now; publish.bat rebuilds it from the patched workbook with the same values
+        c = page_consts("PLANET_PROFILE", "NODE_COMPARISON", "GRAHA_ATTRS")
+        prof, cmp_ = c["PLANET_PROFILE"], {r["attr"]: r for r in c["NODE_COMPARISON"]}
+        for p in pm.PROFILE_PATCHES:
+            planet, field = pm.profile_field_of(p.cell)
+            self.assertEqual(prof[planet].get(field), p.new, (planet, field))
+        for node in ("Rahu", "Ketu"):
+            k = node.lower()
+            self.assertEqual(prof[node]["Body Parts Ruled"], cmp_["Body parts"][k])
+            self.assertEqual(prof[node]["Navarathna (Gemstone)"], cmp_["Gemstone"][k])
+            self.assertEqual(prof[node]["Devatha"], cmp_["Deity"][k])
+        self.assertEqual(c["GRAHA_ATTRS"]["Ketu"]["avatar"], cmp_["Daśā Avatāra (Viṣṇu)"]["ketu"])
+        self.assertEqual(c["GRAHA_ATTRS"]["Ketu"]["gothra"], cmp_["Gothra"]["ketu"])
+
+
 if __name__ == "__main__":
     unittest.main()

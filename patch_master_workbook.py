@@ -37,6 +37,13 @@ What it fixes:
              karaka for relationships, the Moon's emotional disturbance leading to disease; Planets: each planet's
              Session 28 karakatwas (government, red eyes and spicy food, advice and big handwriting, hormonal imbalance,
              chronic disease, outsiders and cuisines, litigation and small things).
+  Planet Profile (16 Dec 2026)
+             the Sun's karakatwas from her slides (PPT 1 to 30, pp. 120-122: portfolio, tatwa, guna, varna, colour,
+             metal, grain, gem, devatha, taste, aspect, flower, direction, letters, education, season, gender, shape,
+             parayana, plants, months of pregnancy, spices, household articles, animals, places, beejakshari; the 1st
+             son among his relations); Rahu and Ketu's cells that read "(later session)" or are empty, from the
+             workbook's own Node Comparison (Session 13) and her classification (p. 261, natural malefics) — a value a
+             node does not have (deep degrees, soul/mind/body, reputation) reads "— (chāyā graha)".
 """
 import pathlib
 import sys
@@ -310,6 +317,100 @@ for sheet, cell, old, new, why in _S28_29:
         earlier.olds, earlier.new, earlier.why = earlier.olds + (old,), new, f"{earlier.why}; {why}"
     else:
         P.append(Patch(sheet, cell, old, new, why))
+
+# ---- Planet Profile (request of 16 Dec 2026): the Sun's karakatwas from her slides (PPT 1 to 30, pp. 120-122) and
+#      Rahu / Ketu from Session 13's Node Comparison and her classification (p. 261: natural malefics, chaya grahas).
+#      The planets run down column A (Sun in row 5 ... Ketu in row 13) and the fields across, in the order the page's
+#      PLANET_PROFILE holds them (build_data.py writes them in column order): Sanskrit Name in B ... Beejakshari in BE.
+PROFILE_FIELDS = [
+    "Sanskrit Name", "Symbol", "English Name", "Inner / Outer", "Days per Rashi", "Time for Full Zodiac",
+    "Direction of Motion", "Aspects (Drishti)", "Exaltation Rashi", "Deep Exaltation Degree", "Debilitation Rashi",
+    "Deep Debilitation Degree", "Moola Trikona Range", "Own House (Swakshetra)", "Soul / Mind / Body", "Relationships",
+    "Profession / Status", "Reputation", "Personality Traits", "Body Parts Ruled", "Constitution (Tridosha)",
+    "General Health Indicator", "Nature", "Dasha Avatara", "Birthday (Tithi)", "Gothra", "Consorts / Wives",
+    "Vehicle (Vahana)", "Numerology Number", "Combustion Effect", "Portfolio", "Tatwa (Element)", "Triguna", "Varna",
+    "Color", "Metal", "Nava Dhanya", "Navarathna (Gemstone)", "Devatha", "Taste", "Drishti / Aspect", "Flower",
+    "Direction", "Letters", "Education", "Season (Ritu)", "Gender", "Shape", "Parayana", "Plants",
+    "Months of Pregnancy", "Spices", "Household Articles", "Animals", "Places", "Beejakshari Mantra"]
+PROFILE_PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
+PROFILE_ROW0 = 5
+
+
+def profile_cell(planet, field):
+    from openpyxl.utils import get_column_letter
+    return f"{get_column_letter(PROFILE_FIELDS.index(field) + 2)}{PROFILE_ROW0 + PROFILE_PLANETS.index(planet)}"
+
+
+def profile_field_of(cell):
+    from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
+    col, row = coordinate_from_string(cell)
+    return PROFILE_PLANETS[row - PROFILE_ROW0], PROFILE_FIELDS[column_index_from_string(col) - 2]
+
+
+SUN_SLIDES = {                                   # her "KARAKATWAS OF SUN" slides, PPT 1 to 30 pp. 120-122
+    "Portfolio": "King", "Tatwa (Element)": "Agni (Fire)", "Triguna": "Sathwa", "Varna": "Kshatriya",
+    "Color": "Orange / Red", "Metal": "Copper", "Nava Dhanya": "Wheat", "Navarathna (Gemstone)": "Ruby",
+    "Devatha": "Lord Shiva", "Taste": "Pungent", "Drishti / Aspect": "7th house", "Flower": "Lotus", "Direction": "East",
+    "Letters": "अ आ इ ई उ ऊ ए ऐ ओ औ (Vowels / Swaras: a, ā, i, ī, u, ū, e, ai, o, au)",
+    "Education": "Political science, Medicine, MBA", "Season (Ritu)": "Grishma (Summer)", "Gender": "Male",
+    "Shape": "Circular", "Parayana": "Aditya Hrudayam", "Plants": "Wheat crops, Bilwa tree, Rudraksha",
+    "Months of Pregnancy": "4th month & last month", "Spices": "Saffron, Pepper, Cloves, Cinnamon, Ginger",
+    "Household Articles": "Lamp, Windows", "Animals": "Lion, Bull, Tiger",
+    "Places": "Shiva temples, Courtyards, Open fields", "Beejakshari Mantra": "Om Haam Heem Houm Sah Suryaya Namah"}
+NODE_NONE = "— (chāyā graha)"                     # the user's ruling: a node has no such value
+NODE_ASPECT = "2nd, 5th and 9th in anti-clockwise direction"
+NODE_FIELDS = {                                  # the workbook's own Node Comparison (Session 13) and p. 261
+    "Rahu": {
+        "Aspects (Drishti)": NODE_ASPECT, "Deep Exaltation Degree": NODE_NONE, "Deep Debilitation Degree": NODE_NONE,
+        "Soul / Mind / Body": NODE_NONE, "Relationships": "Paternal grandfather / ancestors",
+        "Profession / Status": "Photographers, scientists, black magicians, exports", "Reputation": NODE_NONE,
+        "Body Parts Ruled": "Large intestine, mouth, lips, rectum", "Constitution (Tridosha)": "Vātha",
+        "General Health Indicator": "Diseases: Leprosy, suicide, body pains, sudden death, murder, accidents, "
+                                    "homosexuality, snake bite",
+        "Nature": "Natural malefic (Papa graha); chāyā graha (shadow planet); Shanivat Rahu — behaves like Saturn",
+        "Dasha Avatara": "Varāha (Boar)", "Birthday (Tithi)": "Pārthiva Saṁvatsara, Bhādrapada Māsa, Śukla Pūrṇamī",
+        "Gothra": "Pyteenasa", "Consorts / Wives": "Siṁhī", "Vehicle (Vahana)": "Black Lion", "Numerology Number": "4",
+        "Combustion Effect": "— (a chāyā graha is not combust)",
+        "Portfolio": "Outsiders / foreigners / low-caste people", "Tatwa (Element)": "Vāyu tatwa (Shanivat Rahu)",
+        "Triguna": "Tāmasika", "Color": "Black or ash colour", "Metal": "Graphite (black lead)",
+        "Nava Dhanya": "Urad dal", "Navarathna (Gemstone)": "Gomedha (hessonite)", "Devatha": "Goddess Durga",
+        "Taste": "Sour", "Drishti / Aspect": NODE_ASPECT, "Direction": "South-West", "Gender": "Female",
+        "Parayana": "Durga Kavacham", "Household Articles": "Big vessels, TV, umbrella, electronic items",
+        "Animals": "Snakes, lizard, reptiles, owl, bees",
+        "Places": "Snake holes, ant hills, graveyards, tombs, caves, Durga temple, mosque, gurudwaras",
+        "Beejakshari Mantra": "Om Bhraam Bhreem Bhroum Sah Rahave Namah"},
+    "Ketu": {
+        "Aspects (Drishti)": NODE_ASPECT, "Deep Exaltation Degree": NODE_NONE, "Deep Debilitation Degree": NODE_NONE,
+        "Soul / Mind / Body": NODE_NONE, "Relationships": "Maternal grandfather",
+        "Profession / Status": "Doctors, priests, astrologers, healers, tailors, lawyers, saints", "Reputation": NODE_NONE,
+        "Body Parts Ruled": "Small intestine, anus, nail, hair, moustache, penis", "Constitution (Tridosha)": "Pitha",
+        "General Health Indicator": "Diseases: Small pox, itches and sores, piles, cancer, viral fever",
+        "Nature": "Natural malefic (Papa graha); chāyā graha (shadow planet); Kujavat Ketu — behaves like Mars",
+        "Dasha Avatara": "Matsya (Fish)", "Birthday (Tithi)": "Keelaka Saṁvatsara, Mārgaśira Māsa, Amāvāsyā",
+        "Gothra": "Jaimini", "Consorts / Wives": "Chitralekhā", "Numerology Number": "7",
+        "Combustion Effect": "— (a chāyā graha is not combust)",
+        "Portfolio": "Outsiders / sanyāsis", "Tatwa (Element)": "Agni tatwa (Kujavat Ketu)", "Triguna": "Tāmasika",
+        "Color": "Multi-coloured", "Metal": "Mica", "Nava Dhanya": "Horse gram",
+        "Navarathna (Gemstone)": "Cat's eye (vaidurya)", "Devatha": "Lord Gaṇeśa", "Taste": "Sour",
+        "Drishti / Aspect": NODE_ASPECT, "Direction": "North-East", "Gender": "Male", "Parayana": "Gaṇeśa Stotram",
+        "Household Articles": "Rope, chain, thread, swing, wire, sewing machine, cradle",
+        "Animals": "Serpents, dogs, rats, squirrel, fish, cuckoo",
+        "Places": "Tunnels, Vināyaka temple, Buddhist temples, churches, Jain temples, pūjā room",
+        "Beejakshari Mantra": "Om Sraam Sreem Sroum Sah Ketave Namah"}}
+# the node fields that still read "(later session)"; the others (Portfolio onwards) are empty
+NODE_LATER = {"Aspects (Drishti)", "Deep Exaltation Degree", "Deep Debilitation Degree", "Soul / Mind / Body",
+              "Relationships", "Profession / Status", "Reputation", "Body Parts Ruled", "Constitution (Tridosha)",
+              "General Health Indicator", "Nature", "Dasha Avatara", "Birthday (Tithi)", "Gothra", "Consorts / Wives",
+              "Vehicle (Vahana)", "Numerology Number", "Combustion Effect"}
+PROFILE_PATCHES = [Patch("Planet Profile", profile_cell("Sun", f), None, v, f"pp. 120-122: the Sun's {f}")
+                   for f, v in SUN_SLIDES.items()]
+PROFILE_PATCHES.append(Patch("Planet Profile", profile_cell("Sun", "Relationships"), "Father, Father-in-law",
+                             "Father, Father-in-law, 1st son", "p. 120: the Sun, also the 1st son"))
+for _node, _fields in NODE_FIELDS.items():
+    for _f, _v in _fields.items():
+        PROFILE_PATCHES.append(Patch("Planet Profile", profile_cell(_node, _f), "(later session)" if _f in NODE_LATER else None,
+                                     _v, f"Session 13 / p. 261: {_node}'s {_f}"))
+P += PROFILE_PATCHES
 
 PATCHES = P
 
