@@ -1183,6 +1183,7 @@ body { overflow-x: hidden; overflow-x: clip; }   /* clip, not hidden: the body m
   #report .rpane{ display:block!important; margin-top:14px; }
   /* Keep each pane headed by its tab name on print, since the tab bar is noise on paper. */
   #report .rtab-bar{ display:none!important; }
+  #report .rpane:not([data-print-title])::before{ display:none; }   /* a main tab's pane: its section names it */
   #report .rpane::before{ content:attr(data-print-title); display:block;
     font-family:'Cinzel',serif; font-size:13px; letter-spacing:.14em; text-transform:uppercase;
     color:var(--maroon); margin:18px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
@@ -1390,28 +1391,57 @@ body { overflow-x: hidden; overflow-x: clip; }   /* clip, not hidden: the body m
         <summary>
           <span class="section-num">P</span>
           <span class="section-title">Predictive &amp; Remedies</span>
-          <span class="section-sub">Transit · Rahu/Ketu combinations · Kaala Sarpa · Remedies · Rahu Kaalam · Tārā Bala · Muhūrta · Ashtakavarga</span>
+          <span class="section-sub">Rahu/Ketu combinations · Kaala Sarpa · Remedies · Ashtakavarga</span>
         </summary>
         <div class="section-body">
           <div class="report-tabs rtab-bar" id="reportTabs">
-            <button type="button" class="rtab active" data-tab="transit">Transit</button>
-            <button type="button" class="rtab" data-tab="combos">Rahu / Ketu Combos</button>
+            <button type="button" class="rtab active" data-tab="combos">Rahu / Ketu Combos</button>
             <button type="button" class="rtab" data-tab="ksarpa">Kaala Sarpa</button>
             <button type="button" class="rtab" data-tab="remedies">Remedies</button>
-            <button type="button" class="rtab" data-tab="rahukaal">Rahu Kaalam</button>
-            <button type="button" class="rtab" data-tab="tarabala">Tārā Bala</button>
-            <button type="button" class="rtab" data-tab="muhurta">Muhūrta</button>
             <button type="button" class="rtab" data-tab="ashtakavarga">Ashtakavarga</button>
           </div>
-          <div class="rpane" id="pane-transit" data-print-title="Transit (Gochara)"></div>
-          <div class="rpane" id="pane-combos" data-print-title="Rāhu / Ketu Combinations" style="display:none"></div>
+          <div class="rpane" id="pane-combos" data-print-title="Rāhu / Ketu Combinations"></div>
           <div class="rpane" id="pane-ksarpa" data-print-title="Kaala Sarpa" style="display:none"></div>
           <div class="rpane" id="pane-remedies" data-print-title="Remedies" style="display:none"></div>
-          <div class="rpane" id="pane-rahukaal" data-print-title="Rāhu Kaalam" style="display:none"></div>
-          <div class="rpane" id="pane-tarabala" data-print-title="Tārā Bala" style="display:none"></div>
-          <div class="rpane" id="pane-muhurta" data-print-title="Muhūrta" style="display:none"></div>
           <div class="rpane" id="pane-ashtakavarga" data-print-title="Ashtakavarga" style="display:none"></div>
         </div>
+      </details>
+
+      <!-- Main tabs of their own (request of 17 Dec 2026): Transit, Tārā Bala, Rāhu Kaalam and Muhūrta -->
+      <details class="section" open>
+        <summary>
+          <span class="section-num">P·b</span>
+          <span class="section-title">Transit — Gochara</span>
+          <span class="section-sub">Where the planets are now, counted from the Moon and the Lagna · transit aspects on natal planets</span>
+        </summary>
+        <div class="section-body"><div class="rpane" id="pane-transit"></div></div>
+      </details>
+
+      <details class="section" open>
+        <summary>
+          <span class="section-num">P·c</span>
+          <span class="section-title">Tārā Bala</span>
+          <span class="section-sub">The nine tārās counted from your Janma Nakṣatra</span>
+        </summary>
+        <div class="section-body"><div class="rpane" id="pane-tarabala"></div></div>
+      </details>
+
+      <details class="section" open>
+        <summary>
+          <span class="section-num">P·d</span>
+          <span class="section-title">Rāhu Kaalam</span>
+          <span class="section-sub">Today's Rāhu Kaalam at the place you choose</span>
+        </summary>
+        <div class="section-body"><div class="rpane" id="pane-rahukaal"></div></div>
+      </details>
+
+      <details class="section" open>
+        <summary>
+          <span class="section-num">P·e</span>
+          <span class="section-title">Muhūrta</span>
+          <span class="section-sub">Daily muhūrta windows · choosing an auspicious day for an activity</span>
+        </summary>
+        <div class="section-body"><div class="rpane" id="pane-muhurta"></div></div>
       </details>
 
       <details class="section" open>
@@ -6060,7 +6090,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-16 · workbook update";
+const TOOL_VERSION = "2026-12-17 · Session 31 yogas and Yoga Kāraka; Transit, Tārā Bala, Rāhu Kaalam and Muhūrta as main tabs";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
@@ -6398,7 +6428,7 @@ function renderTransitPane(natalSid, natalMoonR, lagnaN){
   h+=`<h4 class="pane-h">Transit aspects on natal planets</h4>`;
   h+= rows.length ? `<ul class="rlist">${rows.map(r=>`<li>${r.html}</li>`).join("")}</ul>`
                   : `<p>No transit planet currently aspects a natal planet.</p>`;
-  h+=`<p class="rnote">Transit positions for now (UTC), same ayanāṁśa as the birth chart. Gochara is read primarily from the natal Moon (Chandra Lagna). Transit gives about 25% of the effect; the birth chart is stronger (class of 12 Nov 2026).</p>`;
+  h+=`<p class="rnote">Transit positions for now (UTC), same ayanāṁśa as the birth chart. Gochara is read primarily from the natal Moon (Chandra Lagna). Transit gives about 25% of the effect; the birth chart is stronger (class of 12 Nov 2026). The running Bhukti lord gives the major result first, then the Mahādaśā lord, then the transiting planet: a combination of planets formed in transit acts only for a while (class of 17 Dec 2026).</p>`;
   el.innerHTML=h;
 }
 
@@ -8807,7 +8837,7 @@ document.querySelectorAll("#reportTabs .rtab").forEach(btn=>{
     document.querySelectorAll("#reportTabs .rtab").forEach(b=>b.classList.remove("active"));
     btn.classList.add("active");
     const which=btn.dataset.tab;
-    ["transit","combos","ksarpa","remedies","rahukaal","tarabala","muhurta","ashtakavarga"].forEach(k=>{
+    ["combos","ksarpa","remedies","ashtakavarga"].forEach(k=>{          // Transit, Tārā Bala, Rāhu Kaalam, Muhūrta: main tabs
       const pane=document.getElementById("pane-"+k); if(pane) pane.style.display=(k===which)?"":"none";
     });
   });
@@ -8886,6 +8916,10 @@ function runUxRefine(){
       ["Life areas",["Life areas"]],
       ["Predictive & Remedies",["Predictive","Jyothirlinga","Gurubala","Sade Sati","Saturn Combinations","Parihara"]],
       ["Yogas",["Yogas"]],
+      ["Transit",["Transit — Gochara"]],
+      ["Tārā Bala",["Tārā Bala"]],
+      ["Rāhu Kaalam",["Rāhu Kaalam"]],
+      ["Muhūrta",["Muhūrta"]],
       ["Choughadiya",["Choughadiya"]],
       ["Mantras",["Akshara","Beejakshari","Mantra"]]
     ];
