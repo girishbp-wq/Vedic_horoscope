@@ -2275,7 +2275,7 @@ def _yoga_sheet(ws, rules):
             n_ = FRM("Jupiter", "Moon")
             use = f'IF({n_}=6,"{br.SAKATA_USE[6]}",IF({n_}=8,"{br.SAKATA_USE[8]}","{br.SAKATA_USE[12]}"))'
             own = (f'IF({fl("Moon")}=1,CHAR(10)&"The Moon is in the "&{_ord(n_)}&" from Jupiter: turn it to use in '
-                   f'studies of "&{use}&".","")&')
+                   f'"&{use}&".","")&')
         ws.cell(row=r, column=YOGA_COLS["remedies"], value=(
             f'=MID({papa}{own}IF({rahu_l}<>"",CHAR(10)&"Rahu is with "&{and_join(rahu_l)}&": pray to {br.YOGA_DEITY["Rahu"]}.","")'
             f'&IF(AND({fl("Moon")}=1,${L(YOGA_WORD_COL0 + P.index("Moon"))}{r}="weak",NOT({kema})),CHAR(10)&"{br.YOGA_WEAK_MOON}",""),2,9999)'))

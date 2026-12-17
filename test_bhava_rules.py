@@ -2285,9 +2285,9 @@ class Yogas(unittest.TestCase):
         self.assertIn("Abhiṣeka to Lord Śiva", br.YOGA_KEMADRUMA_REMEDY)
         c = self.y(0, {"Moon": 1, "Sun": 5, "Saturn": 8, "Rahu": 2, "Ketu": 8})["kemadruma"]
         self.assertNotIn(br.YOGA_KEMADRUMA_REMEDY, c["remedies"])                  # cancelled: nothing to remedy
-        for moon, use in ((5, "medicine or law"), (7, "research"), (11, "spirituality or psychology")):
+        for moon, use in ((5, "learning medicine or the law"), (7, "research"), (11, "spiritual studies or psychology")):
             s = self.y(0, {"Jupiter": 0, "Moon": moon})["sakata"]
-            self.assertIn(f"The Moon is in the {br.ordinal(moon + 1)} from Jupiter: turn it to use in studies of {use}.",
+            self.assertIn(f"The Moon is in the {br.ordinal(moon + 1)} from Jupiter: turn it to use in {use}.",
                           s["remedies"])
 
     def test_exchange_makes_raja_and_dharma_karmadhipati(self):

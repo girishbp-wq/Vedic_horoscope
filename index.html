@@ -7862,7 +7862,7 @@ const S23_YOGA_WEAK_MOON="The Moon is weak: make it strong — meditate, or chan
 const S23_VIPARITA=[["harsha",6,[8,12],"Harṣa Yoga"],["sarala",8,[6,12],"Sarala Yoga"],["vimala",12,[6,8],"Vimala Yoga"]];
 const S23_YOGA_KARAKA_KENDRAS=[4,7,10], S23_YOGA_KARAKA_TRIKONAS=[5,9];
 const S23_YOGA_KEMADRUMA_REMEDY="Kemadruma is not cancelled: make the Moon strong — do Abhiṣeka to Lord Śiva, or chant Om Namaḥ Śivāya.";
-const S23_SAKATA_USE={6:"medicine or law", 8:"research", 12:"spirituality or psychology"};
+const S23_SAKATA_USE={6:"learning medicine or the law", 8:"research", 12:"spiritual studies or psychology"};
 function s23Nm(p){ return (p==="Sun"||p==="Moon") ? `the ${p}` : p; }
 function s23SortPlanets(ps){ const set=new Set(ps); return S23_PLANETS.filter(p=>set.has(p)); }
 function s23Yogas(ctx){
@@ -8057,7 +8057,7 @@ function s23Yogas(ctx){
     const remedies=key==="papa_kartari" ? [...papa] : [];
     const kema=key==="kemadruma" && !cancel.length;                   // her answer, class of 17 Dec 2026
     if(kema) remedies.push(S23_YOGA_KEMADRUMA_REMEDY);
-    if(key==="sakata"){ const n=frm("Jupiter","Moon"); remedies.push(`The Moon is in the ${ord(n)} from Jupiter: turn it to use in studies of ${S23_SAKATA_USE[n]}.`); }
+    if(key==="sakata"){ const n=frm("Jupiter","Moon"); remedies.push(`The Moon is in the ${ord(n)} from Jupiter: turn it to use in ${S23_SAKATA_USE[n]}.`); }
     const rahu=planets.includes("Rahu") || sg.Rahu===undefined ? [] : planets.filter(p=>sg[p]===sg.Rahu);
     if(rahu.length) remedies.push(`Rahu is with ${s23And(rahu.map(s23Nm))}: pray to ${S23_YOGA_DEITY.Rahu}.`);
     if(planets.includes("Moon") && words[planets.indexOf("Moon")]==="weak" && !kema) remedies.push(S23_YOGA_WEAK_MOON);

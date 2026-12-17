@@ -1522,7 +1522,7 @@ VIPARITA = (("harsha", 6, (8, 12), "Harṣa Yoga"), ("sarala", 8, (6, 12), "Sara
 YOGA_KARAKA_KENDRAS, YOGA_KARAKA_TRIKONAS = (4, 7, 10), (5, 9)  # the 1st does not count: only six Lagnas have one
 YOGA_KEMADRUMA_REMEDY = ("Kemadruma is not cancelled: make the Moon strong — do Abhiṣeka to Lord Śiva, or chant "
                          "Om Namaḥ Śivāya.")
-SAKATA_USE = {6: "medicine or law", 8: "research", 12: "spirituality or psychology"}   # S30 p.36, class of 17 Dec 2026
+SAKATA_USE = {6: "learning medicine or the law", 8: "research", 12: "spiritual studies or psychology"}   # S30 p.36, class of 17 Dec 2026
 NODES = ("Rahu", "Ketu")
 
 
@@ -1821,7 +1821,7 @@ def yogas(rules, ctx):
             remedies.append(YOGA_KEMADRUMA_REMEDY)
         if key == "sakata":
             n = frm("Jupiter", "Moon")
-            remedies.append(f"The Moon is in the {ordinal(n)} from Jupiter: turn it to use in studies of {SAKATA_USE[n]}.")
+            remedies.append(f"The Moon is in the {ordinal(n)} from Jupiter: turn it to use in {SAKATA_USE[n]}.")
         rahu = [] if "Rahu" in planets or "Rahu" not in sg else [p for p in planets if sg[p] == sg["Rahu"]]
         if rahu:
             remedies.append(f"Rahu is with {_and([_nm(p) for p in rahu])}: pray to {YOGA_DEITY['Rahu']}.")
