@@ -882,7 +882,7 @@ const EXTRACT = () => {
       await page.click('#reportNav button:has-text("Predictive")');
       out.predictiveShown = await page.evaluate(() => ({
         dasha: getComputedStyle(document.getElementById('s23-dasha-body').closest('details')).display,
-        transit: getComputedStyle(document.getElementById('pane-transit')).display,
+        combos: getComputedStyle(document.getElementById('pane-combos')).display,
         active: [...document.querySelectorAll('#reportTabs .rtab.active')].map(b => b.dataset.tab)}));
       await page.emulateMedia({media: 'print'});
       out.print = await page.evaluate(() => ({dasha: getComputedStyle(document.getElementById('s23-dasha-body').closest('details')).display,
@@ -959,11 +959,11 @@ class BrowserDasha(unittest.TestCase):
             self.assertNotIn("dasha", d["predictiveTabs"])
             self.assertFalse(d["oldPane"])
             self.assertEqual(d["heads"], 1)
-            self.assertEqual(d["predictiveTabs"][0], "transit")
-            self.assertEqual(d["activeTab"], ["transit"])
+            self.assertEqual(d["predictiveTabs"][0], "combos")        # Transit is a main tab (17 Dec 2026)
+            self.assertEqual(d["activeTab"], ["combos"])
         self.assertEqual(self.out["print"], {"dasha": "block", "heads": 1})
         ps = self.out["predictiveShown"]
-        self.assertEqual((ps["dasha"], ps["transit"], ps["active"]), ("none", "block", ["transit"]))
+        self.assertEqual((ps["dasha"], ps["combos"], ps["active"]), ("none", "block", ["combos"]))
         self.assertLessEqual(self.out["phone"]["pageScrollW"], self.out["phone"]["vw"] + 1)
 
     def test_running_pair_matches_python(self):

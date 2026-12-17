@@ -282,9 +282,12 @@ class BrowserEndToEnd(unittest.TestCase):
 
     def test_tab_is_last_and_switches_panes(self):
         for d in self.out["charts"]:
-            self.assertEqual(d["tabs"][-2:], ["muhurta", "ashtakavarga"])
+            # request of 17 Dec 2026: Transit, Tārā Bala, Rāhu Kaalam and Muhūrta are main tabs of their own
+            self.assertEqual(d["tabs"], ["combos", "ksarpa", "remedies", "ashtakavarga"])
             self.assertEqual(d["active"], ["ashtakavarga"])
-            self.assertEqual({k for k, v in d["panes"].items() if v != "none"}, {"pane-ashtakavarga"})
+            sub = {k: v for k, v in d["panes"].items() if k[len("pane-"):] in d["tabs"]}   # the sub-tab panes
+            self.assertEqual(len(sub), 4)
+            self.assertEqual({k for k, v in sub.items() if v != "none"}, {"pane-ashtakavarga"})
         self.assertEqual(self.out["charts"][0]["paneBeforeClick"], "none")
 
     def test_rendered_numbers_equal_python_for_each_chart(self):
