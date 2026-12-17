@@ -407,6 +407,42 @@ To update — **in this order**, so that the publish keeps the Sun's and the nod
    the page's planet profiles from the unpatched workbook and the Sun's and the nodes' new entries disappear from the
    site until the patch is run.
 
+## Her class of 17 Dec 2026 (Session 31) — one-time update
+Her last class: the yogas of her 2024 Session 30 deck again, and the Yoga Kāraka. The deck's pages are pictures; their
+text was read by OCR and checked against the transcript. In the page, Python and the workbook:
+- **Chandrādhi Yoga needs all three benefics** — Jupiter, Venus and Mercury each in the 6th, 7th or 8th from the
+  Moon (her answer to a student's chart: one or two of them there do not form it).
+- **Sarasvatī Yoga, her two ways** — all three in Kendras or Trikoṇas (Jupiter's sign then decides only how strong it
+  is); or with the 2nd house among their places, when Jupiter is in its own, exaltation or a friend's sign.
+- **Viparīta Rāja Yoga as one entry**, before her three: the 6th, 8th and 12th lords connected in any way — one in
+  another's house (Harṣa, Sarala, Vimala), two together, in each other's signs, or one aspecting the other.
+- **Nīca Bhaṅga by Parivartana** — a debilitated planet and its dispositor in each other's signs (her charts: Mercury
+  with Jupiter, Mars with the Moon).
+- **Yoga Kāraka**, a new entry: the lord of a Kendra (4th, 7th, 10th) and a Trikoṇa (5th, 9th) — only Vṛṣabha and Tulā
+  (Saturn), Karkataka and Siṁha (Mars), Makara and Kumbha (Venus) have one; it is active in its daśā or bhukti.
+- **A retrograde planet gives the yoga's results in instalments** — a new line on the card (`Retrograde` column on
+  `S23_Yoga_Calc`, from the Retrograde column of `S23_Chart`; not for Rāhu and Ketu, always retrograde).
+- On the cards: **Dharma Karmādhipati** with both lords in the 10th is its most powerful form; **Deha Kaṣṭa** names
+  the malefics aspecting the Lagna (her chart: a strong Deha Kaṣṭa); her **remedy for a Kemadruma that is not
+  cancelled** — Abhiṣeka to Lord Śiva, or chant Om Namaḥ Śivāya; and **Śakaṭa's use** — the Moon 6th from Jupiter for
+  medicine or law, 8th for research, 12th for spirituality or psychology.
+- **Her lines on yogas**: read a yoga in three steps (formed? how strong? when does it act?); a retrograde planet's
+  instalments; turning a negative yoga to use. **Her tips**: in transit a combination acts only for a while — the
+  Bhukti lord gives the major result first, then the Mahādaśā lord, then the transit (also on the Transit tab); the
+  twelve squares at the Chokkanāthaswāmy temple; marriage matching — show the charts to a good astrologer.
+- **Transit, Tārā Bala, Rāhu Kaalam and Muhūrta are main tabs** of the report now, after Yogas; Predictive & Remedies
+  keeps Rahu/Ketu Combos, Kaala Sarpa, Remedies and Ashtakavarga.
+
+To update:
+1. Pull the latest `main` in GitHub Desktop and close the workbook in Excel.
+2. Run `python make_session23_xlsx.py --install`. It adds two rows to `S23_Yogas` (`viparita_raja` after `raja`,
+   `yoga_karaka` last), three lines on yogas in general and three `Tip` rows to `S23_Remedies`, takes her new rule for
+   Chandrādhi, Sarasvatī and Nīca Bhaṅga, and rebuilds the calculator sheets (`S23_Yoga_Calc` gains the
+   **Retrograde** column after "A malefic with it"; `S23_Chart` too — enter your chart again). A row you edited is kept
+   and listed.
+3. Open the workbook in Excel, save once, close it, and run `publish.bat`. If you publish before step 2, publish stops
+   with "no row for the yoga viparita_raja" (and yoga_karaka) and nothing is changed — run step 2, then publish.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".
@@ -506,7 +542,7 @@ without its small note and no source references; the page shows everything.
 | `S23_Conditions` | sentences that hold only for some charts; `Key` is one of a fixed list (the calculator and the page evaluate it) |
 | `S23_Remedies` | the teacher's remedies and tips of the day; `Topic` is a planet, `Kuja` (added for Kuja doṣa) or `Tip` |
 | `S23_ChartReadings` | Session 28: her Chart 3 sentences. `Kind` is `in` (Planet in House, With in the same sign), `aspects` (Planet aspects House, With too), `aspects lord` (Planet aspects the lord of House) or `aspects planet` (Planet aspects the planet in With; House blank). Planet / With: a planet, `benefic`, `malefic` or `Nth lord` (`8th lord`); `Condition` blank, `exalted` or `debilitated` |
-| `S23_Yogas` | her yogas of 2024 (S29, S30): `Key` (keep it as it is; `about` = her lines on yogas in general), Name, Group, Definition, Results, Source |
+| `S23_Yogas` | her yogas of 2024 (S29, S30) and of her class of 17 Dec 2026 (Viparīta Rāja, Yoga Kāraka): `Key` (keep it as it is; `about` = her lines on yogas in general), Name, Group, Definition, Results, Source |
 | `S23_DegreeStages` | Session 28: the degree bands (From up to, not including, To), her sentence for each, `Applies` = `any` or `malefic` (Mars, Saturn, Rāhu, Ketu), `AfterAge` = the age from which the planet gives its results |
 | `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender, Retrograde and Born by day on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa, and the troublesome 3rd, 5th and 7th stars with the periods of their lords; `S23_DashaTree_Calc` every period down to Sookshma, opened and closed with Excel's outline buttons; `S23_Yoga_Calc` her yogas of 2024 in the chart; `S23_Varga_Calc` the sixteen divisional charts (Lagna's degree in C3 of `S23_Chart`; the chart to list by house in B2); `S23_Chart` columns I–M each point's nakṣatra, pada, star lord, KP sub lord and D9 |
 

@@ -24,6 +24,7 @@ import session27_class_texts as t27
 import session28_class_texts as t28c
 import session29_class_texts as t29c
 import session30_class_texts as t30c
+import session31_class_texts as t31c
 import session28_29_teacher_texts as t28
 import yogas_2024_texts as y24
 
@@ -302,10 +303,25 @@ def apply_s30_class(rules):
     return rules
 
 
+def apply_s31_class(rules):
+    """A copy of `rules` (as apply_s30_class() returns them) with the class of 17 Dec 2026 (Session 31): her rule as
+    she explained it for Chandrādhi, Sarasvatī and Nīca Bhaṅga; two new S23_Yogas rows (the Viparīta Rāja entry after
+    Rāja Yoga, the Yoga Kāraka last); her lines on yogas in general after the others; her tips after the other tips."""
+    rules = copy.deepcopy(rules)
+    for row in rules["yogas"]:
+        row.update(t31c.YOGA_UPDATES.get(row["key"], {}))
+    for after, (k, n, g, d, x, s) in t31c.NEW_YOGAS:
+        at = len(rules["yogas"]) if after is None else [r["key"] for r in rules["yogas"]].index(after) + 1
+        rules["yogas"].insert(at, dict(key=k, name=n, group=g, definition=d, results=x, source=s))
+    rules["yoga_about"] += [dict(text=t, source=s) for t, s in t31c.ABOUT]
+    _insert_remedies(rules["remedies"], [dict(topic=t, text=x, source=s, houses=list(h)) for t, x, h, s in t31c.REMEDIES])
+    return rules
+
+
 def apply_all(previous):
     """Every release step on `previous`, in order: what session23_rules.json holds (bar the reference tables)."""
-    return apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(apply_s26_class(
-        apply_s25_class(apply_s24_class(apply_s28_29(apply(previous))))))))))
+    return apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
+        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous)))))))))))
 
 
 def main():

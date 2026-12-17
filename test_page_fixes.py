@@ -3269,9 +3269,10 @@ class YogasPage(unittest.TestCase):
         for card, y in zip(self.r["cards"], want):
             row, text = self.names[y["key"]], card["text"]
             for part in ([row["name"], row["definition"], row["results"], row["source"], y["strength"]] + y["how"] + y["cancel"]
-                         + y["with"] + y["remedies"]):
+                         + y["with"] + y["remedies"] + y["retro"]):
                 self.assertIn(part, text, y["key"])
-            self.assertEqual("Remedies (class of 10 Dec 2026)" in text, bool(y["remedies"]), y["key"])
+            self.assertEqual("Remedies (classes of 10 and 17 Dec 2026)" in text, bool(y["remedies"]), y["key"])
+            self.assertEqual("Retrograde (class of 17 Dec 2026)" in text, bool(y["retro"]), y["key"])
             self.assertEqual("active now" in text, y["active"], y["key"])
         self.assertEqual([k for k, _ in self.r["others"]], [y["key"] for y in self.r["want"] if not y["formed"]])
         maha = dict(self.r["others"])["maha_bhagya"]
@@ -3315,6 +3316,73 @@ class YogasPage(unittest.TestCase):
     def test_fits_a_phone_and_waits_for_a_chart(self):
         self.assertLessEqual(self.r["width"], 390)
         self.assertIn("Lagna", self.r["empty"])
+
+
+@needs_browser
+class MainTabs(unittest.TestCase):
+    """Request of 17 Dec 2026: Transit, Tārā Bala, Rāhu Kaalam and Muhūrta are main tabs of the report, after Yogas,
+    each showing its own section; Predictive & Remedies keeps Rahu/Ketu Combos, Kaala Sarpa, Remedies and
+    Ashtakavarga."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-05-15', '10:10');
+            await pickCity('Bengaluru');
+            await generate();
+            const out = {tabs: {}};
+            out.nav = await page.evaluate(() => [...document.querySelectorAll('#reportNav button')].map(b => b.textContent));
+            out.sub = await page.evaluate(() => [...document.querySelectorAll('#reportTabs .rtab')].map(b => b.dataset.tab));
+            const show = name => page.evaluate(n => [...document.querySelectorAll('#reportNav button')].find(b => b.textContent === n).click(), name);
+            const panes = {"Transit": "pane-transit", "Tārā Bala": "pane-tarabala", "Rāhu Kaalam": "pane-rahukaal", "Muhūrta": "pane-muhurta"};
+            for (const [name, id] of Object.entries(panes)) {
+              await show(name);
+              out.tabs[name] = await page.evaluate(id => {
+                const el = document.getElementById(id), sec = el.closest('details.section');
+                const shown = [...document.querySelectorAll('#report details.section')].filter(s => getComputedStyle(s).display !== 'none');
+                return {visible: el.offsetParent !== null, text: el.textContent.length, sections: shown.length,
+                        title: sec.querySelector('.section-title').textContent};
+              }, id);
+            }
+            await show('Predictive & Remedies');
+            const shownPanes = () => page.evaluate(() => [...document.querySelectorAll('.rpane')].filter(p => p.offsetParent !== null).map(p => p.id));
+            out.pred = await shownPanes();
+            await page.click('#reportTabs .rtab[data-tab="ksarpa"]');
+            out.ksarpa = await shownPanes();
+            await show('Transit');
+            out.transitAfter = await page.evaluate(() => document.getElementById('pane-transit').offsetParent !== null);
+            out.transitText = await page.evaluate(() => document.getElementById('pane-transit').textContent);
+            await page.setViewportSize({width: 390, height: 800});
+            out.width = await page.evaluate(() => document.documentElement.scrollWidth);
+            return out;
+        """)
+
+    def test_four_main_tabs_after_yogas(self):
+        nav = self.r["nav"]
+        at = nav.index("Yogas")
+        self.assertEqual(nav[at:at + 5], ["Yogas", "Transit", "Tārā Bala", "Rāhu Kaalam", "Muhūrta"])
+        self.assertEqual(nav[nav.index("Predictive & Remedies") + 1], "Yogas")
+
+    def test_each_shows_its_own_section_and_pane(self):
+        for name, t in self.r["tabs"].items():
+            self.assertTrue(t["visible"], name)
+            self.assertGreater(t["text"], 50, name)
+            self.assertEqual(t["sections"], 1, name)
+        self.assertEqual([t["title"] for t in self.r["tabs"].values()], ["Transit — Gochara", "Tārā Bala", "Rāhu Kaalam", "Muhūrta"])
+
+    def test_predictive_keeps_four_sub_tabs(self):
+        self.assertEqual(self.r["sub"], ["combos", "ksarpa", "remedies", "ashtakavarga"])
+        self.assertEqual(self.r["pred"], ["pane-combos"])
+        self.assertEqual(self.r["ksarpa"], ["pane-ksarpa"])
+        self.assertTrue(self.r["transitAfter"])                # a sub-tab click does not hide the Transit tab's pane
+
+    def test_her_order_of_results_on_the_transit_tab(self):
+        self.assertIn("about 25% of the effect", self.r["transitText"])
+        self.assertIn("The running Bhukti lord gives the major result first, then the Mahādaśā lord, then the transiting "
+                      "planet", self.r["transitText"])
+
+    def test_fits_a_phone(self):
+        self.assertLessEqual(self.r["width"], 390)
 
 
 @needs_browser

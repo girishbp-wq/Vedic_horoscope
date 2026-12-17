@@ -5404,6 +5404,24 @@
    "text": "The Ayyappa vow is the exception to not wearing black: for those 41 days of sādhana under a vow, black blocks outside influences so that you are not distracted. Otherwise, when you visit a temple or a holy place — a Śani temple too — take part in a pūjā or perform one yourself, never wear black: it blocks the positive energy you go there to absorb.",
    "source": "Class 10 Dec 2026",
    "houses": []
+  },
+  {
+   "topic": "Tip",
+   "text": "Combinations of planets act in transit too, but only for a while and with about 25% of the result. The running Bhukti lord gives the major result first, then the Mahādaśā lord, then the transiting planet.",
+   "source": "Class 17 Dec 2026",
+   "houses": []
+  },
+  {
+   "topic": "Tip",
+   "text": "At the Chokkanāthaswāmy temple in Domlur about twelve squares are drawn around the temple: stand in each square for a few seconds with your eyes closed, meditating, to tune in to its cosmic energy. The idol is a Śāligrāma.",
+   "source": "Class 17 Dec 2026",
+   "houses": []
+  },
+  {
+   "topic": "Tip",
+   "text": "Marriage matching is a separate, complicated subject with many rules, and two lives depend on it: do not do it yourself — show the charts to a good astrologer.",
+   "source": "Class 17 Dec 2026",
+   "houses": []
   }
  ],
  "chart_readings": [
@@ -5984,6 +6002,18 @@
   {
    "text": "Yogas give their results during the daśā–bhukti of the planets that form them.",
    "source": "S29 p.17"
+  },
+  {
+   "text": "Read a yoga in three steps: first see whether it is formed; then how strong it is — well-placed planets make it strong, planets badly placed or with malefics reduce it; then when it acts — in the daśā or bhukti of a planet that forms it.",
+   "source": "Class 17 Dec 2026"
+  },
+  {
+   "text": "A retrograde planet in a yoga gives the results in instalments — in bits and pieces over a period of time — not at one go.",
+   "source": "Class 17 Dec 2026 p.15"
+  },
+  {
+   "text": "When a negative yoga forms, see whether it is cancelled; every combination can give many results, and how to turn a negative one to use is in the person's hands.",
+   "source": "Class 17 Dec 2026"
   }
  ],
  "yogas": [
@@ -6108,6 +6138,14 @@
    "source": "S30 p.2-5"
   },
   {
+   "key": "viparita_raja",
+   "name": "Viparīta Rāja Yoga",
+   "group": "Viparīta Rāja yogas",
+   "definition": "The lords of the 6th, 8th and 12th houses (the duṣthānas) connected with one another: one of them in another of these houses (Harṣa, Sarala and Vimala yogas), two of them together, in each other's signs (Parivartana), or one aspecting the other. Only their lords count, not the planets placed in these houses.",
+   "results": "Two negatives make a positive: a very good name and fame and abundant wealth — but success comes after a lot of struggle and hard work in life, as the yoga is given by the lords of the duṣthānas.",
+   "source": "Class 17 Dec 2026 p.5, 10"
+  },
+  {
    "key": "harsha",
    "name": "Harṣa Yoga (Viparīta Rāja)",
    "group": "Viparīta Rāja yogas",
@@ -6151,9 +6189,9 @@
    "key": "chandradhi",
    "name": "Chandrādhi Yoga",
    "group": "With the Moon",
-   "definition": "The benefics Jupiter, Venus and Mercury in the 6th, 7th and 8th houses from the Moon, together or singly.",
+   "definition": "All three benefics — Jupiter, Venus and Mercury — in the 6th, 7th or 8th house from the Moon, together in one house or spread over them; the position of all three is seen, and one or two of them there do not form it.",
    "results": "Polite, wise, trustworthy, wealthy and famous; victory over enemies — one of the most auspicious yogas: such a person is bound to be wealthy.",
-   "source": "S30 p.19-20"
+   "source": "S30 p.19-20; Class 17 Dec 2026"
   },
   {
    "key": "lakshmi",
@@ -6175,9 +6213,9 @@
    "key": "saraswati",
    "name": "Sarasvatī Yoga",
    "group": "Learning",
-   "definition": "Mercury, Jupiter and Venus in Kendras or Trikoṇas or the 2nd house from the Lagna, with Jupiter in its own, exaltation or a friend's sign.",
+   "definition": "Her two ways: Mercury, Jupiter and Venus all in Kendras or Trikoṇas from the Lagna; or all in Kendras, Trikoṇas or the 2nd house from the Lagna, some of them in the 2nd, with Jupiter in its own, exaltation or a friend's sign.",
    "results": "Highly learned, wise, of a pleasant personality and intellectual; well read, one of the best orators; acquires knowledge from any source — the house and sign decide the subject. In its daśās it tempts the person to knowledge and wisdom.",
-   "source": "S30 p.27-29"
+   "source": "S30 p.27-29; Class 17 Dec 2026"
   },
   {
    "key": "kemadruma",
@@ -6223,9 +6261,9 @@
    "key": "neecha_bhanga",
    "name": "Nīca Bhaṅga Rāja Yoga",
    "group": "Rāja yogas",
-   "definition": "A debilitated planet's debilitation is cancelled when: its dispositor is in a Kendra from the Lagna; it is with its dispositor or aspected by it; it is with an exalted planet; the planet exalted in its sign is in a Kendra from the Lagna; it is itself in a Kendra from the Lagna; or it is aspected by another debilitated planet.",
+   "definition": "A debilitated planet's debilitation is cancelled when: its dispositor is in a Kendra from the Lagna; it is with its dispositor or aspected by it; it is with an exalted planet; the planet exalted in its sign is in a Kendra from the Lagna; it is itself in a Kendra from the Lagna; it is aspected by another debilitated planet; or, as in her charts, it and its dispositor are in each other's signs (Parivartana), each coming back to its own house. Where one planet is exalted another is debilitated — in Mesha the Sun and Saturn, in Mīna Venus and Mercury — except in Vṛṣabha and Vṛścika.",
    "results": "First the effects of debilitation — humiliation, a fall from position or some trouble — then the cancellation clears them and gives auspicious results: a meagre start but a remarkable rise.",
-   "source": "S30 p.44-46"
+   "source": "S30 p.44-46; Class 17 Dec 2026 p.43-46"
   },
   {
    "key": "akhanda_samrajya",
@@ -6282,6 +6320,14 @@
    "definition": "One or more planets other than Rāhu, Ketu and the Sun in both the 2nd and 12th houses from the Moon, not under malefic influence.",
    "results": "Intelligent and resourceful, with a pure heart; works hard and earns well; a good name in society and a happy life with friends and family. The result depends much on the strength of the planets.",
    "source": "S30 p.57"
+  },
+  {
+   "key": "yoga_karaka",
+   "name": "Yoga Kāraka",
+   "group": "Rāja yogas",
+   "definition": "A planet that owns both a Kendra (the 4th, 7th or 10th) and a Trikoṇa (the 5th or 9th) for the Lagna is a Yoga Kāraka by itself: it needs no other planet to give Rāja Yoga results. Only six Lagnas have one — Vṛṣabha (Saturn: the 9th and 10th), Tulā (Saturn: the 4th and 5th), Karkataka (Mars: the 5th and 10th), Siṁha (Mars: the 4th and 9th), Makara (Venus: the 5th and 10th) and Kumbha (Venus: the 4th and 9th) — and only Saturn, Mars and Venus can be one.",
+   "results": "It joins the effort of a Kendra (action and manifestation) to the blessings of a Trikoṇa (fortune and pūrva puṇya): for Karkataka Lagna, Mars brings growth and achievements in the profession, leadership, recognition and authority, and success through intelligence. Its good results come in its daśā or bhukti.",
+   "source": "Class 17 Dec 2026 p.60-65"
   }
  ],
  "reference": {

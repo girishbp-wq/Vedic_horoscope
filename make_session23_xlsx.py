@@ -2003,8 +2003,8 @@ def bhava_sheet_view(reading):
 
 # ---- Yoga_Calc ------------------------------------------------------------------------------------
 YOGA_ROW0 = 4                                 # Yoga_Calc: one row per key of bhava_rules.YOGA_KEYS (header row 3)
-YOGA_COLS = dict(key=1, name=2, group=3, formed=4, planets=5, strength=6, active=7, cancel=8, with_=9, remedies=10,
-                 definition=11, results=12, source=13)
+YOGA_COLS = dict(key=1, name=2, group=3, formed=4, planets=5, strength=6, active=7, cancel=8, with_=9, retro=10,
+                 remedies=11, definition=12, results=13, source=14)
 YOGA_FLAG_COL0 = 15                           # Yoga_Calc helper: 1 for each planet that forms the yoga (planet order)
 YOGA_WORD_COL0 = 24                           # Yoga_Calc helper: those planets' strength words as the yoga counts them
 YOGA_COND_COL = 33                            # Yoga_Calc helper: two cells of conditions a row's flags share
@@ -2094,12 +2094,26 @@ def _yoga_sheet(ws, rules):
         if key in YOGA_LORD_IN:
             h, places = YOGA_LORD_IN[key]
             return {p: AND(f"{LORD(h)}={q(p)}", inh(H(p), places)) for p in lords}, None, None
+        if key == "viparita_raja":                                      # class of 17 Dec 2026: the duṣthāna lords connected
+            def conn(h1, h2):
+                a, b = LORD(h1), LORD(h2)
+                return AND(f"{a}<>{b}", f'OR({by("B", a)}={by("B", b)},AND({by("F", a)}={b},{by("F", b)}={a}),'
+                                         f"{A_xy(a, b)},{A_xy(b, a)})")
+            pairs = [(h1, h2) for i, h1 in enumerate(D) for h2 in D[i + 1:]]
+            out = {}
+            for p in lords:
+                own = [AND(f"{LORD(h)}={q(p)}", inh(H(p), places)) for h, places in YOGA_LORD_IN.values()]
+                out[p] = OR(own + [AND(f"OR({LORD(h1)}={q(p)},{LORD(h2)}={q(p)})", conn(h1, h2)) for h1, h2 in pairs])
+            return out, None, None
+        if key == "yoga_karaka":                                        # class of 17 Dec 2026 (pp.60-65)
+            return {p: AND(OR([f"{LORD(h)}={q(p)}" for h in br.YOGA_KARAKA_KENDRAS]),
+                           OR([f"{LORD(h)}={q(p)}" for h in br.YOGA_KARAKA_TRIKONAS])) for p in lords}, None, None
         if key == "simhasana":
             return {p: f"OR(AND({LORD(1)}={q(p)},{H(p)}=10),AND({LORD(10)}={q(p)},{H(p)}=1))" for p in lords}, None, None
         if key == "vasumati":
             return {p: C1 for p in three}, AND(*(inh(H(p), (3, 6, 10, 11)) for p in three)), None
-        if key == "chandradhi":
-            return {p: inh(FRM("Moon", p), (6, 7, 8)) for p in three}, None, None
+        if key == "chandradhi":                                         # all three (class of 17 Dec 2026)
+            return {p: C1 for p in three}, AND(*(inh(FRM("Moon", p), (6, 7, 8)) for p in three)), None
         if key == "lakshmi":
             c1 = AND(by("I", LORD(9)), inh(by("C", LORD(9)), K + T), f'{by("E", LORD(1))}="strong"')
             return {p: AND(C1, f"OR({LORD(9)}={q(p)},{LORD(1)}={q(p)})") for p in lords}, c1, None
@@ -2108,8 +2122,9 @@ def _yoga_sheet(ws, rules):
             c1 = AND(f"{l9}<>{l10}", f'OR({by("B", l9)}={by("B", l10)},AND({by("F", l9)}={l10},{by("F", l10)}={l9}),'
                                      f"{A_xy(l9, l10)},{A_xy(l10, l9)})")
             return {p: AND(C1, f"OR({l9}={q(p)},{l10}={q(p)})") for p in lords}, c1, None
-        if key == "saraswati":
-            c1 = AND(*(inh(H(p), (1, 2, 4, 5, 7, 9, 10)) for p in three), f"""OR({OWNEX('Jupiter')},{LBL('Jupiter')}="Friend's House")""")
+        if key == "saraswati":                                          # her two ways (class of 17 Dec 2026)
+            c1 = OR([AND(*(inh(H(p), K + T) for p in three)),
+                     AND(*(inh(H(p), K + T + (2,)) for p in three), f"""OR({OWNEX('Jupiter')},{LBL('Jupiter')}="Friend's House")""")])
             return {p: C1 for p in three}, c1, None
         if key == "kemadruma":
             others = [p for p in br.SEVEN_GRAHAS if p != "Moon"]
@@ -2159,7 +2174,7 @@ def _yoga_sheet(ws, rules):
             out = {}
             for p in P:
                 d = DISP(p)
-                why = [inh(by("C", d), K), f'{by("B", d)}={S(p)}', A_from(d, p)]
+                why = [inh(by("C", d), K), f'{by("B", d)}={S(p)}', A_from(d, p), f'{by("F", d)}={q(p)}']   # … Parivartana
                 why += [AND(f"{S(o)}={S(p)}", EXA(o)) for o in P if o != p]
                 why += [AND(OR([f"{S(p)}={s}" for s in exalted_in[o]]), inh(H(o), K)) for o in P if o != p and exalted_in[o]]
                 why += [inh(H(p), K)]
@@ -2191,11 +2206,15 @@ def _yoga_sheet(ws, rules):
                 "Bhāgya needs Gender and 'Born by day' on S23_Chart. The page also names the houses that form each yoga. "
                 "Class of 10 Dec 2026: a malefic (the Sun, Mars, Saturn, Ketu) with one of its planets reduces the yoga "
                 "(not one of its own planets, nor the Sun with Mercury) — see 'A malefic with it'; 'Remedies' gives "
-                "her remedies (Pāpa Kartari from the table per house below, Rāhu — Goddess Durgā, a weak Moon).")
+                "her remedies (Pāpa Kartari from the table per house below, Rāhu — Goddess Durgā, a weak Moon). "
+                "Class of 17 Dec 2026: Chandrādhi needs all three benefics, Sarasvatī forms in her two ways, the "
+                "Viparīta Rāja entry and the Yoga Kāraka, Parivartana in Nīca Bhaṅga; 'Retrograde' — a retrograde "
+                "planet (Retrograde column of S23_Chart) gives the results in instalments; her remedy for a Kemadruma "
+                "that is not cancelled, and the use of Śakaṭa.")
     ws["A2"].alignment = WRAP
     hdr = YOGA_ROW0 - 1
     _head(ws, hdr, ["Key", "Yoga", "Group", "Formed", "Planets", "Strength", "Active now", "Kemadruma cancelled by",
-                    "A malefic with it", "Remedies", "Her rule", "Results", "Source"])
+                    "A malefic with it", "Retrograde", "Remedies", "Her rule", "Results", "Source"])
     _head(ws, hdr, list(P), col0=YOGA_FLAG_COL0)
     _head(ws, hdr, [f"{p} (word)" for p in P], col0=YOGA_WORD_COL0)
     _head(ws, hdr, ["Condition", "Condition 2"], col0=YOGA_COND_COL)
@@ -2243,13 +2262,24 @@ def _yoga_sheet(ws, rules):
         ws.cell(row=r, column=YOGA_COLS["cancel"], value=f'=IF({C1},MID({C2},2,9999),"")' if key == "kemadruma" else "")
         ws.cell(row=r, column=YOGA_COLS["with_"], value="=MID(" + "&".join(
             f'IF({wl(p)}<>"",CHAR(10)&"{br._cap(br._nm(p))} is with "&{and_join(wl(p))}&".","")' for p in P) + ",2,9999)")
+        retro = lambda p: f'S23_Chart!${L(RETRO_COL)}${PLANET_ROW0 + P.index(p)}="yes"'
+        ws.cell(row=r, column=YOGA_COLS["retro"], value="=MID(" + "&".join(
+            f'IF(AND({fl(p)}=1,{retro(p)}),CHAR(10)&"{br._cap(br._nm(p))} is retrograde: the results come in instalments, '
+            f'not at one go.","")' for p in P if p not in br.NODES) + ",2,9999)")
         rahu_l = f"${L(YOGA_RAHUL_COL)}{r}"
         papa = "".join(f'IF(${L(6)}${YOGA_HOUSE_ROW0 + h}<>"",CHAR(10)&${L(6)}${YOGA_HOUSE_ROW0 + h},"")&'
                        for h in range(12)) if key == "papa_kartari" else ""
+        kema = f'AND({fl("Moon")}=1,{col("cancel")}="")' if key == "kemadruma" else "FALSE"    # class of 17 Dec 2026
+        own = f'IF({kema},CHAR(10)&"{br.YOGA_KEMADRUMA_REMEDY}","")&' if key == "kemadruma" else ""
+        if key == "sakata":
+            n_ = FRM("Jupiter", "Moon")
+            use = f'IF({n_}=6,"{br.SAKATA_USE[6]}",IF({n_}=8,"{br.SAKATA_USE[8]}","{br.SAKATA_USE[12]}"))'
+            own = (f'IF({fl("Moon")}=1,CHAR(10)&"The Moon is in the "&{_ord(n_)}&" from Jupiter: turn it to use in '
+                   f'studies of "&{use}&".","")&')
         ws.cell(row=r, column=YOGA_COLS["remedies"], value=(
-            f'=MID({papa}IF({rahu_l}<>"",CHAR(10)&"Rahu is with "&{and_join(rahu_l)}&": pray to {br.YOGA_DEITY["Rahu"]}.","")'
-            f'&IF(AND({fl("Moon")}=1,${L(YOGA_WORD_COL0 + P.index("Moon"))}{r}="weak"),CHAR(10)&"{br.YOGA_WEAK_MOON}",""),2,9999)'))
-        for name in ("planets", "cancel", "with_", "remedies", "definition", "results"):
+            f'=MID({papa}{own}IF({rahu_l}<>"",CHAR(10)&"Rahu is with "&{and_join(rahu_l)}&": pray to {br.YOGA_DEITY["Rahu"]}.","")'
+            f'&IF(AND({fl("Moon")}=1,${L(YOGA_WORD_COL0 + P.index("Moon"))}{r}="weak",NOT({kema})),CHAR(10)&"{br.YOGA_WEAK_MOON}",""),2,9999)'))
+        for name in ("planets", "cancel", "with_", "retro", "remedies", "definition", "results"):
             ws[col(name)].alignment = WRAP
     # per planet: what the yoga tests read
     ws.cell(row=h0 - 2, column=1, value="Per graha (from S23_Chart, S23_Predict_Calc and S23_Classes_Calc)").font = Font(bold=True, color="6B1D2B")
@@ -2295,7 +2325,8 @@ def _yoga_sheet(ws, rules):
     ws.freeze_panes = f"B{YOGA_ROW0}"
     ws.column_dimensions["A"].width = 20
     for name, w in (("name", 24), ("group", 18), ("formed", 9), ("planets", 26), ("strength", 10), ("active", 10),
-                    ("cancel", 40), ("with_", 30), ("remedies", 50), ("definition", 60), ("results", 60), ("source", 12)):
+                    ("cancel", 40), ("with_", 30), ("retro", 30), ("remedies", 50), ("definition", 60), ("results", 60),
+                    ("source", 12)):
         ws.column_dimensions[L(YOGA_COLS[name])].width = w
 
 
@@ -2306,7 +2337,8 @@ def and_join(x):
 
 def yogas_from_sheet(ws):
     """S23_Yoga_Calc read back as bhava_rules.yogas gives it, without the `how` lines (the page and Python name the
-    houses): [{key, formed, planets, strength, active, cancel, with, remedies}] in the order of bhava_rules.YOGA_KEYS."""
+    houses): [{key, formed, planets, strength, active, cancel, with, remedies, retro}] in the order of
+    bhava_rules.YOGA_KEYS."""
     c, out = YOGA_COLS, []
     for i in range(len(br.YOGA_KEYS)):
         r = YOGA_ROW0 + i
@@ -2315,7 +2347,8 @@ def yogas_from_sheet(ws):
                     "planets": txt("planets").split(", ") if txt("planets") else [], "strength": txt("strength") or None,
                     "active": txt("active") == "yes", "cancel": txt("cancel").split("\n") if txt("cancel") else [],
                     "with": txt("with_").split("\n") if txt("with_") else [],
-                    "remedies": txt("remedies").split("\n") if txt("remedies") else []})
+                    "remedies": txt("remedies").split("\n") if txt("remedies") else [],
+                    "retro": txt("retro").split("\n") if txt("retro") else []})
     return out
 
 
@@ -2477,7 +2510,8 @@ def shipped_versions():
     as dated (apply_s26_class, apply_s27_class), then the class of 19 Nov 2026 as first shipped, with the tip
     since withdrawn, and without it (apply_s28_class), then the class of 28 Nov 2026 (apply_s29_class) — the data
     until her yogas of 2024 — then her yogas of 2024 as shipped on 7 Dec 2026, before the combined Pañca
-    Mahāpuruṣa entry, and with it, as shipped on 10 Dec 2026 before that day's class (apply_2024_yogas)."""
+    Mahāpuruṣa entry, and with it, as shipped on 10 Dec 2026 before that day's class (apply_2024_yogas), then
+    with that day's class (apply_s30_class), the data until the class of 17 Dec 2026."""
     import apply_teacher_slides as a
     first = json.loads(PREVIOUS_JSON.read_text(encoding="utf-8"))
     s23_27 = a.apply(first)
@@ -2490,7 +2524,7 @@ def shipped_versions():
     s29 = a.apply_s29_class(s28)
     return [first, s23_27, s28_29, s24, s25, a.apply_s27_class(s26, source="Class 27, Nov 2026"), s27,
             a.apply_s28_class(s27, withdrawn=True), s28, s29, a.apply_2024_yogas(s29, first_shipped=True),
-            a.apply_2024_yogas(s29)]
+            a.apply_2024_yogas(s29), a.apply_s30_class(a.apply_2024_yogas(s29))]
 
 
 def _from_before_new_columns(name, row, missing):

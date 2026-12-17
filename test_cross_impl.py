@@ -110,10 +110,11 @@ class HtmlTabIsWired(unittest.TestCase):
     def setUpClass(cls):
         cls.html = INDEX.read_text(encoding="utf-8")
 
-    def test_tab_button_follows_muhurta_in_the_tab_bar(self):
+    def test_tab_button_is_last_in_the_tab_bar(self):
+        # request of 17 Dec 2026: Transit, Tārā Bala, Rāhu Kaalam and Muhūrta became main tabs of their own
         bar = re.search(r'id="reportTabs">(.*?)</div>', self.html, re.S).group(1)
         tabs = re.findall(r'data-tab="([a-z]+)"', bar)
-        self.assertEqual(tabs[-2:], ["muhurta", "ashtakavarga"])
+        self.assertEqual(tabs, ["combos", "ksarpa", "remedies", "ashtakavarga"])
         self.assertRegex(bar, r'<button type="button" class="rtab" data-tab="ashtakavarga">[^<]*Ashtakavarga[^<]*</button>')
 
     def test_pane_exists_hidden_with_a_print_title(self):
@@ -122,7 +123,7 @@ class HtmlTabIsWired(unittest.TestCase):
             r'<div class="rpane" id="pane-ashtakavarga" data-print-title="[^"]+" style="display:none"></div>')
 
     def test_tab_switcher_knows_the_new_pane(self):
-        sw = re.search(r'\[("transit".*?)\]\.forEach\(k=>', self.html, re.S).group(1)
+        sw = re.search(r'\[("combos".*?)\]\.forEach\(k=>', self.html, re.S).group(1)
         self.assertIn('"ashtakavarga"', sw)
 
     def test_predictive_render_calls_the_new_renderer(self):

@@ -556,13 +556,15 @@ class Yogas2024Texts(unittest.TestCase):
         cls.after = apply_teacher_slides.apply_2024_yogas(cls.before)
 
     def test_every_yoga_once_in_her_order(self):
-        self.assertEqual([r[0] for r in self.y.YOGAS], list(br.YOGA_KEYS))
-        self.assertEqual(len(br.YOGA_KEYS), 37)
+        import session31_class_texts as t31
+        new = [row[0] for _, row in t31.NEW_YOGAS]                 # the class of 17 Dec 2026 adds two entries
+        self.assertEqual([r[0] for r in self.y.YOGAS], [k for k in br.YOGA_KEYS if k not in new])
+        self.assertEqual(len(br.YOGA_KEYS), 39)
         five = ["ruchaka", "bhadra", "hamsa", "malavya", "sasa"]
         at = br.YOGA_KEYS.index("pancha_mahapurusha")              # the combined entry, then her five, each its own
         self.assertEqual(list(br.YOGA_KEYS[at:at + 6]), ["pancha_mahapurusha"] + five)
         self.assertEqual(br.YOGA_KEYS[:3], ("gaja_kesari", "budha_aditya", "chandra_mangala"))
-        self.assertEqual(br.YOGA_KEYS[-3:], ("sunafa", "anafa", "durudhara"))
+        self.assertEqual(br.YOGA_KEYS[-3:], ("anafa", "durudhara", "yoga_karaka"))
 
     def test_the_combined_pancha_mahapurusha_entry_is_her_s29_pages_38_39(self):
         row = next(r for r in self.y.YOGAS if r[0] == "pancha_mahapurusha")
@@ -579,7 +581,7 @@ class Yogas2024Texts(unittest.TestCase):
 
     def test_the_release_of_7_dec_is_reproduced_without_the_combined_entry(self):
         first = apply_teacher_slides.apply_2024_yogas(self.before, first_shipped=True)
-        self.assertEqual([x["key"] for x in first["yogas"]], [k for k in br.YOGA_KEYS if k not in self.y.ADDED_10_DEC])
+        self.assertEqual([x["key"] for x in first["yogas"]], [r[0] for r in self.y.YOGAS if r[0] not in self.y.ADDED_10_DEC])
         self.assertEqual(len(first["yogas"]), 36)
         self.assertEqual({k: v for k, v in first.items() if k != "yogas"},
                          {k: v for k, v in self.after.items() if k != "yogas"})
@@ -619,6 +621,84 @@ class Yogas2024Texts(unittest.TestCase):
 
     def test_the_json_is_the_whole_chain(self):
         data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["yogas"], self.after["yogas"])
-        self.assertEqual(data["yoga_about"], self.after["yoga_about"])
-        self.assertEqual(data["remedies"], apply_teacher_slides.apply_s30_class(self.after)["remedies"])
+        chain = apply_teacher_slides.apply_s31_class(apply_teacher_slides.apply_s30_class(self.after))
+        for k in ("yogas", "yoga_about", "remedies"):
+            self.assertEqual(data[k], chain[k], k)
+
+
+class S31ClassTexts(unittest.TestCase):
+    """The class of 17 Dec 2026 (Session 31): her rule as explained for three yogas, two new entries, her lines on yogas
+    in general and three tips."""
+
+    @classmethod
+    def setUpClass(cls):
+        import session31_class_texts as t
+        cls.t = t
+        prev = json.loads((ROOT / "session23_rules.previous.json").read_text(encoding="utf-8"))
+        cls.before = apply_teacher_slides.apply_s30_class(apply_teacher_slides.apply_2024_yogas(
+            apply_teacher_slides.apply_s29_class(apply_teacher_slides.apply_s28_class(apply_teacher_slides.apply_s27_class(
+                apply_teacher_slides.apply_s26_class(apply_teacher_slides.apply_s25_class(apply_teacher_slides.apply_s24_class(
+                    apply_teacher_slides.apply_s28_29(apply_teacher_slides.apply(prev))))))))))
+        cls.after = apply_teacher_slides.apply_s31_class(cls.before)
+
+    def test_the_yogas_are_in_the_engines_order(self):
+        self.assertEqual([x["key"] for x in self.after["yogas"]], list(br.YOGA_KEYS))
+        keys = [x["key"] for x in self.after["yogas"]]
+        self.assertEqual(keys[keys.index("raja"):keys.index("raja") + 5],
+                         ["raja", "viparita_raja", "harsha", "sarala", "vimala"])
+        self.assertEqual(keys[-1], "yoga_karaka")
+
+    def test_three_rows_take_her_rule_as_she_explained_it(self):
+        old = {x["key"]: x for x in self.before["yogas"]}
+        new = {x["key"]: x for x in self.after["yogas"]}
+        changed = sorted(k for k in old if old[k] != new[k])
+        self.assertEqual(changed, sorted(self.t.YOGA_UPDATES))
+        for k, fields in self.t.YOGA_UPDATES.items():
+            self.assertEqual(new[k], dict(old[k], **fields))
+            self.assertEqual(set(fields), {"definition", "source"})
+        self.assertIn("all three", new["chandradhi"]["definition"])
+        self.assertIn("two ways", new["saraswati"]["definition"])
+        self.assertIn("Parivartana", new["neecha_bhanga"]["definition"])
+        self.assertTrue(new["neecha_bhanga"]["definition"].startswith(old["neecha_bhanga"]["definition"][:-len(
+            " or it is aspected by another debilitated planet.")]))
+
+    def test_her_two_new_entries(self):
+        new = {x["key"]: x for x in self.after["yogas"]}
+        v, k = new["viparita_raja"], new["yoga_karaka"]
+        self.assertEqual((v["name"], v["group"]), ("Viparīta Rāja Yoga", "Viparīta Rāja yogas"))
+        for w in ("6th, 8th and 12th", "Harṣa, Sarala and Vimala", "Parivartana", "aspecting"):
+            self.assertIn(w, v["definition"])
+        self.assertIn("struggle", v["results"])
+        self.assertEqual((k["name"], k["group"]), ("Yoga Kāraka", "Rāja yogas"))
+        for w in ("Vṛṣabha (Saturn", "Tulā (Saturn", "Karkataka (Mars", "Siṁha (Mars", "Makara (Venus", "Kumbha (Venus"):
+            self.assertIn(w, k["definition"])
+        self.assertIn("daśā or bhukti", k["results"])
+
+    def test_about_lines_and_tips_come_after_the_others(self):
+        self.assertEqual(self.after["yoga_about"][:len(self.before["yoga_about"])], self.before["yoga_about"])
+        self.assertEqual(self.after["yoga_about"][len(self.before["yoga_about"]):],
+                         [dict(text=t, source=s) for t, s in self.t.ABOUT])
+        rem = self.after["remedies"]
+        self.assertEqual(len(rem), len(self.before["remedies"]) + len(self.t.REMEDIES))
+        self.assertEqual(rem[-len(self.t.REMEDIES):],
+                         [dict(topic=a, text=b, source=d, houses=list(c)) for a, b, c, d in self.t.REMEDIES])
+        self.assertEqual(rem[:len(self.before["remedies"])], self.before["remedies"])
+        self.assertIn("25%", self.t.REMEDIES[0][1])
+        self.assertIn("Bhukti lord gives the major result first", self.t.REMEDIES[0][1])
+
+    def test_nothing_else_changes(self):
+        for k in self.before:
+            if k not in ("yogas", "yoga_about", "remedies"):
+                self.assertEqual(self.after[k], self.before[k], k)
+        self.assertEqual(list(self.after), list(self.before))
+        self.assertEqual(apply_teacher_slides.apply_s31_class(self.before), self.after)   # a copy: `before` untouched
+        self.assertEqual(len(self.before["yogas"]), 37)
+
+    def test_whole_sentences(self):
+        texts = [f for row in self.t.YOGA_UPDATES.values() for k, f in row.items() if k == "definition"]
+        texts += [x for _, row in self.t.NEW_YOGAS for x in row[3:5]]
+        texts += [t for t, _ in self.t.ABOUT] + [r[1] for r in self.t.REMEDIES]
+        for text in texts:
+            self.assertTrue(text.endswith("."), text[-30:])
+            for mark in (" ,", " .", "  ", "TODO", "["):
+                self.assertNotIn(mark, text)

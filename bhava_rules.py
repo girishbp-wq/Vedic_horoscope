@@ -1475,12 +1475,14 @@ def five_step(rules, lagna, signs, house):
 
 
 # ---------------------------------------------------------------- yogas (her 2024 decks: S29 pp.16-49, S30 pp.2-57)
-# The yogas the engines detect, in her order (S23_Yogas holds her name, definition and results for each key).
+# The yogas the engines detect, in her order (S23_Yogas holds her name, definition and results for each key). Her class
+# of 17 Dec 2026 (Session 31) adds the combined Viparīta Rāja entry, before her three, and the Yoga Kāraka, last.
 YOGA_KEYS = ("gaja_kesari", "budha_aditya", "chandra_mangala", "guru_chandala", "maha_bhagya", "shubha_kartari",
              "papa_kartari", "amala", "pancha_mahapurusha", "ruchaka", "bhadra", "hamsa", "malavya", "sasa", "raja",
-             "harsha", "sarala", "vimala", "simhasana", "vasumati", "chandradhi", "lakshmi", "dharma_karmadhipati",
-             "saraswati", "kemadruma", "sakata", "guru_mangala", "deha_kashta", "deha_pushti", "neecha_bhanga",
-             "akhanda_samrajya", "vesi", "vasi", "ubhayachari", "sunafa", "anafa", "durudhara")
+             "viparita_raja", "harsha", "sarala", "vimala", "simhasana", "vasumati", "chandradhi", "lakshmi",
+             "dharma_karmadhipati", "saraswati", "kemadruma", "sakata", "guru_mangala", "deha_kashta", "deha_pushti",
+             "neecha_bhanga", "akhanda_samrajya", "vesi", "vasi", "ubhayachari", "sunafa", "anafa", "durudhara",
+             "yoga_karaka")
 YOGA_ABOUT_KEY = "about"            # an S23_Yogas row with her lines on yogas in general
 # Pañca Mahāpuruṣa (S29 pp.38-49): (key, planet, name) of her five; the combined entry is formed by any of them
 PANCHA_MAHAPURUSHA = (("ruchaka", "Mars", "Ruchaka Yoga"), ("bhadra", "Mercury", "Bhadra Yoga"),
@@ -1514,6 +1516,14 @@ def _sorted_planets(planets):
 YOGA_WITH_MALEFICS = ("Sun", "Mars", "Saturn", "Ketu")   # with a yoga's planet they reduce it (class of 10 Dec 2026)
 YOGA_DEITY = {"Mars": "Lord Subrahmaṇya", "Saturn": "Lord Śiva", "Rahu": "Goddess Durgā"}    # class of 10 Dec 2026
 YOGA_WEAK_MOON = "The Moon is weak: make it strong — meditate, or chant Om Namaḥ Śivāya."
+# class of 17 Dec 2026 (Session 31)
+VIPARITA = (("harsha", 6, (8, 12), "Harṣa Yoga"), ("sarala", 8, (6, 12), "Sarala Yoga"),
+            ("vimala", 12, (6, 8), "Vimala Yoga"))             # the 6th, 8th or 12th lord in another duṣthāna (S30 pp.6-13)
+YOGA_KARAKA_KENDRAS, YOGA_KARAKA_TRIKONAS = (4, 7, 10), (5, 9)  # the 1st does not count: only six Lagnas have one
+YOGA_KEMADRUMA_REMEDY = ("Kemadruma is not cancelled: make the Moon strong — do Abhiṣeka to Lord Śiva, or chant "
+                         "Om Namaḥ Śivāya.")
+SAKATA_USE = {6: "medicine or law", 8: "research", 12: "spirituality or psychology"}   # S30 p.36, class of 17 Dec 2026
+NODES = ("Rahu", "Ketu")
 
 
 def yogas(rules, ctx):
@@ -1531,7 +1541,15 @@ def yogas(rules, ctx):
     is the Sun with Mercury (they are usually together); Rāhu already makes a planet weak (S29). `remedies`: for Pāpa
     Kartari, strengthen the planet in the hemmed house, or its lord, and in the daśā or bhukti of a malefic on either
     side pray to its deity (Saturn: Lord Śiva, Mars: Lord Subrahmaṇya, Rāhu: Goddess Durgā); Rāhu with a planet of
-    the yoga — pray to Goddess Durgā; a weak Moon in the yoga — meditate, or chant Om Namaḥ Śivāya."""
+    the yoga — pray to Goddess Durgā; a weak Moon in the yoga — meditate, or chant Om Namaḥ Śivāya.
+    Her class of 17 Dec 2026 (Session 31): Chandrādhi needs all three benefics; Sarasvatī forms in her two ways (all
+    three in Kendras or Trikoṇas; or with the 2nd among their houses and Jupiter in its own, exaltation or a friend's
+    sign); Viparīta Rāja Yoga is any connection of the 6th, 8th and 12th lords (one in another's house — Harṣa,
+    Sarala, Vimala — together, exchanged or aspecting); a debilitated planet in Parivartana with its dispositor is
+    cancelled; the Yoga Kāraka (the lord of the 4th, 7th or 10th and of the 5th or 9th) is an entry of its own.
+    `retro`: a retrograde planet of the yoga (not the nodes) gives the results in instalments. `remedies` adds her
+    answer for a Kemadruma that is not cancelled (Abhiṣeka to Lord Śiva, in place of the weak-Moon line) and the use
+    of Śakaṭa by the Moon's place from Jupiter (S30 p.36)."""
     lagna, sg = ctx["lagna"], ctx["signs"]
     ref = rules["reference"]
     has = lambda *ps: all(p in sg for p in ps)
@@ -1634,10 +1652,22 @@ def yogas(rules, ctx):
                            f"{ruled_phrase(lords_houses(rules, lagna, b))}: {', '.join(joined)}.")
                 planets += [a, b]
     add("raja", how, planets)
-    for key, h, places in (("harsha", 6, (8, 12)), ("sarala", 8, (6, 12)), ("vimala", 12, (6, 8))):   # S30 pp.6-13
+    how, planets = [], []
+    for key, h, places, name in VIPARITA:                              # S30 pp.6-13
         p = lord(h)
         if p in sg and hs(p) in places:
-            add(key, [f"The {ordinal(h)} lord {p} is in the {ordinal(hs(p))}."], [p])
+            line = f"The {ordinal(h)} lord {p} is in the {ordinal(hs(p))}."
+            add(key, [line], [p])
+            how.append(f"{name}: {line}")
+            planets.append(p)
+    for i, h1 in enumerate(DUSTHANA_HOUSES):                            # class of 17 Dec 2026 (p.5): connected lords
+        for h2 in DUSTHANA_HOUSES[i + 1:]:
+            a, b = lord(h1), lord(h2)
+            joined = links(a, b, both=False) if has(a, b) and a != b else []
+            if joined:
+                how.append(f"The {ordinal(h1)} lord {a} and the {ordinal(h2)} lord {b}: {', '.join(joined)}.")
+                planets += [a, b]
+    add("viparita_raja", how, planets)
     how, planets = [], []                                               # S30 p.14
     for h, at in ((1, 10), (10, 1)):
         p = lord(h)
@@ -1649,9 +1679,8 @@ def yogas(rules, ctx):
     places = lambda ps: _and([f"{p} in the {ordinal(hs(p))}" for p in ps])
     if has(*three) and all(hs(p) in (3, 6, 10, 11) for p in three):     # S30 p.17
         add("vasumati", [places(three) + "."], list(three))
-    if "Moon" in sg:                                                    # S30 p.19
-        near = [p for p in three if p in sg and frm("Moon", p) in (6, 7, 8)]
-        add("chandradhi", [f"{p} is in the {ordinal(frm('Moon', p))} from the Moon." for p in near], near)
+    if has("Moon", *three) and all(frm("Moon", p) in (6, 7, 8) for p in three):    # S30 p.19, class of 17 Dec 2026
+        add("chandradhi", [f"{p} is in the {ordinal(frm('Moon', p))} from the Moon." for p in three], list(three))
     l9, l1 = lord(9), lord(1)                                           # S30 p.21
     if has(l9, l1) and label(l9) in OWN_OR_EXALTED and hs(l9) in KENDRA_HOUSES + TRIKONA_HOUSES \
             and strength(rules, ctx, l1) == "strong":
@@ -1661,9 +1690,12 @@ def yogas(rules, ctx):
     if has(l9, l10) and l9 != l10:
         joined = links(l9, l10, both=False)
         if joined:
-            add("dharma_karmadhipati", [f"The 9th lord {l9} and the 10th lord {l10}: {', '.join(joined)}."], [l9, l10])
-    if has(*three) and all(hs(p) in (1, 2, 4, 5, 7, 9, 10) for p in three) \
-            and label("Jupiter") in OWN_OR_EXALTED + ("Friend's House",):   # S30 p.27
+            top = ["Both are in the 10th: its most powerful form."] if sg[l9] == sg[l10] and hs(l9) == 10 else []
+            add("dharma_karmadhipati", [f"The 9th lord {l9} and the 10th lord {l10}: {', '.join(joined)}."] + top, [l9, l10])
+    kt = KENDRA_HOUSES + TRIKONA_HOUSES                                 # S30 p.27; her two ways, class of 17 Dec 2026
+    if has(*three) and all(hs(p) in kt for p in three):
+        add("saraswati", [f"{places(three)}, all in Kendras or Trikoṇas."], list(three))
+    elif has(*three) and all(hs(p) in kt + (2,) for p in three) and label("Jupiter") in OWN_OR_EXALTED + ("Friend's House",):
         add("saraswati", [f"{places(three)}; Jupiter in {sk(sg['Jupiter'])} ({YOGA_DIGNITY_WORD[label('Jupiter')]})."],
             list(three))
     if "Moon" in sg:                                                    # S30 pp.30-33
@@ -1696,6 +1728,11 @@ def yogas(rules, ctx):
             how.append(f"{_cap(_and([_nm(p) for p in bad]))} {'is' if len(bad) == 1 else 'are'} in the 1st and the 1st "
                        f"lord {l1} is weak.")
             planets += [l1] + bad
+        if how:                                                         # her chart, class of 17 Dec 2026 (p.37)
+            on = [m for m in STRENGTH_MALEFICS if m in sg and m != l1 and sg[m] != lagna and _aspects_sign(rules, sg, m, lagna)]
+            if on:
+                how.append(f"{_cap(_and([_nm(m) for m in on]))} {'aspects' if len(on) == 1 else 'aspect'} the Lagna as "
+                           f"well: a strong Deha Kaṣṭa.")
         add("deha_kashta", how, planets)
         good = [p for p in BENEFICS if p != l1 and p in sg and asp(p, l1)]
         if ref["RASHI"][sg[l1]]["mode"] == "Chara" and good:           # S30 p.42
@@ -1715,6 +1752,8 @@ def yogas(rules, ctx):
                 why.append(f"its dispositor {_nm(d)} is with it")
             elif asp(d, p):
                 why.append(f"its dispositor {_nm(d)} aspects it")
+            if owns(p, sg[d]):                                          # her charts, class of 17 Dec 2026 (pp.44-46)
+                why.append(f"it and its dispositor {_nm(d)} are in each other's signs (Parivartana)")
         why += [f"{_nm(q)} is exalted with it" for q in PLANET_ORDER if q != p and q in sg and sg[q] == sign
                 and flag(q) == "exalted"]
         why += [f"{_nm(q)}, exalted in {sk(sign)}, is in a Kendra (the {ordinal(hs(q))})"
@@ -1745,13 +1784,19 @@ def yogas(rules, ctx):
         elif second or twelfth:
             ps, n, key = (second, 2, keys[0]) if second else (twelfth, 12, keys[1])
             add(key, [f"{_and(ps)} {'is' if len(ps) == 1 else 'are'} in the {ordinal(n)} from {_nm(x)}."], [x] + ps)
+    for p in SEVEN_GRAHAS:                                              # class of 17 Dec 2026 (pp.60-65)
+        owned = lords_houses(rules, lagna, p)
+        k = [h for h in owned if h in YOGA_KARAKA_KENDRAS]
+        t = [h for h in owned if h in YOGA_KARAKA_TRIKONAS]
+        if k and t and p in sg:
+            add("yoga_karaka", [f"{_cap(_nm(p))} rules the {ordinal(k[0])} (a Kendra) and the {ordinal(t[0])} (a Trikoṇa)."], [p])
 
     running = {ctx.get("maha"), ctx.get("bhukti")} - {None}
     out = []
     for key in YOGA_KEYS:
         if key not in found:
             out.append({"key": key, "formed": False, "how": [], "planets": [], "strength": None, "active": False,
-                        "cancel": [], "with": [], "remedies": []})
+                        "cancel": [], "with": [], "remedies": [], "retro": []})
             continue
         how, planets, cancel = found[key]
         planets = _sorted_planets(planets)
@@ -1771,11 +1816,20 @@ def yogas(rules, ctx):
             words.append(word)
         word = "strong" if all(w == "strong" for w in words) else "weak" if all(w == "weak" for w in words) else "mixed"
         remedies = list(papa) if key == "papa_kartari" else []
+        kema = key == "kemadruma" and not cancel                        # her answer, class of 17 Dec 2026
+        if kema:
+            remedies.append(YOGA_KEMADRUMA_REMEDY)
+        if key == "sakata":
+            n = frm("Jupiter", "Moon")
+            remedies.append(f"The Moon is in the {ordinal(n)} from Jupiter: turn it to use in studies of {SAKATA_USE[n]}.")
         rahu = [] if "Rahu" in planets or "Rahu" not in sg else [p for p in planets if sg[p] == sg["Rahu"]]
         if rahu:
             remedies.append(f"Rahu is with {_and([_nm(p) for p in rahu])}: pray to {YOGA_DEITY['Rahu']}.")
-        if "Moon" in planets and words[planets.index("Moon")] == "weak":
+        if "Moon" in planets and words[planets.index("Moon")] == "weak" and not kema:
             remedies.append(YOGA_WEAK_MOON)
+        retro = [f"{_cap(_nm(p))} is retrograde: the results come in instalments, not at one go." for p in planets
+                 if p not in NODES and ctx["retro"].get(p)]                # class of 17 Dec 2026 (p.15)
         out.append({"key": key, "formed": True, "how": how, "planets": planets, "strength": word,
-                    "active": bool(running & set(planets)), "cancel": cancel, "with": together, "remedies": remedies})
+                    "active": bool(running & set(planets)), "cancel": cancel, "with": together, "remedies": remedies,
+                    "retro": retro})
     return out
