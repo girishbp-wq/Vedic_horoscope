@@ -21,6 +21,10 @@ the Lagna in Deha Kaṣṭa; her remedy for a Kemadruma that is not cancelled (A
 Śivāya) and the use of Śakaṭa.
 
 apply_teacher_slides.apply_s31_class() turns these into session23_rules.json.
+
+  RULING_19_DEC  the user's ruling of 19 Dec 2026 on her words for Vāsi Yoga ("the Moon, Rāhu and Ketu should not
+                 occupy" the 12th from the Sun): with any of them there it does not form — Vāsi only; Veśi and
+                 Ubhayacarī stay as they were (apply_teacher_slides.apply_ruling_19_dec).
 """
 
 SOURCE = "Class 17 Dec 2026"
@@ -67,6 +71,13 @@ NEW_YOGAS = [
             "recognition and authority, and success through intelligence. Its good results come in its daśā or bhukti.",
             "Class 17 Dec 2026 p.60-65")),
 ]
+
+RULING_19_DEC = {
+    "vasi": dict(
+        definition="Planets other than the Moon, Rāhu and Ketu in the 12th house from the Sun — and none of the Moon, "
+                   "Rāhu and Ketu there: with any of them in that house it does not form.",
+        source="S30 p.51-52; Class 17 Dec 2026; ruling of 19 Dec 2026"),
+}
 
 ABOUT = [
     ("Read a yoga in three steps: first see whether it is formed; then how strong it is — well-placed planets make it "

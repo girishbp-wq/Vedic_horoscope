@@ -1524,6 +1524,7 @@ YOGA_KEMADRUMA_REMEDY = ("Kemadruma is not cancelled: make the Moon strong — d
                          "Om Namaḥ Śivāya.")
 SAKATA_USE = {6: "learning medicine or the law", 8: "research", 12: "spiritual studies or psychology"}   # S30 p.36, class of 17 Dec 2026
 NODES = ("Rahu", "Ketu")
+VASI_BARRED = ("Moon", "Rahu", "Ketu")     # ruling of 19 Dec 2026: any of them in the 12th from the Sun — no Vāsi
 
 
 def yogas(rules, ctx):
@@ -1549,7 +1550,9 @@ def yogas(rules, ctx):
     cancelled; the Yoga Kāraka (the lord of the 4th, 7th or 10th and of the 5th or 9th) is an entry of its own.
     `retro`: a retrograde planet of the yoga (not the nodes) gives the results in instalments. `remedies` adds her
     answer for a Kemadruma that is not cancelled (Abhiṣeka to Lord Śiva, in place of the weak-Moon line) and the use
-    of Śakaṭa by the Moon's place from Jupiter (S30 p.36)."""
+    of Śakaṭa by the Moon's place from Jupiter (S30 p.36). Ruling of 19 Dec 2026: Vāsi Yoga does not form when the
+    Moon, Rāhu or Ketu is in the 12th from the Sun (her words: they should not occupy it); Veśi and Ubhayacarī stay as
+    they were (her chart of 17 Dec 2026: Ketu beside the Sun reduces Ubhayacarī)."""
     lagna, sg = ctx["lagna"], ctx["signs"]
     ref = rules["reference"]
     has = lambda *ps: all(p in sg for p in ps)
@@ -1783,6 +1786,8 @@ def yogas(rules, ctx):
             add(keys[2], [f"{_and(second)} in the 2nd and {_and(twelfth)} in the 12th from {_nm(x)}."], [x] + second + twelfth)
         elif second or twelfth:
             ps, n, key = (second, 2, keys[0]) if second else (twelfth, 12, keys[1])
+            if key == "vasi" and any(p in sg and frm(x, p) == 12 for p in VASI_BARRED):
+                continue                                                # ruling of 19 Dec 2026
             add(key, [f"{_and(ps)} {'is' if len(ps) == 1 else 'are'} in the {ordinal(n)} from {_nm(x)}."], [x] + ps)
     for p in SEVEN_GRAHAS:                                              # class of 17 Dec 2026 (pp.60-65)
         owned = lords_houses(rules, lagna, p)

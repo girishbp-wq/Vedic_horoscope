@@ -318,10 +318,19 @@ def apply_s31_class(rules):
     return rules
 
 
+def apply_ruling_19_dec(rules):
+    """A copy of `rules` (as apply_s31_class() returns them) with the user's ruling of 19 Dec 2026: Vāsi Yoga's rule
+    says that the Moon, Rāhu or Ketu in the 12th from the Sun keeps it from forming."""
+    rules = copy.deepcopy(rules)
+    for row in rules["yogas"]:
+        row.update(t31c.RULING_19_DEC.get(row["key"], {}))
+    return rules
+
+
 def apply_all(previous):
     """Every release step on `previous`, in order: what session23_rules.json holds (bar the reference tables)."""
-    return apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
-        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous)))))))))))
+    return apply_ruling_19_dec(apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
+        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous))))))))))))
 
 
 def main():

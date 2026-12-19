@@ -621,7 +621,8 @@ class Yogas2024Texts(unittest.TestCase):
 
     def test_the_json_is_the_whole_chain(self):
         data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
-        chain = apply_teacher_slides.apply_s31_class(apply_teacher_slides.apply_s30_class(self.after))
+        chain = apply_teacher_slides.apply_ruling_19_dec(apply_teacher_slides.apply_s31_class(
+            apply_teacher_slides.apply_s30_class(self.after)))
         for k in ("yogas", "yoga_about", "remedies"):
             self.assertEqual(data[k], chain[k], k)
 
@@ -694,8 +695,19 @@ class S31ClassTexts(unittest.TestCase):
         self.assertEqual(apply_teacher_slides.apply_s31_class(self.before), self.after)   # a copy: `before` untouched
         self.assertEqual(len(self.before["yogas"]), 37)
 
+    def test_the_ruling_of_19_dec_changes_only_vasi(self):
+        ruled = apply_teacher_slides.apply_ruling_19_dec(self.after)
+        old = {x["key"]: x for x in self.after["yogas"]}
+        new = {x["key"]: x for x in ruled["yogas"]}
+        self.assertEqual(sorted(k for k in old if old[k] != new[k]), ["vasi"])
+        self.assertEqual(new["vasi"], dict(old["vasi"], **self.t.RULING_19_DEC["vasi"]))
+        self.assertIn("does not form", new["vasi"]["definition"])
+        self.assertEqual({k: v for k, v in ruled.items() if k != "yogas"}, {k: v for k, v in self.after.items() if k != "yogas"})
+        self.assertEqual(apply_teacher_slides.apply_ruling_19_dec(self.after), ruled)       # a copy
+
     def test_whole_sentences(self):
         texts = [f for row in self.t.YOGA_UPDATES.values() for k, f in row.items() if k == "definition"]
+        texts += [row["definition"] for row in self.t.RULING_19_DEC.values()]
         texts += [x for _, row in self.t.NEW_YOGAS for x in row[3:5]]
         texts += [t for t, _ in self.t.ABOUT] + [r[1] for r in self.t.REMEDIES]
         for text in texts:

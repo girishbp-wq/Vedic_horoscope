@@ -2192,6 +2192,9 @@ def _yoga_sheet(ws, rules):
             x, side = YOGA_FLANKS[key]
             count = lambda n: "0" + "".join(f"+({FRM(x, p)}={n})" for p in br.FLANK_GRAHAS)
             cond = (f"AND({C1}>0,{C2}=0)", f"AND({C2}>0,{C1}=0)", f"AND({C1}>0,{C2}>0)")[side]
+            if key == "vasi":                                           # ruling of 19 Dec 2026
+                barred = "0" + "".join(f"+({FRM(x, p)}=12)" for p in br.VASI_BARRED)
+                cond = f"AND({C2}>0,{C1}=0,{barred}=0)"
             at = lambda p: (f"{FRM(x, p)}=2", f"{FRM(x, p)}=12", f"OR({FRM(x, p)}=2,{FRM(x, p)}=12)")[side]
             out = {x: cond}
             out.update({p: AND(cond, at(p)) for p in br.FLANK_GRAHAS})
@@ -2210,7 +2213,8 @@ def _yoga_sheet(ws, rules):
                 "Class of 17 Dec 2026: Chandrādhi needs all three benefics, Sarasvatī forms in her two ways, the "
                 "Viparīta Rāja entry and the Yoga Kāraka, Parivartana in Nīca Bhaṅga; 'Retrograde' — a retrograde "
                 "planet (Retrograde column of S23_Chart) gives the results in instalments; her remedy for a Kemadruma "
-                "that is not cancelled, and the use of Śakaṭa.")
+                "that is not cancelled, and the use of Śakaṭa. Ruling of 19 Dec 2026: Vāsi does not form when the "
+                "Moon, Rāhu or Ketu is in the 12th from the Sun.")
     ws["A2"].alignment = WRAP
     hdr = YOGA_ROW0 - 1
     _head(ws, hdr, ["Key", "Yoga", "Group", "Formed", "Planets", "Strength", "Active now", "Kemadruma cancelled by",
@@ -2511,7 +2515,8 @@ def shipped_versions():
     since withdrawn, and without it (apply_s28_class), then the class of 28 Nov 2026 (apply_s29_class) — the data
     until her yogas of 2024 — then her yogas of 2024 as shipped on 7 Dec 2026, before the combined Pañca
     Mahāpuruṣa entry, and with it, as shipped on 10 Dec 2026 before that day's class (apply_2024_yogas), then
-    with that day's class (apply_s30_class), the data until the class of 17 Dec 2026."""
+    with that day's class (apply_s30_class), then the class of 17 Dec 2026 (apply_s31_class), the data until the
+    ruling of 19 Dec 2026 on Vāsi Yoga."""
     import apply_teacher_slides as a
     first = json.loads(PREVIOUS_JSON.read_text(encoding="utf-8"))
     s23_27 = a.apply(first)
@@ -2524,7 +2529,8 @@ def shipped_versions():
     s29 = a.apply_s29_class(s28)
     return [first, s23_27, s28_29, s24, s25, a.apply_s27_class(s26, source="Class 27, Nov 2026"), s27,
             a.apply_s28_class(s27, withdrawn=True), s28, s29, a.apply_2024_yogas(s29, first_shipped=True),
-            a.apply_2024_yogas(s29), a.apply_s30_class(a.apply_2024_yogas(s29))]
+            a.apply_2024_yogas(s29), a.apply_s30_class(a.apply_2024_yogas(s29)),
+            a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29)))]
 
 
 def _from_before_new_columns(name, row, missing):

@@ -443,6 +443,16 @@ To update:
 3. Open the workbook in Excel, save once, close it, and run `publish.bat`. If you publish before step 2, publish stops
    with "no row for the yoga viparita_raja" (and yoga_karaka) and nothing is changed — run step 2, then publish.
 
+## Vāsi Yoga (ruling of 19 Dec 2026) — one-time update
+Vāsi Yoga no longer forms when the **Moon, Rāhu or Ketu** is in the 12th house from the Sun, even with another planet
+there — her words "the Moon, Rāhu and Ketu should not occupy" it, read strictly, for Vāsi only. Veśi and Ubhayacarī stay
+as they were (her chart of 17 Dec 2026: Ketu beside the Sun still forms Ubhayacarī, reduced). The page, Python and
+`S23_Yoga_Calc` agree; `S23_Yogas` gives the new rule.
+
+To update: pull, close the workbook, run `python make_session23_xlsx.py --install` (it updates the Vāsi row of
+`S23_Yogas` — a row you edited is kept and listed — and rebuilds the calculator sheets: enter your chart on `S23_Chart`
+again), save in Excel, close, and run `publish.bat`.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".

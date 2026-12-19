@@ -2177,6 +2177,22 @@ class Yogas(unittest.TestCase):
         self.assertNotIn("anafa", f)                                                         # the Sun does not count
         self.assertNotIn("vasi", f)                                                          # nor Rāhu
 
+    def test_vasi_is_not_formed_with_the_moon_rahu_or_ketu_in_the_12th_from_the_sun(self):
+        # ruling of 19 Dec 2026 (her words: the Moon, Rāhu and Ketu should not occupy it), for Vāsi only
+        mina = {"Sun": 0, "Venus": 11, "Saturn": 11, "Jupiter": 4, "Mars": 0, "Mercury": 0, "Ketu": 5}
+        self.assertFalse(self.y(4, dict(mina, Moon=11, Rahu=11))["vasi"]["formed"])       # Girish's chart: Mīna
+        self.assertFalse(self.y(4, dict(mina, Moon=3, Rahu=11))["vasi"]["formed"])        # Rāhu alone bars it
+        self.assertFalse(self.y(4, dict(mina, Moon=11, Rahu=1, Ketu=7))["vasi"]["formed"])  # the Moon alone bars it
+        self.assertFalse(self.y(4, dict(mina, Moon=3, Rahu=5, Ketu=11))["vasi"]["formed"])  # Ketu alone bars it
+        v = self.y(4, dict(mina, Moon=3, Rahu=1, Ketu=7))["vasi"]
+        self.assertEqual(v["how"], ["Venus and Saturn are in the 12th from the Sun."])
+        # Veśi and Ubhayacarī stay as they were: her chart of 17 Dec 2026 (p.58) — Ketu with Mercury in the 12th from
+        # the Sun and Venus in the 2nd still forms Ubhayacarī, reduced by Ketu
+        u = self.y(0, {"Sun": 0, "Ketu": 11, "Mercury": 11, "Venus": 1, "Rahu": 5, "Moon": 3, "Jupiter": 2})["ubhayachari"]
+        self.assertTrue(u["formed"])
+        self.assertEqual(u["with"], ["Mercury is with Ketu."])
+        self.assertTrue(self.y(0, {"Sun": 0, "Venus": 1, "Rahu": 1, "Ketu": 7, "Moon": 5})["vesi"]["formed"])
+
     def test_mahapurusha_and_saraswati(self):
         f = self.formed(2, {"Mercury": 2, "Venus": 11, "Jupiter": 8})
         self.assertEqual(f["bhadra"]["how"], ["Mercury in Mithuna (own sign) in the 1st, a Kendra."])
