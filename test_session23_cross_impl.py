@@ -2209,6 +2209,53 @@ class MasterWorkbookInstall(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def _typed_chart(self):
+        import datetime
+        return dict(lagna=7, lagna_deg=3.25, signs={"Sun": 10, "Moon": 2, "Mars": 0, "Mercury": 9, "Jupiter": 5,
+                                                    "Venus": 11, "Saturn": 6, "Rahu": 4, "Ketu": 10},
+                    degs={"Sun": 1.5, "Moon": 29.75, "Mars": 0.0, "Mercury": 12.0, "Jupiter": 7.125, "Venus": 18.5,
+                          "Saturn": 22.0, "Rahu": 9.0, "Ketu": 9.0},
+                    retro={"Saturn": True, "Rahu": True, "Ketu": True}, gender="Female", day_birth=False,
+                    birth=datetime.datetime(1979, 3, 2, 21, 5))
+
+    def test_install_keeps_the_chart_typed_on_s23_chart(self):
+        # request of 19 Dec 2026: an install rebuilds the calculator sheets but keeps the chart on S23_Chart
+        import datetime
+        first = self.mx.install_in_master(self.master)
+        self.assertEqual(first["chart"], {"kept": 0, "skipped": []})          # no chart yet: the sample stays
+        wb = openpyxl.load_workbook(self.master)
+        c, now = self._typed_chart(), datetime.datetime(2026, 12, 19, 9, 30)
+        self.mx.set_inputs(wb, c, now)                                          # "Now" frozen by hand
+        wb.save(self.master)
+        done = self.mx.install_in_master(self.master)
+        self.assertEqual(done["chart"]["skipped"], [])
+        self.assertEqual(done["chart"]["kept"], 2 + 9 * 3 + 4)
+        ws = openpyxl.load_workbook(self.master)[self.mx.PREFIX + "Chart"]
+        names = [r["sanskrit"] for r in RULES["reference"]["RASHI"]]
+        self.assertEqual((ws[self.mx.LAGNA_CELL].value, ws[self.mx.LAGNA_DEG_CELL].value), (names[7], 3.25))
+        for k, p in enumerate(br.PLANET_ORDER):
+            r = self.mx.PLANET_ROW0 + k
+            self.assertEqual((ws.cell(row=r, column=2).value, ws.cell(row=r, column=3).value), (names[c["signs"][p]], c["degs"][p]), p)
+            self.assertEqual(ws.cell(row=r, column=self.mx.RETRO_COL).value, "yes" if p in c["retro"] else None, p)
+        self.assertEqual((ws[self.mx.BIRTH_CELL].value, ws[self.mx.NOW_CELL].value), (c["birth"], now))
+        self.assertEqual((ws[self.mx.GENDER_CELL].value, ws[self.mx.DAY_CELL].value), ("Female", "no"))
+        self.assertEqual(ws[self.mx.MOON_LON_CELL].value, f"=D{self.mx.PLANET_ROW0 + 1}*30+C{self.mx.PLANET_ROW0 + 1}")
+
+    def test_install_leaves_out_a_chart_value_the_sheet_does_not_accept(self):
+        self.mx.install_in_master(self.master)
+        wb = openpyxl.load_workbook(self.master)
+        self.mx.set_inputs(wb, self._typed_chart(), "=NOW()")
+        ws = wb[self.mx.PREFIX + "Chart"]
+        ws[self.mx.LAGNA_CELL] = "Leo"                                          # not a drop-down name
+        ws.cell(row=self.mx.PLANET_ROW0, column=3, value=45)                    # not a degree within a sign
+        wb.save(self.master)
+        done = self.mx.install_in_master(self.master)
+        self.assertEqual(done["chart"]["skipped"], ["B3 ('Leo')", f"C{self.mx.PLANET_ROW0} (45)"])
+        ws = openpyxl.load_workbook(self.master)[self.mx.PREFIX + "Chart"]
+        self.assertEqual((ws[self.mx.LAGNA_CELL].value, ws.cell(row=self.mx.PLANET_ROW0, column=3).value), ("Simha", 15))
+        self.assertEqual(ws[self.mx.NOW_CELL].value, "=NOW()")
+        self.assertEqual(ws[self.mx.GENDER_CELL].value, "Female")
+
     def test_install_adds_the_sheets_keeps_a_backup_and_leaves_other_sheets_alone(self):
         done = self.mx.install_in_master(self.master)
         self.assertEqual(done["backup"].read_bytes(), self.original)

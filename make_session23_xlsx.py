@@ -2691,12 +2691,47 @@ def upgrade_data_sheets(wb, rules, previous):
     return report
 
 
+def _chart_inputs(wb, rules):
+    """The chart typed on S23_Chart (its yellow input cells), to put back after the calculator sheets are rebuilt
+    (request of 19 Dec 2026): ([(cell, value)] the sheet accepts, ["cell (value)"] it does not). The signs and degrees
+    of the Lagna and the grahas and the birth date-time are kept when they hold a value the sheet accepts; the
+    retrograde column, gender, born by day and "Now" also when empty (empty is a choice). No S23_Chart: nothing."""
+    import numbers
+    name = PREFIX + "Chart"
+    if name not in wb.sheetnames:
+        return [], []
+    ws = wb[name]
+    names = {r["sanskrit"] for r in rules["reference"]["RASHI"]}
+    sign = lambda v: v in names
+    degree = lambda v: isinstance(v, numbers.Real) and not isinstance(v, bool) and 0 <= v < 30
+    when = lambda v: isinstance(v, (datetime.datetime, datetime.date))
+    cells = [(LAGNA_CELL, sign, False), (LAGNA_DEG_CELL, degree, False)]
+    for k in range(9):
+        r = PLANET_ROW0 + k
+        cells += [(f"B{r}", sign, False), (f"C{r}", degree, False), (f"{L(RETRO_COL)}{r}", lambda v: v == "yes", True)]
+    cells += [(BIRTH_CELL, when, False), (NOW_CELL, lambda v: when(v) or (isinstance(v, str) and v.startswith("=")), True),
+              (GENDER_CELL, lambda v: v in ("Male", "Female"), True), (DAY_CELL, lambda v: v in ("yes", "no"), True)]
+    keep, skipped = [], []
+    for cell, ok, blank_ok in cells:
+        v = ws[cell].value
+        if v in (None, ""):
+            if blank_ok:
+                keep.append((cell, None))
+        elif ok(v):
+            keep.append((cell, v))
+        else:
+            skipped.append(f"{cell} ({v!r})")
+    return keep, skipped
+
+
 def install_in_master(master, rules=None, reset_data=False, previous=None):
     """Add or upgrade the S23_ sheets in the master workbook; returns a dict describing what was done.
 
     A backup copy is made first. A workbook without S23_ data sheets (or with reset_data) gets them written from the
     rules; one that has them is upgraded row by row (upgrade_data_sheets), so the user's edits stay. The calculator
-    sheets are always rebuilt. Other sheets, merged cells, validations and formats are untouched."""
+    sheets are always rebuilt, and the chart typed on S23_Chart is put back (`chart`: how many input cells were kept,
+    and those skipped because the sheet does not accept their value). Other sheets, merged cells, validations and
+    formats are untouched."""
     master = pathlib.Path(master)
     rules = rules or _rules()
     backup = backup_master(master, "before-session23")
@@ -2709,9 +2744,13 @@ def install_in_master(master, rules=None, reset_data=False, previous=None):
         b23.write_data_sheets(wb, rules)
     else:
         upgrade = upgrade_data_sheets(wb, rules, previous or shipped_versions())
+    keep, skipped = _chart_inputs(wb, rules)
     build_calc_sheets(wb, rules)
+    chart = wb[PREFIX + "Chart"]
+    for cell, value in keep:                                            # the user's chart, as typed
+        chart[cell] = value
     wb.save(master)
-    return {"backup": backup, "wrote_data": wrote_data, "upgrade": upgrade,
+    return {"backup": backup, "wrote_data": wrote_data, "upgrade": upgrade, "chart": {"kept": len(keep), "skipped": skipped},
             "sheets": [n for n in wb.sheetnames if n.startswith(PREFIX)]}
 
 
@@ -2782,6 +2821,10 @@ def main(argv=None):
             if up["kept"]:
                 print("The rows above keep your wording, so they did not get this release's text: compare them with "
                       "session23_rules.json, or run --install --reset-data to take every row from it (your edits stay in the backup).")
+        ch = done["chart"]
+        if ch["kept"]:
+            print("S23_Chart: your chart was kept" + (" — except " + ", ".join(ch["skipped"]) + ", which the sheet does not "
+                  "accept (the sample value is there now: type yours again)" if ch["skipped"] else "") + ".")
         print("Open the workbook in Excel and save once, so the calculator results are stored with it.")
         return 0
     if "--export" in argv:

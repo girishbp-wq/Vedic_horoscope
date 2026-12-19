@@ -450,8 +450,16 @@ as they were (her chart of 17 Dec 2026: Ketu beside the Sun still forms Ubhayaca
 `S23_Yoga_Calc` agree; `S23_Yogas` gives the new rule.
 
 To update: pull, close the workbook, run `python make_session23_xlsx.py --install` (it updates the Vāsi row of
-`S23_Yogas` — a row you edited is kept and listed — and rebuilds the calculator sheets: enter your chart on `S23_Chart`
-again), save in Excel, close, and run `publish.bat`.
+`S23_Yogas` — a row you edited is kept and listed — and rebuilds the calculator sheets), save in Excel, close, and run
+`publish.bat`.
+
+## `--install` keeps your chart (19 Dec 2026)
+From now on `python make_session23_xlsx.py --install` keeps the chart typed on `S23_Chart` — the Lagna and its degree,
+each graha's sign, degree and Retrograde mark, Born, Now (if you froze it), Gender and Born by day — and puts it back
+after it rebuilds the calculator sheets; it prints "S23_Chart: your chart was kept". A value the sheet does not accept
+(a sign that is not one of the drop-down names, a degree of 30 or more) is left out and named, and the sample value
+stands there: type yours again. The steps above that say "enter your chart again" were written before this — it is
+no longer needed.
 
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
