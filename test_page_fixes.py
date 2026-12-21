@@ -3319,6 +3319,83 @@ class YogasPage(unittest.TestCase):
 
 
 @needs_browser
+class TransitChart(unittest.TestCase):
+    """Request of 21 Dec 2026: the Transit tab draws today's planets over the birth chart — the birth Lagna's houses,
+    the birth planets as they are, the transiting planets marked "T·" in another colour — South- or North-Indian, by
+    the same switch as the birth chart and the divisional charts. An invented chart."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-05-15', '10:10');
+            await pickCity('Bengaluru');
+            await generate();
+            const show = name => page.evaluate(n => [...document.querySelectorAll('#reportNav button')].find(b => b.textContent === n).click(), name);
+            const cells = sel => page.evaluate(sel => [...document.querySelectorAll(sel + ' .south-cell')].filter(c => c.querySelector('.sc-name'))
+              .map(c => ({sign: c.querySelector('.sc-name').textContent, lagna: c.classList.contains('lagna-cell'),
+                          natal: [...c.querySelectorAll('.sc-planet:not(.transit)')].map(x => x.textContent),
+                          transit: [...c.querySelectorAll('.sc-planet.transit')].map(x => x.textContent)})), sel);
+            const out = {};
+            out.birth = await cells('#chartSouth');
+            await show('Transit');
+            out.buttons = await page.evaluate(() => [...document.querySelectorAll('#transitStyleTabs .chart-tab')].map(b => [b.dataset.view, b.textContent, b.classList.contains('active')]));
+            out.south = await cells('#transitSouth');
+            out.southShown = await page.evaluate(() => document.getElementById('transitSouth').offsetParent !== null);
+            out.table = await page.evaluate(() => [...document.querySelectorAll('#pane-transit table.rtable tbody tr')].map(tr => [...tr.children].map(td => td.textContent)));
+            await page.click('#transitStyleTabs .chart-tab[data-view="north"]');
+            out.views = await page.evaluate(() => ['transitChartWrap', 'dualChartWrap'].map(id => document.getElementById(id).dataset.view));
+            out.north = await page.evaluate(() => [...document.querySelectorAll('#transitWheel svg text')].map(t => [t.textContent, t.getAttribute('fill')]));
+            out.northShown = await page.evaluate(() => document.getElementById('transitWheel').offsetParent !== null);
+            out.legend = await page.evaluate(() => document.getElementById('transitLegend').textContent);
+            out.key = await page.evaluate(() => document.getElementById('transit-chart-key').textContent);
+            for (const w of [390, 320]) {
+              await page.setViewportSize({width: w, height: 800});
+              out['width' + w] = await page.evaluate(() => document.documentElement.scrollWidth);
+            }
+            await page.setViewportSize({width: 1200, height: 900});
+            await page.click('#transitStyleTabs .chart-tab[data-view="south"]');
+            out.back = await page.evaluate(() => ['transitChartWrap', 'dualChartWrap'].map(id => document.getElementById(id).dataset.view));
+            return out;
+        """)
+
+    def test_two_style_buttons(self):
+        self.assertEqual([b[:2] for b in self.r["buttons"]], [["south", "South-Indian"], ["north", "North-Indian"]])
+        self.assertEqual(sum(b[2] for b in self.r["buttons"]), 1)
+
+    def test_birth_planets_and_lagna_as_in_the_birth_chart(self):
+        birth = {c["sign"]: c for c in self.r["birth"]}
+        for c in self.r["south"]:
+            self.assertEqual(c["lagna"], birth[c["sign"]]["lagna"], c["sign"])
+            self.assertEqual(c["natal"], [x.split()[0].rstrip("0123456789°") for x in birth[c["sign"]]["natal"]], c["sign"])
+        self.assertTrue(self.r["southShown"])
+
+    def test_today_s_planets_sit_in_their_transit_signs(self):
+        where = {row[0]: row[1].split(" (")[0] for row in self.r["table"]}
+        abbr = {"Sun": "Su", "Moon": "Mo", "Mars": "Ma", "Mercury": "Me", "Jupiter": "Ju", "Venus": "Ve", "Saturn": "Sa",
+                "Rahu": "Ra", "Ketu": "Ke"}
+        got = {x: c["sign"] for c in self.r["south"] for x in c["transit"]}
+        self.assertEqual(got, {"T·" + abbr[p]: where[p] for p in abbr})
+
+    def test_north_indian_view_by_the_shared_switch(self):
+        self.assertEqual(self.r["views"], ["north", "north"])
+        self.assertTrue(self.r["northShown"])
+        labels = [t for t, _ in self.r["north"]]
+        transit = [t for t, f in self.r["north"] if t.startswith("T·")]
+        self.assertEqual(len(transit), 9)
+        self.assertEqual(len({f for t, f in self.r["north"] if t.startswith("T·")}), 1)
+        self.assertNotEqual({f for t, f in self.r["north"] if t.startswith("T·")}, {f for t, f in self.r["north"] if t in ("Su", "Ju")})
+        for p in ("Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke"):
+            self.assertIn(p, labels)
+        self.assertIn("T·", self.r["legend"])
+        self.assertIn("T·", self.r["key"])
+        self.assertEqual(self.r["back"], ["south", "south"])
+
+    def test_fits_a_phone(self):
+        self.assertLessEqual(self.r["width390"], 390)
+        self.assertLessEqual(self.r["width320"], 320)
+
+
+@needs_browser
 class MainTabs(unittest.TestCase):
     """Request of 17 Dec 2026: Transit, Tārā Bala, Rāhu Kaalam and Muhūrta are main tabs of the report, after Yogas,
     each showing its own section; Predictive & Remedies keeps Rahu/Ketu Combos, Kaala Sarpa, Remedies and

@@ -541,7 +541,7 @@ details.section[open] > summary::after { content: "−"; }
 .varga-table td.varga-name { text-align: left; font-weight: 600; padding-left: 9px; }
 .varga-table th.on, .varga-table td.on { background: #fff4d6; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 @media print {
-  #report #vargaStyleTabs { display: none !important; }
+  #report #vargaStyleTabs, #report #transitStyleTabs { display: none !important; }
   #report .varga-scroll { overflow: visible; border: 0; break-inside: avoid; page-break-inside: avoid; }
   #report .varga-table { display: table; table-layout: fixed; width: 100%; font-size: 8px; }
   #report .varga-table th, #report .varga-table td { padding: 2px 1px; letter-spacing: 0; }
@@ -899,6 +899,9 @@ ol.s23-7steps > li { margin: 10px 0 14px; overflow-wrap: anywhere; }
 .south-cell .sc-planet { white-space: nowrap; }
 .south-cell .sc-planet.exalted { color: #1a7a3d; }
 .south-cell .sc-planet.debilitated { color: #b03030; }
+.south-cell .sc-planet.transit { color: #1f5fa8; font-style: italic; }     /* today's planets (Transit tab) */
+.transit-key { color: var(--muted); font-size: 12.5px; margin: 6px 0 10px; }
+.transit-key .tk-t { color: #1f5fa8; font-style: italic; font-weight: 600; }
 .south-cell .sc-house-num {
   position: absolute;
   bottom: 2px;
@@ -3994,8 +3997,10 @@ function renderNakshatraSection(moonLon){
   el.innerHTML=h;
 }
 
+const TRANSIT_FILL = "#1f5fa8";            // today's planets over the birth chart (Transit tab)
 function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg, target) {
-  // target (optional): {wheel, legend} element ids — the divisional charts draw with this same function
+  // target (optional): {wheel, legend} element ids — the divisional charts draw with this same function — and
+  // extra: [[planet, rashiNum]] drawn "T·" in the transit colour (the Transit tab's planets of today, 21 Dec 2026)
   // Standard North-Indian layout positions (cx, cy) for houses 1-12.
   // The diamond chart has 4 outer triangles and 4 inner diamonds, arranged so:
   //   house 1 = top center (Lagna)
@@ -4030,8 +4035,10 @@ function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg, targe
     const h = houseFromLagna(lagnaRashiNum, rashiNum);
     const ab = PLANET_ABBR[planet] || planet;
     const dg = (planetsDeg && planetsDeg[planet] != null) ? ` ${planetsDeg[planet]}°` : "";
-    planetsByHouse[h].push(ab + dg);
+    planetsByHouse[h].push({t: ab + dg, fill: "#1a1230"});
   }
+  for (const [planet, rashiNum] of (target && target.extra) || [])
+    planetsByHouse[houseFromLagna(lagnaRashiNum, rashiNum)].push({t: "T·" + (PLANET_ABBR[planet] || planet), fill: TRANSIT_FILL});
 
   // Rashi number for each house
   const rashiOfHouse = {};
@@ -4063,20 +4070,22 @@ function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg, targe
     const r = rashiOfHouse[h];
     const ps = planetsByHouse[h];
 
-    // Rashi number (in italics)
-    svg += `<text x="${pos.x}" y="${pos.y - 12}" font-family="Cinzel" font-size="11"
-              fill="#8a7a55" text-anchor="middle" font-style="italic">${r}</text>`;
-
-    // Planets stacked
-    if (ps.length === 0) continue;
     // Choose font size by count
     const fs = ps.length <= 2 ? 12 : (ps.length <= 4 ? 10 : 9);
     const lineH = fs + 2;
     const startY = pos.y + 6 - ((ps.length - 1) / 2) * lineH;
+
+    // Rashi number (in italics), above the planets when they stack high (it overlapped the first one)
+    const numY = ps.length ? Math.min(pos.y - 12, startY - fs - 1) : pos.y - 12;
+    svg += `<text x="${pos.x}" y="${numY}" font-family="Cinzel" font-size="11"
+              fill="#8a7a55" text-anchor="middle" font-style="italic">${r}</text>`;
+
+    // Planets stacked
+    if (ps.length === 0) continue;
     for (let i = 0; i < ps.length; i++) {
       svg += `<text x="${pos.x}" y="${startY + i * lineH}" font-family="Cinzel"
-                font-size="${fs}" fill="#1a1230" font-weight="600"
-                text-anchor="middle">${ps[i]}</text>`;
+                font-size="${fs}" fill="${ps[i].fill}" font-weight="600"
+                text-anchor="middle">${ps[i].t}</text>`;
     }
   }
 
@@ -4086,7 +4095,7 @@ function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg, targe
   let legend = `<h4 style="font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--maroon); margin:0 0 10px;">Rashi by House</h4>`;
   for (let h = 1; h <= 12; h++) {
     const r = getRashi(rashiOfHouse[h]);
-    const ps = planetsByHouse[h].join(", ") || "—";
+    const ps = planetsByHouse[h].map(x => x.t).join(", ") || "—";
     legend += `<div class="legend-row">
       <span class="lg-rashi">H${h}</span>
       <span>${r.glyph} ${r.sanskrit} (${r.english})</span>
@@ -4106,7 +4115,8 @@ function renderNorthIndianChart(lagnaRashiNum, planetsByRashi, planetsDeg, targe
        Row 3:          Makara(10)  [center]   [center]      Simha(5)
        Bottom row L→R: Dhanus(9)  Vrischika(8) Tula(7)      Kanya(6)                       */
 function renderSouthIndianChart(lagnaRashiNum, planetsByRashi, planetsWithDignity, planetsDeg, target) {
-  // target (optional): {el, title} — the element id and the centre title (the divisional charts use both)
+  // target (optional): {el, title} — the element id and the centre title (the divisional charts use both) — and
+  // extra: [[planet, rashiNum]] shown "T·" in the transit colour (the Transit tab, 21 Dec 2026)
   // Map rashi number -> grid cell index (0..15), reading row-major left-to-right top-to-bottom.
   // Centre cells (5, 6, 9, 10) are reserved for the title block.
   const RASHI_TO_CELL = {
@@ -4133,6 +4143,8 @@ function renderSouthIndianChart(lagnaRashiNum, planetsByRashi, planetsWithDignit
     planetsByRashiList[rashiNum].push({ abbr: PLANET_ABBR[planet] || planet, cls,
       deg: (planetsDeg && planetsDeg[planet] != null) ? planetsDeg[planet] : null });
   }
+  for (const [planet, rashiNum] of (target && target.extra) || [])
+    planetsByRashiList[rashiNum].push({ abbr: "T·" + (PLANET_ABBR[planet] || planet), cls: "transit", deg: null });
 
   // Build the grid
   let html = `<div class="south-chart">`;
@@ -6090,7 +6102,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-19 · Vāsi Yoga: not formed with the Moon, Rāhu or Ketu in the 12th from the Sun";
+const TOOL_VERSION = "2026-12-21 · Transit tab: today's planets over the birth chart, South- or North-Indian";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
@@ -6412,6 +6424,15 @@ function renderTransitPane(natalSid, natalMoonR, lagnaN){
                      now.getUTCHours()+now.getUTCMinutes()/60);
   const tsid=computeChart(JD, ay).sidereal;
   let h=`<h4 class="pane-h">Gochara (transit) — ${_fdate(now)}</h4>`;
+  // today's planets over the birth chart, South- or North-Indian (request of 21 Dec 2026)
+  const view=(document.getElementById("dualChartWrap")||{dataset:{}}).dataset.view||"south";
+  h+=`<div class="chart-tabs" id="transitStyleTabs">`
+    +[["south","South-Indian"],["north","North-Indian"]].map(([k,t])=>`<button type="button" class="chart-tab${view===k?" active":""}" data-view="${k}">${t}</button>`).join("")+`</div>`
+    +`<p class="transit-key" id="transit-chart-key">Your birth chart with today's planets: <span class="tk-t">T·Ju</span> = where Jupiter is today (transit); the others are the planets at birth. Houses count from your birth Lagna.</p>`
+    +`<div class="dual-chart-wrap" id="transitChartWrap" data-view="${view}">`
+    +`<div class="chart-panel chart-panel-north"><h4 class="chart-panel-title">Gochara over the birth chart</h4><div class="chart-panel-sub">Houses fixed · Rāśis rotate · birth Lagna at top</div><div id="transitWheel"></div></div>`
+    +`<div class="chart-panel chart-panel-south"><h4 class="chart-panel-title">Gochara over the birth chart</h4><div class="chart-panel-sub">Rāśis fixed · birth Lagna marked · T· = today</div><div id="transitSouth"></div></div>`
+    +`</div><div id="transitLegend" class="chart-legend"></div>`;
   h+=`<table class="rtable"><thead><tr><th>Planet</th><th>Transit rāśi</th><th>House from Moon</th><th>House from Lagna</th></tr></thead><tbody>`;
   const order=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
   for(const p of order){ const r=rashiOf(tsid[p]).n;
@@ -6430,6 +6451,12 @@ function renderTransitPane(natalSid, natalMoonR, lagnaN){
                   : `<p>No transit planet currently aspects a natal planet.</p>`;
   h+=`<p class="rnote">Transit positions for now (UTC), same ayanāṁśa as the birth chart. Gochara is read primarily from the natal Moon (Chandra Lagna). Transit gives about 25% of the effect; the birth chart is stronger (class of 12 Nov 2026). The running Bhukti lord gives the major result first, then the Mahādaśā lord, then the transiting planet: a combination of planets formed in transit acts only for a while (class of 17 Dec 2026).</p>`;
   el.innerHTML=h;
+  if(lagnaN){                                                         // the chart: birth planets + today's ("T·")
+    const pbr={}, extra=[];
+    for(const p of order){ pbr[p]=rashiOf(natalSid[p]).n; extra.push([p, rashiOf(tsid[p]).n]); }
+    renderNorthIndianChart(lagnaN, pbr, null, {wheel:"transitWheel", legend:"transitLegend", extra});
+    renderSouthIndianChart(lagnaN, pbr, null, null, {el:"transitSouth", title:"Gochara", extra});
+  }
 }
 
 function _nodeCombos(sid, node, DATA){
@@ -8845,13 +8872,17 @@ document.querySelectorAll("#reportTabs .rtab").forEach(btn=>{
   });
 });
 
-/* North / South chart toggle — one switch for the birth chart and the divisional charts */
+/* North / South chart toggle — one switch for the birth chart, the divisional charts and the Transit tab */
 function setChartView(view){
-  for (const id of ["dualChartWrap", "vargaChartWrap"]) { const w = document.getElementById(id); if (w) w.dataset.view = view; }
-  document.querySelectorAll("#chartTabs .chart-tab, #vargaStyleTabs .chart-tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  for (const id of ["dualChartWrap", "vargaChartWrap", "transitChartWrap"]) { const w = document.getElementById(id); if (w) w.dataset.view = view; }
+  document.querySelectorAll("#chartTabs .chart-tab, #vargaStyleTabs .chart-tab, #transitStyleTabs .chart-tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
 }
 document.querySelectorAll("#chartTabs .chart-tab").forEach(btn => {
   btn.addEventListener("click", () => setChartView(btn.dataset.view));
+});
+/* Transit tab: its own style switch (the same view as the birth chart and the divisional charts) */
+document.getElementById("pane-transit").addEventListener("click", e => {
+  const s = e.target.closest("#transitStyleTabs .chart-tab"); if (s) setChartView(s.dataset.view);
 });
 /* Divisional charts: the varga buttons and the section's own style switch */
 document.getElementById("varga-body").addEventListener("click", e => {
