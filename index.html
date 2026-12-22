@@ -1295,6 +1295,7 @@ body { overflow-x: hidden; overflow-x: clip; }   /* clip, not hidden: the body m
         <label for="f-ayanamsa">Ayanamsa</label>
         <select id="f-ayanamsa">
           <option value="lahiri" selected>Lahiri (Chitrapaksha)</option>
+          <option value="true-citra">True Chitrapaksha (Spica at 0° Tulā)</option>
           <option value="raman">B.V. Raman</option>
           <option value="kp">KP-New (Krishnamurti)</option>
           <option value="kp-ta">KP (True Astrology Pro)</option>
@@ -3167,6 +3168,32 @@ function gmst(JD) {
   return norm360(era + prec / 3600);
 }
 
+/* True Chitrapaksha (request of 22 Dec 2026): the ayanamsa that puts Spica (Citrā) at exactly 0° Tulā (180°) on every
+   date, as the Swiss Ephemeris has it (SE_SIDM_TRUE_CITRA) — Spica's apparent longitude on the mean equinox of the date
+   less 180°: its catalogue place (Hipparcos, ICRS, as the Swiss Ephemeris gives it for J2000) moved by its proper
+   motion, precessed to the date (IAU 2006 angles) and shifted by the annual aberration of light (Meeus 23.2).
+   Within 0.14" of the Swiss Ephemeris, 1800–2200. */
+const SPICA_J2000 = { ra: 201.298254743, dec: -11.161315742, dra: -0.00001199078, ddec: -0.00000851936 };  // degrees; per year
+function trueCitraAyanamsa(JD) {
+  const t = (JD - 2451545.0) / 36525, yrs = t * 100;
+  const ra = SPICA_J2000.ra + SPICA_J2000.dra * yrs, dec = SPICA_J2000.dec + SPICA_J2000.ddec * yrs;
+  const e0 = 84381.406 / 3600;                                        // J2000 ecliptic coordinates
+  const b0 = Math.asin(sinD(dec) * cosD(e0) - cosD(dec) * sinD(e0) * sinD(ra)) * R2D;
+  const l0 = Math.atan2(sinD(ra) * cosD(e0) + tanD(dec) * sinD(e0), cosD(ra)) * R2D;
+  const eta = (46.998973 * t - 0.0334926 * t * t - 0.00012559 * t * t * t) / 3600;      // precession to the date
+  const Pi = (629546.7936 - 867.95758 * t + 0.157992 * t * t - 0.0005371 * t * t * t) / 3600;
+  const p = (5028.796195 * t + 1.1054348 * t * t + 0.00007964 * t * t * t) / 3600;
+  const A = cosD(eta) * cosD(b0) * sinD(Pi - l0) - sinD(eta) * sinD(b0);
+  const B = cosD(b0) * cosD(Pi - l0);
+  const C = cosD(eta) * sinD(b0) + sinD(eta) * cosD(b0) * sinD(Pi - l0);
+  const lam = p + Pi - Math.atan2(A, B) * R2D, bet = Math.asin(C) * R2D;
+  const M = 357.52911 + 35999.05029 * t, L0 = 280.46646 + 36000.76983 * t;             // annual aberration
+  const sun = L0 + 1.914602 * sinD(M) + 0.019993 * sinD(2 * M);
+  const k = 20.49552 / 3600, e = 0.016708634 - 0.000042037 * t, peri = 102.93735 + 1.71946 * t;
+  const dl = (-k * cosD(sun - lam) + e * k * cosD(peri - lam)) / cosD(bet);
+  return norm360(lam + dl) - 180;
+}
+
 /* Lahiri (and variants) ayanamsa */
 function ayanamsa(JD, type) {
   // Mean ayanamsa as a quadratic in Julian centuries from J2000, fitted to the
@@ -3177,6 +3204,7 @@ function ayanamsa(JD, type) {
   // KP as True Astrology Pro 5.8 gives it: 22°22'15" at 1900.0 (JD 2415020), growing 50.2564" (Newcomb's precession) a year —
   // read from two of its charts 51 years apart, which it reproduces to 0.1".
   if (type === "kp-ta") return (80535.0 + 50.2564 * (JD - 2415020.0) / 365.25) / 3600;
+  if (type === "true-citra") return trueCitraAyanamsa(JD);
   const T = (JD - 2451545.0) / 36525;
   if (type === "raman") return 22.4107910 + 1.3968881 * T + 0.000307056 * T * T;
   if (type === "kp")    return 23.7803650 + 1.3968816 * T + 0.000306071 * T * T;
@@ -5799,6 +5827,7 @@ function generate() {
   renderSummaryStrip(name, dob, tob, `${placeName} (${fmtUtcOffset(tz)})`, lagnaRashi, moonRashi, sunRashi);
   // Ayanamsa name + value — shown in the on-screen tag AND the printed meta line
   const ayanName = ayanType === "lahiri" ? "Lahiri (Chitrapaksha)"
+                 : ayanType === "true-citra" ? "True Chitrapaksha (Spica at 0° Tulā)"
                  : ayanType === "raman"  ? "B.V. Raman"
                  : ayanType === "kp-ta"  ? "KP (True Astrology Pro)"
                  : "KP-New (Krishnamurti)";
@@ -6102,7 +6131,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-21 · Transit tab: today's planets over the birth chart, South- or North-Indian";
+const TOOL_VERSION = "2026-12-22 · True Chitrapaksha ayanamsa (Spica at 0° Tulā) as an option";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }

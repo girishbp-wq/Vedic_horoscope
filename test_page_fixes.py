@@ -3318,6 +3318,50 @@ class YogasPage(unittest.TestCase):
         self.assertIn("Lagna", self.r["empty"])
 
 
+# Swiss Ephemeris 2.10 (SE_SIDM_TRUE_CITRA): the mean ayanamsa at these Julian days (UT), and the sidereal Sun and Moon
+TRUE_CITRA = json.loads('{"jd": [2396758.5, 2415020.5, 2433282.5, 2439971.873, 2444239.5, 2451545.0, 2460676.5, 2461396.5, 2469807.5, 2506331.5, 2476968.4436, 2451031.1609, 2411678.8716, 2451553.6835, 2402484.9284, 2480239.9833, 2476205.8467, 2433172.6268, 2454373.6552, 2446693.2779, 2463712.5541, 2496321.802, 2495297.5916, 2494514.9797], "ayan": [21.74738867, 22.44475461, 23.14227675, 23.40471475, 23.56083488, 23.84001505, 24.18898002, 24.21549061, 24.53791545, 25.93403057, 24.8107394, 23.81982963, 22.31306926, 23.8412188, 21.96278528, 24.93723161, 24.78457194, 23.13460331, 23.94400264, 23.6508865, 24.31192075, 25.55104831, 25.5080075, 25.48033036], "pos": [[2396758.5, 258.54292, 112.66397], [2415020.5, 257.70376, 249.96678], [2433282.5, 256.8635, 38.27397], [2439971.873, 11.80688, 346.92381], [2444239.5, 256.15632, 59.5991], [2451545.0, 256.53277, 199.48763], [2460676.5, 256.62457, 269.72429], [2461396.5, 245.91595, 36.74213], [2469807.5, 256.20632, 354.1344], [2506331.5, 254.53322, 276.30299], [2476968.4436, 113.12234, 24.73906], [2451031.1609, 109.20815, 258.45464]]}')
+
+
+@needs_browser
+class TrueChitrapaksha(unittest.TestCase):
+    """Request of 22 Dec 2026: True Chitrapaksha as an ayanamsa option — Spica (Citrā) at exactly 0° Tulā on every date,
+    as the Swiss Ephemeris has it; 1800–2200."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            const out = await page.evaluate((g) => ({
+              ayan: g.jd.map(j => ayanamsa(j, 'true-citra')),
+              lahiri: g.jd.map(j => ayanamsa(j, 'lahiri')),
+              pos: g.pos.map(([j]) => { const c = computeChart(j, 'true-citra').sidereal; return [c.Sun, c.Moon]; }),
+              option: [...document.querySelectorAll('#f-ayanamsa option')].find(o => o.value === 'true-citra')?.textContent,
+            }), opts.g);
+            await page.selectOption('#f-ayanamsa', 'true-citra');
+            await setBirth('1990-05-15', '10:10');
+            await pickCity('Bengaluru');
+            await generate();
+            out.tag = await page.evaluate(() => document.getElementById('r-aytag').textContent);
+            return out;
+        """, g=TRUE_CITRA)
+
+    def test_matches_the_swiss_ephemeris(self):
+        for got, want in zip(self.r["ayan"], TRUE_CITRA["ayan"]):
+            self.assertAlmostEqual(got, want, delta=0.5 / 3600)                 # within half an arc-second
+
+    def test_sun_and_moon_with_it(self):
+        for (sun, moon), (_, want_sun, want_moon) in zip(self.r["pos"], TRUE_CITRA["pos"]):
+            self.assertAlmostEqual(((sun - want_sun + 180) % 360) - 180, 0, delta=0.01)
+            self.assertAlmostEqual(((moon - want_moon + 180) % 360) - 180, 0, delta=0.015)
+
+    def test_close_to_lahiri(self):
+        for tc, la in zip(self.r["ayan"], self.r["lahiri"]):
+            self.assertLess(abs(tc - la) * 3600, 120)                             # within 2 arc-minutes, 1800–2200
+
+    def test_the_option_and_the_report_name_it(self):
+        self.assertEqual(self.r["option"], "True Chitrapaksha (Spica at 0° Tulā)")
+        self.assertTrue(self.r["tag"].startswith("True Chitrapaksha (Spica at 0° Tulā) · "), self.r["tag"])
+
+
 @needs_browser
 class TransitChart(unittest.TestCase):
     """Request of 21 Dec 2026: the Transit tab draws today's planets over the birth chart — the birth Lagna's houses,
