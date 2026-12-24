@@ -25,6 +25,7 @@ import session28_class_texts as t28c
 import session29_class_texts as t29c
 import session30_class_texts as t30c
 import session31_class_texts as t31c
+import session21_tip_texts as t21tip
 import session28_29_teacher_texts as t28
 import yogas_2024_texts as y24
 
@@ -327,10 +328,18 @@ def apply_ruling_19_dec(rules):
     return rules
 
 
+def apply_s21_tip(rules):
+    """A copy of `rules` (as apply_ruling_19_dec() returns them) with her tip of the day from Session 21 (request of
+    24 Dec 2026), as a Tip row after the other tips."""
+    rules = copy.deepcopy(rules)
+    _insert_remedies(rules["remedies"], [dict(topic=t, text=x, source=s, houses=list(h)) for t, x, h, s in t21tip.REMEDIES])
+    return rules
+
+
 def apply_all(previous):
     """Every release step on `previous`, in order: what session23_rules.json holds (bar the reference tables)."""
-    return apply_ruling_19_dec(apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
-        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous))))))))))))
+    return apply_s21_tip(apply_ruling_19_dec(apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
+        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous)))))))))))))
 
 
 def main():

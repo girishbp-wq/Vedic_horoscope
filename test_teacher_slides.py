@@ -542,6 +542,37 @@ class S30ClassTexts(unittest.TestCase):
         self.assertEqual(len(self.before["remedies"]), len(apply_teacher_slides.apply_s30_class(self.before)["remedies"]) - 1)
 
 
+class S21Tip(unittest.TestCase):
+    """Her tip of the day from Session 21 (request of 24 Dec 2026): one Tip row after the other tips."""
+
+    def test_the_tip_is_her_two_points(self):
+        import session21_tip_texts as t
+        (topic, text, houses, source), = t.REMEDIES
+        self.assertEqual((topic, houses, source), ("Tip", [], "S21 tip of the day"))
+        first, second = text.split("\n")
+        for w in ("Receive an item or cash", "Venus in the third house", "will increase in your life"):
+            self.assertIn(w, first)
+        for w in ("Receive blessings", "Jupiter in the 3rd house", "you will achieve success"):
+            self.assertIn(w, second)
+        for line in (first, second):
+            self.assertTrue(line.endswith("."), line)
+            for mark in ("Recieve", " ,", " .", "  "):
+                self.assertNotIn(mark, line)
+
+    def test_the_release_adds_the_tip_last_and_changes_nothing_else(self):
+        import session21_tip_texts as t
+        data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
+        before = {k: v for k, v in data.items()}
+        before["remedies"] = [r for r in data["remedies"] if r["source"] != t.SOURCE]
+        after = apply_teacher_slides.apply_s21_tip(before)
+        self.assertEqual(after["remedies"], data["remedies"])
+        tips = [r for r in after["remedies"] if r["topic"] == "Tip"]
+        self.assertEqual(tips[-1], dict(topic="Tip", text=t.REMEDIES[0][1], source=t.SOURCE, houses=[]))
+        self.assertEqual(after["remedies"][-1], tips[-1])
+        self.assertEqual({k: v for k, v in after.items() if k != "remedies"}, {k: v for k, v in before.items() if k != "remedies"})
+        self.assertEqual(len(after["remedies"]), len(before["remedies"]) + 1)
+
+
 class Yogas2024Texts(unittest.TestCase):
     """Her yogas of 2024 (S29 pp.16-49, S30 pp.2-57) and the tips of S30 and S31, as data."""
 
@@ -621,8 +652,8 @@ class Yogas2024Texts(unittest.TestCase):
 
     def test_the_json_is_the_whole_chain(self):
         data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
-        chain = apply_teacher_slides.apply_ruling_19_dec(apply_teacher_slides.apply_s31_class(
-            apply_teacher_slides.apply_s30_class(self.after)))
+        chain = apply_teacher_slides.apply_s21_tip(apply_teacher_slides.apply_ruling_19_dec(apply_teacher_slides.apply_s31_class(
+            apply_teacher_slides.apply_s30_class(self.after))))
         for k in ("yogas", "yoga_about", "remedies"):
             self.assertEqual(data[k], chain[k], k)
 

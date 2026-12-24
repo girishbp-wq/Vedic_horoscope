@@ -3363,6 +3363,31 @@ class TrueChitrapaksha(unittest.TestCase):
 
 
 @needs_browser
+class Session21Tip(unittest.TestCase):
+    """Request of 24 Dec 2026: her Session 21 tip of the day is the last of the Tips of the day, in the Mantras tab."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-05-15', '10:10');
+            await pickCity('Bengaluru');
+            await generate();
+            await page.evaluate(() => [...document.querySelectorAll('#reportNav button')].find(b => b.textContent === 'Mantras').click());
+            return await page.evaluate(() => ({
+              tips: [...document.querySelectorAll('#akshara-body .s23-tips li')].map(li => li.textContent),
+              shown: document.querySelector('#akshara-body .s23-tips').offsetParent !== null}));
+        """)
+
+    def test_last_of_the_tips_of_the_day(self):
+        import session21_tip_texts as t
+        self.assertTrue(self.r["shown"])
+        last = self.r["tips"][-1]
+        for line in t.REMEDIES[0][1].split("\n"):
+            self.assertIn(line, last)
+        self.assertIn("S21 tip of the day", last)
+
+
+@needs_browser
 class TransitChart(unittest.TestCase):
     """Request of 21 Dec 2026: the Transit tab draws today's planets over the birth chart — the birth Lagna's houses,
     the birth planets as they are, the transiting planets marked "T·" in another colour — South- or North-Indian, by

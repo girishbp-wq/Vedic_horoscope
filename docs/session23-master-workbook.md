@@ -461,6 +461,14 @@ after it rebuilds the calculator sheets; it prints "S23_Chart: your chart was ke
 stands there: type yours again. The steps above that say "enter your chart again" were written before this — it is
 no longer needed.
 
+## Her Session 21 tip (24 Dec 2026) — one-time update
+Her tip of the day from Session 21 — receive an item or cash from a person with Venus in the 3rd house (it increases
+in your life), and blessings from a person with Jupiter in the 3rd (you will achieve success) — is the last of the
+**Tips of the day** in the Mantras tab, with the source "S21 tip of the day".
+
+To update: pull, close the workbook, run `python make_session23_xlsx.py --install` (it adds the `Tip` row to
+`S23_Remedies`, after the other tips, and keeps your chart on `S23_Chart`), save in Excel, close, and run `publish.bat`.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".

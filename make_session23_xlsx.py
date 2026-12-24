@@ -2515,8 +2515,8 @@ def shipped_versions():
     since withdrawn, and without it (apply_s28_class), then the class of 28 Nov 2026 (apply_s29_class) — the data
     until her yogas of 2024 — then her yogas of 2024 as shipped on 7 Dec 2026, before the combined Pañca
     Mahāpuruṣa entry, and with it, as shipped on 10 Dec 2026 before that day's class (apply_2024_yogas), then
-    with that day's class (apply_s30_class), then the class of 17 Dec 2026 (apply_s31_class), the data until the
-    ruling of 19 Dec 2026 on Vāsi Yoga."""
+    with that day's class (apply_s30_class), then the class of 17 Dec 2026 (apply_s31_class), then the ruling of
+    19 Dec 2026 on Vāsi Yoga (apply_ruling_19_dec) — the data until her Session 21 tip (24 Dec 2026)."""
     import apply_teacher_slides as a
     first = json.loads(PREVIOUS_JSON.read_text(encoding="utf-8"))
     s23_27 = a.apply(first)
@@ -2530,7 +2530,8 @@ def shipped_versions():
     return [first, s23_27, s28_29, s24, s25, a.apply_s27_class(s26, source="Class 27, Nov 2026"), s27,
             a.apply_s28_class(s27, withdrawn=True), s28, s29, a.apply_2024_yogas(s29, first_shipped=True),
             a.apply_2024_yogas(s29), a.apply_s30_class(a.apply_2024_yogas(s29)),
-            a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29)))]
+            a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29))),
+            a.apply_ruling_19_dec(a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29))))]
 
 
 def _from_before_new_columns(name, row, missing):
