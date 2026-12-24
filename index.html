@@ -612,6 +612,8 @@ details.section[open] > summary::after { content: "−"; }
 .nak-card-alt { font-size: 12px; color: #5a3d7a; }   /* her card's word beside the workbook's (audit of 24 Dec 2026) */
 .nak-slide { border-left: 3px solid #e7dcc4; padding: 2px 0 6px 10px; margin: 8px 0; }
 .nak-slide p { margin: 4px 0; }
+.shloka { font-size: 17px; margin: 6px 0 2px; }
+.avastha-table summary { cursor: pointer; color: var(--maroon); font-size: 13px; margin-top: 6px; }
 .s23-twelfth-line { font-style: italic; }
 .s23-conds { margin: 2px 0 6px; padding-left: 18px; }
 .s23-chip.s23-exchange { background: #e6eefb; color: #24467a; border-color: #b4c7e8; }
@@ -2200,7 +2202,7 @@ const PLANET_PROFILE = {
     "Personality Traits": "Ego, Vitality, Open-hearted, Equality, Generous, High Expectations, Punctual, Vertical",
     "Body Parts Ruled": "Eyes, Heart, Spine, Bones",
     "Constitution (Tridosha)": "Pitta (Hot)",
-    "General Health Indicator": "General Health, Vitality",
+    "General Health Indicator": "General Health, Vitality; Diseases: Eyesight, Migraine, Heart disease, Sunstroke, Fever",
     Nature: "Mild malefic (S26); separative planet; causes combustion to nearby planets",
     "Dasha Avatara": "Lord Rama",
     "Birthday (Tithi)": "Prabhava Samvatsara, Magha Masa, Shukla Sapthami",
@@ -3701,11 +3703,23 @@ const NAKSHATRA_UTILITY = ["The nakshatra in which the Moon is posited at the ti
 /* S20 p.31: her parihāram for tārā doṣam */
 const TARA_DOSHA_REMEDY = [["Janma", "Śāka dānam — Yellow pumpkin, leafy vegetable."], ["Vipat", "Jaggery dānam."],
  ["Pratyak", "Salt dānam."], ["Naidhana", "Should be avoided. If inevitable, Tila sahita Suvarṇa dānam (sesame seeds and gold)."]];
+/* S5 pp.2-7: her ten traits of Tula to Meena (Mesha to Kanya were in Session 4); the Lagna and Janma Rāśi
+   descriptions add the ones the workbook's traits lack (the analysis engine keeps the workbook's) */
+const RASHI_TRAITS_S5 = {"Tula": ["S5 p.2", ["Attractive", "Extroverts", "Well mannered", "Peace makers", "Diplomatic", "Good negotiators", "Charming", "Foresight and planning", "Good advice givers", "Business minded"]], "Vrischika": ["S5 p.3", ["Secretive", "Pessimistic", "Possessive", "Good researchers", "Revenge", "Penetrating gaze", "Mood swings", "Good imagination", "Fears & phobias", "Anxiety"]], "Dhanur": ["S5 p.4", ["Fun loving", "Adventurous", "Very optimistic", "Confident", "Attractive", "Traditional", "Good nature", "Idealistic", "Active", "Competitive"]], "Makara": ["S5 p.5", ["Hard workers", "Straight forward talkers", "Methodical", "Systematical", "Ambitious", "Practical", "Rational", "Perfectionist", "Calculative", "Stress"]], "Kumbha": ["S5 p.6", ["Sharp and quick", "Emotional detachment", "Stubborn", "Mature", "Creative", "Friendly", "Scientific", "Philosophical", "Original thinking", "Rebel"]], "Meena": ["S5 p.7", ["Very moody", "Loyal", "Loving", "Hopeful", "Spiritual", "Influenced easily", "Big change", "Very emotional", "Beautiful", "Highly satvik"]]};
+/* S6 p.31: her Sthāna Bala of the Sun — the avasthā of each tier (her SUKITHA / DUKITHA as Sukhita / Dukhita) */
+const STHANA_AVASTHA = {"src": "S6 p.31", "rows": [["exalted", "Exaltation (Uchha)", "Garvita (proud), Deepta (bright)", "10° of Mesha", "100%"], ["mtr", "Moola Trikona", "Sukhita", "0–20° of Simha", "75%"], ["own", "Own house", "Swastha (content)", "Simha", "50%"], ["friend", "Friend's house", "Mudita (delighted), Shantha (peaceful)", "", "25%"], ["neutral", "Neutral house", "", "", "12.5%"], ["enemy", "Enemy's house", "Dukhita (sad)", "", "0%"], ["debilitated", "Debilitation (Neecha)", "Deena (distressed), Susupti (sleeping)", "10° of Tula", "0%"]]};
+/* S6 pp.19-20 and 32: Saṅkramaṇa, the solar month, Uttarāyaṇa and Dakṣiṇāyana, and her approximate dates of the
+   Sun's entry into each rāśi ("to find your birth month") */
+const SANKRAMANA = {"src": "S6 pp.19–20, 32", "meaning": "The day on which the Sun enters a new rāśi is called Saṅkramaṇa (solar ingress). The solar month is named after the rāśi the Sun is in: with the Sun in Vṛṣabha, it is Vṛṣabha Māsa.", "rule": "On the day of Saṅkramaṇa no auspicious events should be performed: the muhūrta for auspicious events like marriage, upanayana and nāmakaraṇa should not be fixed on it.", "ayana": "Uttarāyaṇa (6 months) is the Sun's transit from Makara to Mithuna; it begins on Makara Saṅkrānti (Jan 14th or 15th), the day the Sun enters Makara. Dakṣiṇāyana (6 months) is its transit from Karkaṭaka to Dhanus.", "dates": [["Makara", "Jan 14th / 15th", "Makara Saṅkrānti — Uttarāyaṇa begins"], ["Kumbha", "Feb 14th / 15th", ""], ["Meena", "Mar 14th / 15th", ""], ["Mesha", "Apr 14th / 15th", ""], ["Vrishaba", "May 14th / 15th", ""], ["Mithuna", "Jun 14th / 15th", ""], ["Karkataka", "Jul 16th / 17th", "Dakṣiṇāyana begins"], ["Simha", "Aug 16th / 17th", ""], ["Kanya", "Sep 16th / 17th", ""], ["Tula", "Oct 16th / 17th", ""], ["Vrischika", "Nov 16th / 17th", ""], ["Dhanur", "Dec 16th / 17th", ""]]};
+/* S12 p.3: planets in two teams, and her observations */
+const S12_TEAMS = {"src": "S12 p.3", "teamA": ["Sun", "Moon", "Mars", "Jupiter"], "teamB": ["Venus", "Saturn"], "between": "Mercury", "notes": ["Planets in Team A are either friends among themselves or neutral in some cases.", "Planets in Team B are friends among themselves.", "The Moon is the only planet which does not have enemies.", "Jupiter is not an enemy to any planet.", "The Sun and Saturn are mutual enemies.", "The Sun and Venus are mutual enemies.", "Mercury is the only planet which has friends in both the teams.", "Father and son relationship between planets: the Sun and Saturn (Saturn is the son of the Sun); the Moon and Mercury (Mercury is the son of the Moon and Tara)."]};
+/* S12 p.21: the Sapta Chiranjeevi shloka (her Devanagari, with the words spaced) */
+const SAPTA_CHIRANJEEVI_SHLOKA = {"src": "S12 p.21", "devanagari": "अश्वत्थामा बलिर्व्यासो हनुमांश्च विभीषणः। कृपश्च परशुरामश्च सप्तैते चिरंजीविनः॥", "roman": "Ashwathaama Balirvyaaso Hanumanshcha Vibhishanaha Krupascha Parshuramascha Saptaitey Chiranjivinaha"};
 const NAKSHATRA_SLIDES = {
  "Ashwini": [
   ["S16 p.17", ["In this nakshatra, there are groups of three stars each shining together to make the shape of the mouth of a horse. The Ashwini Yoni natives are beautiful, dress up well, calm, and usually fond of jewelry and medicine."]],
   ["S16 p.18", ["Deity - Ashwini Kumars Symbol - Horse Head Planet -Ketu Purushartha -Dharma Gana - Deva Varna - Vaishya (Merchant) Element - Prithvi (Earth) TriMurthi - Brahma (Create) Animal - Male Horse Bird - Hamsa (Swan) Sound Chu, Chey, Cho, La"]],
-  ["S16 p.19", ["Body Part: Knees and the Top Portion of the Feet", "Tridosha: Vata (Wind or Air + Space)", "Colour: Blood Red", "Yoni (Gender): Male", "Direction: South", "Gotra (Clan): Marichi (names translates as the \"Light", "and the Swift One\")", "Guna (Quality): Tamas"]],
+  ["S16 p.19", ["Body Part: Knees and the Top Portion of the Feet", "Tridosha: Vata (Wind or Air + Space)", "Colour: Blood Red", "Yoni (Gender): Male", "Direction: South", "Gotra (Clan): Marichi (names translates as the \"Light and the Swift One\")", "Guna (Quality): Tamas"]],
   ["S16 p.20", ["Ashwini kumaras are the golden armored horse headed twins They are the physicians to the gods, They are the friends of the sick and unfortunate. The puranas relate that the 2 ashwini kumaras Dasra and Nasatya were born to mother sanjana and father sun. They Travel the Sky in their Three-Wheeled, Golden Chariot Drawn by Horses. They Scale the Skies Showering their Healing Energies on the Earth The Ashwini Kumaras Represent the Transition from Darkness to Light, They Heal the Blind, the Deaf, the Lame, and Give Back their Youth to the Old. Ashwini rules all forms of Transportation and Fast Travel. These are very Active, always Busy doing Something and Quick in Action, Swift Like the Falcons, and Possess Many Forms"]],
   ["S16 p.21", ["The symbol for this star is a horse's head, which signifies power, dignity and swiftness. As the first star in the cycle of the nakshatras, Ashwini carries the energy of beginnings. Those born under Ashwini hold the ability to initiate or pioneer ideas and activities. They must be cautious as not to begin something they cannot finish. A person born under Ashwini nakshatra is known as the quickest of all nakshatras and behaves in a direct and to-thepoint manner. Just like an untamed horse, they can be confident and independent but do not like to be told what to do. Ashwini gives focus to self-improvement and wants to feel unique among its peers. This is a spontaneous star with active intelligence and sincerity."]]
  ],
@@ -3721,7 +3735,7 @@ const NAKSHATRA_SLIDES = {
   ["S16 p.30", ["This is a constellation of seven stars in the shape of a horseshoe, The name Krittika translates as, \"one who cuts\" and the symbol is a razor or sharp object. Thus, a critical nature with both creative and destructive tendencies is displayed by this star."]],
   ["S16 p.31", ["Krittika is also represented by the element of fire as the presiding deity is Agni, the god of fire. Those born under this star are combative with a fiery disposition. The Sun is the ruling planet, which also signifies fire and at the highest level, purification. Krittika nakshatra natives have an adventurous spirit and are constantly looking to fuel their fire with new information and experiences. Physical activity and an energetic nature are characteristic of those born under this nakshatra. Kartikeya (Muruga), who was raised by the six sages, is also associated with Krittika. There is a nurturing quality to this star, which is often hidden behind a tough exterior. Those born under this nakshatra are commonly involved with teaching or universities. They may have a sharp tongue and dislike imperfection, yet they have amazing will power, independence and the capacity to support others. This is a star of courage, awareness and purification."]],
   ["S16 p.32", ["As per Vedic astrologers, this Nakshatra signifies a necklace and thus it exhibits a great cosmic significance. The main symbol of Krittika Nakshatra is an Axe or any sharp edged instrument such as blade, razor or knife. It represents the penetration power of Krittika Nakshatra that creates and destroys any superficial layers of mental and emotional instincts. It is associated with Lord Agni, who is the source of power and energy. Alternatively, Peacock is considered as a symbol of the Krittika constellation."]],
-  ["S16 p.33", ["of Krithika Nakshatra Krittika natives are innocent, independent, determined and warm. They have a straightforward and direct approach towards everything. They behave bluntly and possess fiery energy. They don't like to beat around the bush and thus often offends or intimidates people around them. They are diplomatic and graceful in their social circle. They become reliable friends and are very swift and understanding in nature. They exhibit an intelligent mind and have great abilities to perform in any point of situation. Their likes and dislikes are very strong. They possess excellent leadership skills, nurturing abilities, learning traits and fighting spirit."]],
+  ["S16 p.33", ["Krittika natives are innocent, independent, determined and warm. They have a straightforward and direct approach towards everything. They behave bluntly and possess fiery energy. They don't like to beat around the bush and thus often offends or intimidates people around them. They are diplomatic and graceful in their social circle. They become reliable friends and are very swift and understanding in nature. They exhibit an intelligent mind and have great abilities to perform in any point of situation. Their likes and dislikes are very strong. They possess excellent leadership skills, nurturing abilities, learning traits and fighting spirit."]],
   ["S16 p.34", ["Deity - Agni Symbol - Knife or Blade Planet -Sun Purushartha -Kama Gana -Rakshasha (Demon) Varna -Brahmin (Priest) Element -Prithvi (Earth) TriMurthi- Shiva (Dissolve) Animal -Female Goat Bird -Peacock Tree- Fig Tree Sound- Aa, Ee, Oo, Aye"]]
  ],
  "Rohini": [
@@ -4040,6 +4054,14 @@ function retrogradeSet(JD, ayanType){
    ============================================================ */
 function getRashi(n) { return RASHI[n - 1]; }
 
+/* the workbook's traits of a rāśi, then her Session 5 traits it lacks (EARLY-DECKS block; audit of 24 Dec 2026) */
+function rashiTraitsHtml(r){
+  const norm=x=>String(x).toLowerCase().replace(/[^a-z]/g,"");
+  const own=r.traits.map(norm), s5=RASHI_TRAITS_S5[r.sanskrit];
+  const more=s5 ? s5[1].filter(t=>!own.some(w=>norm(t).includes(w) || w.includes(norm(t)))) : [];
+  return r.traits.map(t => `<span class="trait">${t}</span>`).join(" ")
+    + (more.length ? " " + more.map(t => `<span class="trait">${_esc(t)}</span>`).join(" ") + s23Src(s5[0]) : "");
+}
 /* Lagna (Janma Lagna) — produces physical / external traits */
 function interpretLagna(lagnaRashi) {
   const r = lagnaRashi;
@@ -4075,7 +4097,7 @@ function interpretLagna(lagnaRashi) {
       ${MODE_DEF[r.mode]} The ${r.triguna} guna shows: ${GUNA_DEF[r.triguna]}</p>
 
       <p><strong>Personality traits (how the world sees you):</strong>
-      ${r.traits.map(t => `<span class="trait">${t}</span>`).join(" ")}</p>
+      ${rashiTraitsHtml(r)}</p>
 
       <p><strong>Physical constitution:</strong> ${TRIDOSHA_DEF[r.tridosha]}
       ${CONSTITUTION_DEF[r.constitution]} Fertility tendency: <em>${r.fertility}</em>.
@@ -4136,7 +4158,7 @@ function interpretMoon(moonRashi, moonHouse, moonDignity) {
       Inner ${r.triguna} guna: ${GUNA_DEF[r.triguna]}</p>
 
       <p><strong>Core mindset traits:</strong>
-      ${r.traits.map(t => `<span class="trait">${t}</span>`).join(" ")}</p>
+      ${rashiTraitsHtml(r)}</p>
 
       <p><strong>Mental orientation:</strong> ${VARNA_DEF[r.varna]} Mind inclines towards
       the ${r.purushartha} Purushartha — ${PURUSHARTHA_DEF[r.purushartha]}
@@ -4798,8 +4820,9 @@ function renderDignity(sidereal, lagnaRashiNum, moonRashiNum) {
     <div class="kv"><span class="k">Debilitated · 0%</span><span class="v">${buckets.debilitated.length}</span></div>
     <div class="kv"><span class="k">Node · no rulership</span><span class="v">${buckets.node.length}</span></div>
   </div><div class="narrative">`;
+  const avastha = Object.fromEntries(STHANA_AVASTHA.rows.map(x => [x[0], x[2]]));     // her S6 p.31
   const line = (flag, cls, name, tail) => buckets[flag].length
-    ? `<p><span class="section-flag flag-${cls}">${name}</span> ${buckets[flag].join(" · ")} — ${tail}</p>` : "";
+    ? `<p><span class="section-flag flag-${cls}">${name}</span> ${buckets[flag].join(" · ")} — ${tail}${avastha[flag] ? ` <em>Avasthā: ${avastha[flag]}.</em>` : ""}</p>` : "";
   html += line("exalted","exalted","Exalted","very strong; excellent results (Sthana Bala 100%).");
   html += line("mtr","mtr","Moolatrikona","powerful, balanced expression (75%).");
   html += line("own","own","Own House","comfortable and stable (50%).");
@@ -4808,6 +4831,7 @@ function renderDignity(sidereal, lagnaRashiNum, moonRashiNum) {
   html += line("enemy","enemy","Enemy's House","strained; lord is an enemy (0%).");
   html += line("debilitated","debilitated","Debilitated","weak; challenges likely unless cancelled — see Neecha Bhanga below (0%).");
   html += line("node","node","Node (no rulership)","Rāhu and Ketu own no rāśi; outside their exaltation and debilitation they give the results of the sign's lord, so no sthāna-bala tier applies.");
+  html += `<details class="avastha-table"><summary>Her Sthāna Bala table, with the avasthā of each tier ${s23Src(STHANA_AVASTHA.src)}</summary><div class="table-scroll"><table class="rtable"><thead><tr><th>Sthāna (position)</th><th>Avasthā</th><th>The Sun's degrees</th><th>Strength</th></tr></thead><tbody>${STHANA_AVASTHA.rows.map(x=>`<tr><td>${x[1]}</td><td>${x[2]||"—"}</td><td>${x[3]||"—"}</td><td>${x[4]}</td></tr>`).join("")}</tbody></table></div></details>`;
   html += `</div>`;
 
   // ---- Neecha Bhanga (debilitation cancellation) ----
@@ -5570,6 +5594,10 @@ function renderGrahaClassSection(sidereal, retroSet){
   }
   h+=`</tbody></table>
    <p class="dig-note">Only the five Tārā grahas (Mercury, Venus, Mars, Jupiter, Saturn) go retrograde; they and the Moon become combust within ${COMBUST_ORB}° of the Sun. The Sun and Moon never retrograde; Rāhu and Ketu are always retrograde and never combust.</p>`;
+  // Planets in two teams (S12 p.3)
+  h+=`<h4 style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--maroon);margin:20px 0 8px;">Planets in two teams ${s23Src(S12_TEAMS.src)}</h4>
+    <p><strong>Team A:</strong> ${S12_TEAMS.teamA.join(", ")} · <strong>Team B:</strong> ${S12_TEAMS.teamB.join(", ")} · <strong>${S12_TEAMS.between}</strong> between the two.</p>
+    <ul>${S12_TEAMS.notes.map(x=>`<li>${_esc(x)}</li>`).join("")}</ul>`;
   // Mukkoota check
   const sunR=rashiOf(sidereal.Sun).n, merR=rashiOf(sidereal.Mercury).n, venR=rashiOf(sidereal.Venus).n;
   const mk=checkMukkoota(sunR,merR,venR);
@@ -5608,7 +5636,9 @@ function renderJyothirlingaSection(sidereal, lagnaRashiNum){
   h+=`</tbody></table>
     <h4 style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--maroon);margin:20px 0 8px;">Celebrating Your Birthday</h4>
     <ul>${BIRTHDAY_TIPS.map(t=>`<li>${t}</li>`).join("")}</ul>
-    <p class="dig-note"><strong>Sapta Chiranjeevis:</strong> ${SAPTA_CHIRANJEEVI.join(" · ")}</p>`;
+    <p class="dig-note"><strong>Sapta Chiranjeevis:</strong> ${SAPTA_CHIRANJEEVI.join(" · ")}</p>
+    <p class="shloka" lang="sa">${SAPTA_CHIRANJEEVI_SHLOKA.devanagari}</p>
+    <p class="dig-note"><em>${SAPTA_CHIRANJEEVI_SHLOKA.roman}</em> ${s23Src(SAPTA_CHIRANJEEVI_SHLOKA.src)}</p>`;
   document.getElementById("jyothirlinga-body").innerHTML=h;
 }
 
@@ -7157,6 +7187,34 @@ function s31RulesHtml(){
   return h + `</details>`;
 }
 
+/* Saṅkramaṇa (S6 pp.19-20, 32): her rule, today's solar month and the Sun's next entry, the birth month, her dates */
+function _sunRashiAt(ms){
+  const ay=(document.getElementById("f-ayanamsa")||{}).value||"lahiri", d=new Date(ms);
+  const JD=julianDay(d.getUTCFullYear(), d.getUTCMonth()+1, d.getUTCDate(), d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600);
+  return rashiOf(computeChart(JD, ay).sidereal.Sun).n;
+}
+function nextSankramana(fromMs){                // the moment the Sun next enters a rāśi (to about a minute)
+  const r0=_sunRashiAt(fromMs); let a=fromMs, b=fromMs;
+  do { a=b; b+=86400000; } while(_sunRashiAt(b)===r0 && b-fromMs<40*86400000);
+  for(let i=0;i<22;i++){ const m=(a+b)/2; if(_sunRashiAt(m)===r0) a=m; else b=m; }
+  return {ms:b, rashi:_sunRashiAt(b+60000)};
+}
+function sankramanaHtml(){
+  const K=SANKRAMANA, masa=n=>`${getRashi(n).sanskrit} Māsa`;
+  let h=`<h4 class="pane-h">Saṅkramaṇa — the Sun enters a new rāśi ${s23Src(K.src)}</h4><p>${_esc(K.meaning)}</p><p><strong>${_esc(K.rule)}</strong></p>`;
+  try{
+    const now=Date.now(), cur=_sunRashiAt(now), nx=nextSankramana(now);
+    const day=new Date(nx.ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+    const mid=new Date(); mid.setHours(0,0,0,0);
+    const today=_sunRashiAt(mid.getTime())!==_sunRashiAt(mid.getTime()+86400000);
+    h+=`<p style="padding:9px 11px;border-radius:8px;background:${today?'#fbe9e7':'#f3efe6'}">${today?`<strong>Today is a Saṅkramaṇa</strong> — fix no auspicious event today. `:""}Now the Sun is in ${getRashi(cur).sanskrit}: <strong>${masa(cur)}</strong>. It enters ${getRashi(nx.rashi).sanskrit} on ${day} (${getRashi(nx.rashi).sanskrit} Saṅkramaṇa).</p>`;
+  }catch(e){ console.warn("sankramana", e); }
+  if(currentChart && currentChart.chart){ const b=rashiOf(currentChart.chart.sidereal.Sun).n;
+    h+=`<p>Your birth month: <strong>${masa(b)}</strong> — the Sun was in ${getRashi(b).sanskrit} when you were born.</p>`; }
+  h+=`<p>${_esc(K.ayana)}</p>`;
+  h+=`<div class="table-scroll"><table class="rtable"><thead><tr><th>The Sun enters</th><th>About</th><th></th></tr></thead><tbody>${K.dates.map(([r,d,n])=>`<tr><td>${r}</td><td>${d}</td><td>${n}</td></tr>`).join("")}</tbody></table></div>`;
+  return h;
+}
 function renderMuhurtaPane(){
   const el=document.getElementById("pane-muhurta"); if(!el) return;
   const J=janmaNakIndex(); if(!J){ el.innerHTML=""; return; }
@@ -7176,6 +7234,7 @@ function renderMuhurtaPane(){
     h+=`<tr><td><strong>${_esc(g.label)}</strong></td><td>${_esc(g.act)}</td><td>${g.naks.map(n=>_tbMark(n,J)).join(", ")}</td></tr>`; }
   h+=`</tbody></table></div>`;
   h+=s31RulesHtml();
+  h+=sankramanaHtml();
   h+=`<h4 class="pane-h">Abhijit Muhūrta — the daily victory window</h4>`;
   h+=`<p>The 8th of the day's 15 muhūrtas, centred on <strong>local solar noon</strong> — one-fifteenth of the daytime (about 48 minutes on a 12-hour day; longer in summer, shorter in winter), auspicious for almost any new start — journeys, ventures, negotiations, study — and able to override many minor blemishes. <strong>Exception:</strong> on a <em>Wednesday</em> the Abhijit window is held to be weak and is usually avoided for new ventures.</p>`;
   h+=`<p class="rnote">Abhijit is also the “invisible” 28th nakṣatra (6°40′–10°53′20″ of Makara), which is different from Abhijit Muhūrta. The exact daily window is computed above from your current-city sunrise/sunset.</p>`;

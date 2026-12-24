@@ -107,6 +107,7 @@ class NakshatraSlides(unittest.TestCase):
                     self.assertIsNone(re.search(r"Characteristics of [A-Za-z ]+ Nakshatra", p), (name, src))  # her page titles
                     self.assertNotIn("  ", p, (name, src))
                     self.assertNotIn(" ,", p, (name, src))
+                    self.assertIsNone(re.match(r"of [A-Za-z]+ Nakshatra", p), (name, src))
 
     def test_her_words(self):
         text = {k: " ".join(p for _, ps in v for p in ps) for k, v in self.s.items()}
@@ -191,6 +192,107 @@ class NakshatraOnThePage(unittest.TestCase):
         for w in ("Janma tārā", "Yellow pumpkin", "Vipat tārā", "Jaggery", "Pratyak tārā", "Salt", "Naidhana tārā",
                   "sesame seeds and gold", "S20 p.31"):
             self.assertIn(w, t)
+
+
+class RashiSunAndSession12Data(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.c = page_consts("RASHI_TRAITS_S5", "STHANA_AVASTHA", "SANKRAMANA", "S12_TEAMS", "SAPTA_CHIRANJEEVI_SHLOKA",
+                            "PLANET_PROFILE", "RASHI")
+
+    def test_her_ten_traits_of_tula_to_meena(self):
+        t = self.c["RASHI_TRAITS_S5"]
+        self.assertEqual(list(t), ["Tula", "Vrischika", "Dhanur", "Makara", "Kumbha", "Meena"])
+        self.assertEqual([v[0] for v in t.values()], [f"S5 p.{i}" for i in range(2, 8)])
+        for name, (_, traits) in t.items():
+            self.assertEqual(len(traits), 10, name)
+        self.assertEqual(t["Tula"][1][6:9], ["Charming", "Foresight and planning", "Good advice givers"])
+        self.assertIn("Big change", t["Meena"][1])
+        self.assertEqual({r["sanskrit"] for r in self.c["RASHI"]} >= set(t), True)
+
+    def test_her_avastha_table(self):
+        a = self.c["STHANA_AVASTHA"]
+        self.assertEqual(a["src"], "S6 p.31")
+        self.assertEqual([r[0] for r in a["rows"]], ["exalted", "mtr", "own", "friend", "neutral", "enemy", "debilitated"])
+        rows = {r[0]: r for r in a["rows"]}
+        self.assertEqual(rows["exalted"][2], "Garvita (proud), Deepta (bright)")
+        self.assertEqual(rows["friend"][2], "Mudita (delighted), Shantha (peaceful)")
+        self.assertEqual(rows["debilitated"][2], "Deena (distressed), Susupti (sleeping)")
+        self.assertEqual([r[4] for r in a["rows"]], ["100%", "75%", "50%", "25%", "12.5%", "0%", "0%"])
+
+    def test_sankramana(self):
+        k = self.c["SANKRAMANA"]
+        self.assertEqual(len(k["dates"]), 12)
+        self.assertEqual(k["dates"][0][:2], ["Makara", "Jan 14th / 15th"])
+        self.assertEqual(k["dates"][6][:2], ["Karkataka", "Jul 16th / 17th"])
+        self.assertIn("no auspicious events", k["rule"])
+        self.assertEqual({d[0] for d in k["dates"]}, {r["sanskrit"] for r in self.c["RASHI"]})
+
+    def test_planets_in_two_teams_and_the_shloka(self):
+        t = self.c["S12_TEAMS"]
+        self.assertEqual((t["teamA"], t["teamB"], t["between"]), (["Sun", "Moon", "Mars", "Jupiter"], ["Venus", "Saturn"], "Mercury"))
+        self.assertEqual(len(t["notes"]), 8)
+        self.assertIn("The Moon is the only planet which does not have enemies.", t["notes"])
+        self.assertIn("सप्तैते चिरंजीविनः", self.c["SAPTA_CHIRANJEEVI_SHLOKA"]["devanagari"])
+
+    def test_the_suns_diseases_in_the_profile_and_the_rules(self):
+        want = "General Health, Vitality; Diseases: Eyesight, Migraine, Heart disease, Sunstroke, Fever"
+        self.assertEqual(self.c["PLANET_PROFILE"]["Sun"]["General Health Indicator"], want)
+        ref = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))["reference"]["PLANET_PROFILE"]
+        self.assertEqual(ref["Sun"]["General Health Indicator"], want)
+
+
+@needs_browser
+class RashiSunAndSession12OnThePage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-06-04', '10:10');       // the Moon in Chitra, Tula; the Sun in Vrishaba
+            await pickCity('Bengaluru');
+            await generate();
+            const t = id => document.getElementById(id).innerText;
+            const tula = await page.evaluate(() => document.getElementById('moon-narrative').innerText);
+            await setBirth('1990-05-01', '10:10');       // the Sun exalted in Mesha
+            await generate();
+            await page.evaluate(() => [...document.querySelectorAll('#reportNav button')].find(b => b.textContent === 'Muhūrta').click());
+            return await page.evaluate(tula => ({
+              tula,
+              dignity: document.getElementById('dignity-body').innerText,
+              classification: document.getElementById('classification-body').innerText,
+              jyothirlinga: document.getElementById('jyothirlinga-body').innerText,
+              profile: document.getElementById('profile-body').textContent,
+              muhurta: document.getElementById('pane-muhurta').innerText}), tula);
+        """)
+
+    def test_her_session_5_traits_join_the_workbooks(self):
+        for w in ("Charming", "Foresight and planning", "Good advice givers", "S5 p.2", "Diplomatic"):
+            self.assertIn(w, self.r["tula"])
+
+    def test_avastha_beside_each_tier(self):
+        d = self.r["dignity"]
+        self.assertIn("Garvita (proud), Deepta (bright)", d)
+        self.assertIn("S6 p.31", d)
+        self.assertIn("Susupti (sleeping)", d)
+
+    def test_planets_in_two_teams(self):
+        c = self.r["classification"]
+        for w in ("Team A", "Sun, Moon, Mars, Jupiter", "Team B", "Venus, Saturn",
+                  "The Moon is the only planet which does not have enemies.", "S12 p.3"):
+            self.assertIn(w, c)
+
+    def test_the_shloka(self):
+        for w in ("सप्तैते चिरंजीविनः", "Saptaitey Chiranjivinaha", "S12 p.21"):
+            self.assertIn(w, self.r["jyothirlinga"])
+
+    def test_the_suns_diseases(self):
+        self.assertIn("Migraine, Heart disease, Sunstroke", self.r["profile"])
+
+    def test_sankramana_in_the_muhurta_tab(self):
+        m = self.r["muhurta"]
+        for w in ("Saṅkramaṇa", "no auspicious events", "Makara Saṅkrānti", "Jan 14th / 15th", "Dakṣiṇāyana",
+                  "Your birth month: Mesha Māsa", "Māsa", "S6 pp.19–20, 32"):
+            self.assertIn(w, m)
+        self.assertRegex(m, r"enters [A-Z][a-z]+ on [0-9]{1,2} [A-Z][a-z]{2} 20[0-9]{2}")
 
 
 if __name__ == "__main__":
