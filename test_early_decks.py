@@ -295,5 +295,83 @@ class RashiSunAndSession12OnThePage(unittest.TestCase):
         self.assertRegex(m, r"enters [A-Z][a-z]+ on [0-9]{1,2} [A-Z][a-z]{2} 20[0-9]{2}")
 
 
+class RahuKetuData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.c = page_consts("NODE_STORY", "NODE_MORE", "NODE_TRAITS", "NODE_RETRO_NOTE", "SARPA_SYMPTOMS",
+                            "RAHU_REMEDIES_S14", "UTILISATION_OF_PLANETS", "RAHU_KAALA_MEMORY")
+
+    def test_the_story_and_more_info(self):
+        self.assertEqual(self.c["NODE_STORY"]["src"], "S13 p.3")
+        for w in ("Samudra manthana", "Mohini", "Svarabhanu", "Sudarshana Chakra", "Grahana"):
+            self.assertIn(w, self.c["NODE_STORY"]["text"])
+        m = self.c["NODE_MORE"]
+        self.assertEqual((m["rahu"][0], m["ketu"][0]), ("S13 p.16", "S13 p.17"))
+        self.assertEqual(len(m["rahu"][1]), 12)
+        self.assertEqual(len(m["ketu"][1]), 10)
+        self.assertIn("Unani medicine", m["rahu"][1])
+        self.assertIn("Ketu represents Siddha medicine", m["ketu"][1])
+
+    def test_her_nine_common_traits_and_her_note(self):
+        t = self.c["NODE_TRAITS"]
+        self.assertEqual(t["src"], "S13 pp.20–21")
+        self.assertEqual(len(t["traits"]), 9)
+        self.assertIn("Ketu will not connect to the same planet", t["traits"][4])
+        self.assertIn("do not cause harm to retrograde planets", t["traits"][7])
+        self.assertIn("tailoring, astrology", t["example"])
+        n = self.c["NODE_RETRO_NOTE"]
+        self.assertEqual((n["src"], len(n["paras"])), ("S15 p.15", 3))
+        self.assertIn("The retrograde planets are not affected by Rahu and Ketu.", n["paras"][0])
+
+    def test_symptoms_remedies_utilisation_and_the_memory_sentence(self):
+        self.assertEqual(self.c["SARPA_SYMPTOMS"]["src"], "S15 p.21")
+        self.assertEqual(len(self.c["SARPA_SYMPTOMS"]["items"]), 3)
+        r = self.c["RAHU_REMEDIES_S14"]
+        self.assertEqual(r["src"], "S14 p.20")
+        for w in ("Darga", "cigarettes to smokers (only once)", "white LED light", "Om Aim Hreem Kleem Chamundaye Vichche"):
+            self.assertTrue(any(w in x for x in r["items"]), w)
+        self.assertIn("free will", self.c["UTILISATION_OF_PLANETS"]["text"])
+        k = self.c["RAHU_KAALA_MEMORY"]
+        self.assertEqual(k["sentence"], "Mother Saw Father Wearing The Turban Suddenly")
+        self.assertEqual([x[1] for x in k["parts"]], ["Monday", "Saturday", "Friday", "Wednesday", "Thursday", "Tuesday", "Sunday"])
+        self.assertEqual(k["parts"][0], [2, "Monday", "Mother", "7.30 to 9.00 a.m."])
+
+
+@needs_browser
+class RahuKetuOnThePage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-05-01', '10:10');
+            await pickCity('Bengaluru');
+            await generate();
+            return await page.evaluate(() => ({
+              nodes: document.getElementById('nodes-body').innerText,
+              ksarpa: document.getElementById('pane-ksarpa').textContent,
+              remedies: document.getElementById('pane-remedies').textContent,
+              rahukaal: document.getElementById('pane-rahukaal').textContent}));
+        """)
+
+    def test_story_more_info_traits_and_note_with_the_nodes(self):
+        n = self.r["nodes"]
+        for w in ("Svarabhanu", "S13 p.3", "Anything glittering", "Minute nerves in the body are Ketu", "S13 p.17",
+                  "Ketu will not connect to the same planet", "S13 pp.20–21",
+                  "The retrograde planets are not affected by Rahu and Ketu.", "S15 p.15"):
+            self.assertIn(w, n)
+
+    def test_sarpa_dosha_symptoms(self):
+        for w in ("Symptoms of Sarpa doṣa", "hair (Ketu)", "S15 p.21"):
+            self.assertIn(w, self.r["ksarpa"])
+
+    def test_her_other_rahu_remedies_and_utilisation(self):
+        for w in ("white LED light", "cigarettes to smokers", "Chamundaye Vichche", "S14 p.20",
+                  "surrender to the planets", "S14 p.22"):
+            self.assertIn(w, self.r["remedies"])
+
+    def test_rahu_kaala_memory_sentence(self):
+        for w in ("Mother Saw Father Wearing The Turban Suddenly", "S15 p.26", "Turban"):
+            self.assertIn(w, self.r["rahukaal"])
+
+
 if __name__ == "__main__":
     unittest.main()

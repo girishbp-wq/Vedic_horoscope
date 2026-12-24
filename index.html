@@ -613,6 +613,7 @@ details.section[open] > summary::after { content: "−"; }
 .nak-slide { border-left: 3px solid #e7dcc4; padding: 2px 0 6px 10px; margin: 8px 0; }
 .nak-slide p { margin: 4px 0; }
 .shloka { font-size: 17px; margin: 6px 0 2px; }
+.node-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 18px; }
 .avastha-table summary { cursor: pointer; color: var(--maroon); font-size: 13px; margin-top: 6px; }
 .s23-twelfth-line { font-style: italic; }
 .s23-conds { margin: 2px 0 6px; padding-left: 18px; }
@@ -3715,6 +3716,22 @@ const SANKRAMANA = {"src": "S6 pp.19–20, 32", "meaning": "The day on which the
 const S12_TEAMS = {"src": "S12 p.3", "teamA": ["Sun", "Moon", "Mars", "Jupiter"], "teamB": ["Venus", "Saturn"], "between": "Mercury", "notes": ["Planets in Team A are either friends among themselves or neutral in some cases.", "Planets in Team B are friends among themselves.", "The Moon is the only planet which does not have enemies.", "Jupiter is not an enemy to any planet.", "The Sun and Saturn are mutual enemies.", "The Sun and Venus are mutual enemies.", "Mercury is the only planet which has friends in both the teams.", "Father and son relationship between planets: the Sun and Saturn (Saturn is the son of the Sun); the Moon and Mercury (Mercury is the son of the Moon and Tara)."]};
 /* S12 p.21: the Sapta Chiranjeevi shloka (her Devanagari, with the words spaced) */
 const SAPTA_CHIRANJEEVI_SHLOKA = {"src": "S12 p.21", "devanagari": "अश्वत्थामा बलिर्व्यासो हनुमांश्च विभीषणः। कृपश्च परशुरामश्च सप्तैते चिरंजीविनः॥", "roman": "Ashwathaama Balirvyaaso Hanumanshcha Vibhishanaha Krupascha Parshuramascha Saptaitey Chiranjivinaha"};
+/* S13 p.3: the story of Rāhu and Ketu */
+const NODE_STORY = {"src": "S13 p.3", "text": "After Samudra manthana, amrutha emerged and Lord Vishnu in Mohini Avatara started distributing the amrutha to both asuras and devathas by making two groups. All the devathas were given amrutha first. But one asura named Svarabhanu came to the side of the devathas and drank amrutha. The Sun and the Moon saw this and informed Mohini. Lord Vishnu with his Sudarshana Chakra cut his head. By then he had become immortal: he did not die, but his head got separated from his body, and his head came to be known as Rahu, while his body came to be known as Ketu. Svarabhanu got angry with the Sun and the Moon: this is the reason why Rahu and Ketu cause Grahana (eclipses) to the Sun and the Moon."};
+/* S13 pp.16-17: more info on Rāhu and Ketu */
+const NODE_MORE = {"rahu": ["S13 p.16", ["Anything glittering", "Giver", "Artificial", "Very noisy", "Any worship with noise is Rahu", "Money lending", "Tantric and mantric pooja", "Any disease which can be found with an X-ray or a scan", "Sudden wealth", "Rahu does not differentiate between good and bad", "Unani medicine", "Key word: Maya and materialistic"]], "ketu": ["S13 p.17", ["Minute nerves in the body are Ketu", "Any disease that can be known by putting a tube inside the body (endoscopy)", "Darbe", "Taker", "Court, stitching and weaving places (Ketu represents a net)", "Ketu represents Siddha medicine", "Virakthi (losing interest in life)", "Keyword: Separation and inwards", "Yoga, meditation and chanting of mantras", "Any pooja done without noise"]]};
+/* S13 pp.20-21: her nine common traits of Rāhu and Ketu, and her example */
+const NODE_TRAITS = {"src": "S13 pp.20–21", "traits": ["Both Rahu and Ketu are natural malefics.", "Rahu and Ketu are 180° apart in a chart, i.e. in opposite rashis.", "Both Rahu and Ketu move in retrograde motion (anti-clockwise in the South Indian chart), i.e. in descending order of degrees, from 30° of a rashi to 0° of that rashi. Both move simultaneously as a pair.", "Both Rahu and Ketu have the 2nd, 5th and 9th aspects, counted anti-clockwise.", "If Rahu gets connected to a planet by aspect or conjunction, then Ketu will not connect to the same planet.", "Rahu and Ketu do not own a house of their own: they consider the rashi in which they are placed as their own house.", "Both Rahu and Ketu create trouble and crisis in different ways.", "Rahu and Ketu do not cause harm to retrograde planets with which they are connected.", "Rahu and Ketu do not harm if work is done related to the karakatwas of the connected planet."], "example": "For example, if a Saturn–Ketu combination is there and the native does a profession related to tailoring, astrology, or dealing with wires, tubes, pipes etc., it is beneficial to him; or else he may face hurdles in another profession (Saturn = profession, Ketu = hurdles)."};
+/* S15 p.15: her important note on Rāhu and Ketu */
+const NODE_RETRO_NOTE = {"src": "S15 p.15", "paras": ["The retrograde planets are not affected by Rahu and Ketu. In case any damage is created by the nodes, it will be compensated by many good benefits. For example, if a Venus–Ketu combination (with Venus retrograde) has created a divorce, the second marriage would give the native a very good and loving companion and a happy married life (Venus = marriage; Ketu = separation).", "Rahu and Ketu's compensation to the retrograde planets is enormous, by way of huge money, fame, a great life and many more.", "The retrograde planets make a circle around them and act within that circle: the native will be firm in his decision to do something and will never deviate from it."]};
+/* S15 p.21: symptoms of Sarpa doṣa */
+const SARPA_SYMPTOMS = {"src": "S15 p.21", "items": ["If you get hair (Ketu) frequently while you eat food (mouth = Rahu).", "Going to the toilet (Ketu) at the time of eating food (mouth = Rahu).", "Rahu and Ketu activities done simultaneously."]};
+/* S14 p.20: her general Rāhu remedies that the remedy list lacked, and the mantra on her slide */
+const RAHU_REMEDIES_S14 = {"src": "S14 p.20", "items": ["Go to a Darga once and offer Boondhi to beggars.", "Donate cigarettes to smokers (only once).", "Donate a white LED light to poor people.", "Chant \"Om Aim Hreem Kleem Chamundaye Vichche\" (ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे)."]};
+/* S14 p.22: utilisation of planets */
+const UTILISATION_OF_PLANETS = {"src": "S14 p.22", "text": "If you surrender to the planets according to their karakatwas, they will not do any harm. What is seen in the horoscope is an indication: you can always change the results by your free will. Do pariharas for the trouble-causing planet."};
+/* S15 p.26: the easy way to remember Rāhu Kāla — her sentence and her table for a 6 a.m. to 6 p.m. day */
+const RAHU_KAALA_MEMORY = {"src": "S15 p.26", "sentence": "Mother Saw Father Wearing The Turban Suddenly", "how": "Assuming sunrise at 6.00 a.m. and sunset at 6.00 p.m., the day is 12 hours: 12 hours / 8 parts = 1.5 hours (90 minutes). The first part has no Rāhu Kāla; the words of the sentence give the weekdays of parts 2 to 8.", "parts": [[2, "Monday", "Mother", "7.30 to 9.00 a.m."], [3, "Saturday", "Saw", "9.00 to 10.30 a.m."], [4, "Friday", "Father", "10.30 a.m. to 12.00 noon"], [5, "Wednesday", "Wearing", "12.00 noon to 1.30 p.m."], [6, "Thursday", "The", "1.30 to 3.00 p.m."], [7, "Tuesday", "Turban", "3.00 to 4.30 p.m."], [8, "Sunday", "Suddenly", "4.30 to 6.00 p.m."]]};
 const NAKSHATRA_SLIDES = {
  "Ashwini": [
   ["S16 p.17", ["In this nakshatra, there are groups of three stars each shining together to make the shape of the mouth of a horse. The Ashwini Yoni natives are beautiful, dress up well, calm, and usually fond of jewelry and medicine."]],
@@ -5923,6 +5940,12 @@ function renderNodeComparisonSection() {
     h += `<tr><td><strong>${_esc(r.attr)}</strong></td><td>${_esc(r.rahu)}</td><td>${_esc(r.ketu)}</td></tr>`;
   }
   h += `</tbody></table></div>`;
+  // her slides of Session 13 and 15 (EARLY-DECKS block; audit of 24 Dec 2026)
+  h += `<h4 class="pane-h">The story of Rāhu and Ketu ${s23Src(NODE_STORY.src)}</h4><p>${_esc(NODE_STORY.text)}</p>`;
+  h += `<h4 class="pane-h">More on Rāhu and Ketu</h4><div class="node-more"><div><strong>Rāhu</strong> ${s23Src(NODE_MORE.rahu[0])}<ul class="rlist">${NODE_MORE.rahu[1].map(x=>`<li>${_esc(x)}</li>`).join("")}</ul></div>`
+     + `<div><strong>Ketu</strong> ${s23Src(NODE_MORE.ketu[0])}<ul class="rlist">${NODE_MORE.ketu[1].map(x=>`<li>${_esc(x)}</li>`).join("")}</ul></div></div>`;
+  h += `<h4 class="pane-h">Common traits of Rāhu and Ketu ${s23Src(NODE_TRAITS.src)}</h4><ol class="rlist">${NODE_TRAITS.traits.map(x=>`<li>${_esc(x)}</li>`).join("")}</ol><p class="rnote">${_esc(NODE_TRAITS.example)}</p>`;
+  h += `<h4 class="pane-h">Important note on Rāhu and Ketu ${s23Src(NODE_RETRO_NOTE.src)}</h4>${NODE_RETRO_NOTE.paras.map(x=>`<p>${_esc(x)}</p>`).join("")}`;
   el.innerHTML = h;
 }
 
@@ -6831,6 +6854,7 @@ function renderKsarpaPane(sid){
     verdict=`<p><strong>✘ Kaala Sarpa not formed.</strong> ${_esc(breakers.join(", "))} ${breakers.length===1?"lies":"lie"} on the opposite side of the Rāhu–Ketu axis, so the yoga breaks.</p>`; }
   let h=`<h4 class="pane-h">Kaala Sarpa Dosha</h4>`+verdict;
   h+=`<p class="rnote">${_esc(KAALA_SARPA_NOTE)}</p>`;
+  h+=`<h4 class="pane-h">Symptoms of Sarpa doṣa ${s23Src(SARPA_SYMPTOMS.src)}</h4><ul class="rlist">${SARPA_SYMPTOMS.items.map(x=>`<li>${_esc(x)}</li>`).join("")}</ul>`;
   if(allInside||allOutside){
     h+=`<h4 class="pane-h">Typical results</h4><ul class="rlist">${KAALA_SARPA_RESULTS.map(x=>`<li>${_esc(x)}</li>`).join("")}</ul>`;
     h+=`<h4 class="pane-h">Remedies</h4><ul class="rlist">${KAALA_SARPA_REMEDIES.map(x=>`<li>${_esc(x)}</li>`).join("")}</ul>`;
@@ -6842,12 +6866,13 @@ function renderRemediesPane(sid){
   const el=document.getElementById("pane-remedies"); if(!el) return;
   const rahu=_nodeCombos(sid,"Rahu",RAHU_COMBOS), ketu=_nodeCombos(sid,"Ketu",KETU_COMBOS);
   const pick=list=>list.filter(c=>c.conj).length?list.filter(c=>c.conj):list;
-  let h=`<h4 class="pane-h">Chart-specific remedies</h4>`;
+  let h=`<p class="rnote"><strong>Utilisation of planets:</strong> ${_esc(UTILISATION_OF_PLANETS.text)} ${s23Src(UTILISATION_OF_PLANETS.src)}</p>`;
+  h+=`<h4 class="pane-h">Chart-specific remedies</h4>`;
   const rc=pick(rahu), kc=pick(ketu);
   if(rc.length){ h+=`<p><strong>For your Rāhu combination(s):</strong></p><ul class="rlist">${rc.map(c=>`<li><strong>${_esc(c.name)}:</strong> ${_esc(c.remedy)}</li>`).join("")}</ul>`; }
   if(kc.length){ h+=`<p><strong>For your Ketu combination(s):</strong></p><ul class="rlist">${kc.map(c=>`<li><strong>${_esc(c.name)}:</strong> ${_esc(c.remedy)}</li>`).join("")}</ul>`; }
   if(!rc.length && !kc.length) h+=`<p>No specific Rāhu/Ketu combination — see the general nodal remedies below.</p>`;
-  h+=`<h4 class="pane-h">General Rāhu remedies</h4><ul class="rlist">${RAHU_GENERAL_REMEDIES.map(x=>`<li>${_esc(x)}</li>`).join("")}</ul>`;
+  h+=`<h4 class="pane-h">General Rāhu remedies</h4><ul class="rlist">${RAHU_GENERAL_REMEDIES.map(x=>`<li>${_esc(x)}</li>`).join("")}${RAHU_REMEDIES_S14.items.map(x=>`<li>${_esc(x)}${s23Src(RAHU_REMEDIES_S14.src)}</li>`).join("")}</ul>`;
   h+=`<h4 class="pane-h">General Ketu remedies</h4><ul class="rlist">${KETU_GENERAL_REMEDIES.map(x=>`<li>${_esc(x)}</li>`).join("")}</ul>`;
   h+=`<p class="rnote">The section above (Jyothirlinga) also gives an exaltation-temple remedy for any debilitated graha.</p>`;
   el.innerHTML=h;
@@ -6881,6 +6906,9 @@ function renderRahukaalPane(){
     h+=`<tr class="${i===0?'now':''}"><td>${_dmy(y,mo,d)}</td><td>${days[r.w]}</td><td>${r.range[0]} – ${r.range[1]}${r.exact?'':' (standard table)'}</td></tr>`;
   }
   h+=`</tbody></table><p class="rnote">Worked out from ${_esc(c[0])}'s sunrise and sunset in its own clock time: the daytime is cut into eight equal parts and Rāhu rules one of them by weekday (Sun 8th, Mon 2nd, Tue 7th, Wed 5th, Thu 6th, Fri 4th, Sat 3rd). The familiar fixed table (e.g. Monday 07:30–09:00) is the same rule with sunrise at 06:00. Change the city or date under <em>Current location</em> in the form to recalculate.</p>`;
+  const M=RAHU_KAALA_MEMORY;
+  h+=`<h4 class="pane-h">Easy way to remember Rāhu Kāla ${s23Src(M.src)}</h4><p>Remember this sentence: <strong>${_esc(M.sentence)}</strong></p><p class="rnote">${_esc(M.how)}</p>`;
+  h+=`<table class="rtable"><thead><tr><th>Part</th><th>Span (6 a.m. to 6 p.m. day)</th><th>Weekday</th><th>Key word</th></tr></thead><tbody>${M.parts.map(([n,w,k,sp])=>`<tr><td>${n}</td><td>${_esc(sp)}</td><td>${w}</td><td><strong>${k}</strong></td></tr>`).join("")}</tbody></table>`;
   el.innerHTML=h;
 }
 
