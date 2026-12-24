@@ -469,6 +469,36 @@ in your life), and blessings from a person with Jupiter in the 3rd (you will ach
 To update: pull, close the workbook, run `python make_session23_xlsx.py --install` (it adds the `Tip` row to
 `S23_Remedies`, after the other tips, and keeps your chart on `S23_Chart`), save in Excel, close, and run `publish.bat`.
 
+## Her earlier sessions' slides (audit of 24 Dec 2026) — one-time update
+The audit of the decks of Sessions 5–26 found what the page lacked from Sessions 5–23. Every item names its deck page.
+- **Tips of the day:** her seven tips the page did not have follow the other tips in the Mantras tab: S5 p.8
+  (husband and wife), S6 p.33 (the Sun), S15 p.27 (Ketu), S19 p.48 (your nakṣatra's symbol), S20 p.33 (healing), S22
+  p.45 (desires) and S23 p.43 (pāda pūjā). They are `Tip` rows of `S23_Remedies`.
+- **Nakṣatras (Sessions 16–20):** her 27 nakṣatra cards fill the fields of the Janma nakṣatra's Full specification
+  that the workbook's Nakshatra Detail leaves empty (Varna, Element, Bird and Tree for Chitra to Revati, and others),
+  tagged "her card"; where her card's word differs from the workbook's (Pushya's bird, Ashlesha's and Hasta's trees,
+  Purva Phalguni's and Revati's symbols) hers is shown beside it. Her characteristics pages, page by page, are in
+  "Her slides on …" under it, with what the nakṣatra is used for (S16 p.10).
+- **Tārā Bala tab:** her remedy for each bad tārā (S20 p.31).
+- **Rāśis, the Sun, Session 12:** her Session 5 traits of Tulā to Mīna in the Lagna and Janma Rāśi descriptions; the
+  avasthā of each Sthāna Bala tier (S6 p.31); Saṅkramaṇa in the Muhūrta tab — her rule, the solar month now and at
+  birth, the Sun's next entry and her dates (S6 pp.19–20, 32); the Sun's diseases in the Planet Profile (S6 p.10);
+  the planets in two teams (S12 p.3) and the Sapta Chiranjeevi śloka (S12 p.21).
+- **Rāhu and Ketu:** with the Rāhu/Ketu comparison, her story, "More info", her nine common traits and her note on
+  retrograde planets (S13, S15 p.15); Sarpa doṣa symptoms in Kaala Sarpa (S15 p.21); Utilisation of planets and her
+  other Rāhu remedies in Remedies (S14 pp.20, 22); her sentence for Rāhu Kāla in the Rāhu Kaalam tab (S15 p.26).
+- **Bhāvas:** beside each house's kāraka, her other kārakas from the Session 22 tables and S21 p.45 (the analysis
+  keeps the workbook's); the 9th's two relations (S22 p.25); and her pages on each bhāva (S21–S22) in closed panels.
+
+All but the tips and the Sun's diseases are in the `EARLY-DECKS` block of `index.html`, which `publish.bat` does not
+rebuild: nothing in the workbook is needed for them, and nothing of the workbook is changed by them (the page fills
+only what the workbook leaves empty and shows her word beside the workbook's where they differ).
+
+To update: pull, close the workbook, run `python make_session23_xlsx.py --install` (it adds the seven `Tip` rows and
+keeps your chart), then `python patch_master_workbook.py` (it adds the Sun's diseases to the Sun's General Health
+Indicator in Planet Profile; without it `publish.bat` would rebuild the Sun's profile without them), save in Excel,
+close, and run `publish.bat`.
+
 ## The "Data Validation extension" warning
 `publish.bat` and `--install` read the workbook with openpyxl, which cannot read a drop-down whose list sits on another
 sheet (Excel saves those in a newer form) and prints "Data Validation extension is not supported and will be removed".

@@ -381,6 +381,15 @@ class ProfileFills(unittest.TestCase):
         self.assertTrue(at("Rahu", "Nature").startswith("Natural malefic"))
         self.assertIsNone(at("Ketu", "Vehicle (Vahana)"))            # not stated in Session 13: left as it is
 
+    def test_the_suns_diseases_from_session_6(self):
+        # audit of the earlier decks, 24 Dec 2026: her S6 p.10 adds the Sun's diseases to "General Health, Vitality"
+        wb = audit_state_workbook()
+        cell = pm.profile_cell("Sun", "General Health Indicator")
+        self.assertEqual(wb["Planet Profile"][cell].value, "General Health, Vitality")
+        pm.apply_patches(wb)
+        self.assertEqual(wb["Planet Profile"][cell].value,
+                         "General Health, Vitality; Diseases: Eyesight, Migraine, Heart disease, Sunstroke, Fever")
+
     def test_a_node_cell_you_filled_yourself_is_kept(self):
         wb = audit_state_workbook()
         cell = pm.profile_cell("Rahu", "Gothra")

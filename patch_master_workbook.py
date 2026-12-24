@@ -44,6 +44,9 @@ What it fixes:
              son among his relations); Rahu and Ketu's cells that read "(later session)" or are empty, from the
              workbook's own Node Comparison (Session 13) and her classification (p. 261, natural malefics) — a value a
              node does not have (deep degrees, soul/mind/body, reputation) reads "— (chāyā graha)".
+  Planet Profile (24 Dec 2026)
+             the Sun's diseases from her Session 6 slide (p. 10: eyesight, migraine, heart disease, sunstroke, fever)
+             after "General Health, Vitality" (the audit of the earlier decks).
 """
 import pathlib
 import sys
@@ -406,6 +409,9 @@ PROFILE_PATCHES = [Patch("Planet Profile", profile_cell("Sun", f), None, v, f"pp
                    for f, v in SUN_SLIDES.items()]
 PROFILE_PATCHES.append(Patch("Planet Profile", profile_cell("Sun", "Relationships"), "Father, Father-in-law",
                              "Father, Father-in-law, 1st son", "p. 120: the Sun, also the 1st son"))
+PROFILE_PATCHES.append(Patch("Planet Profile", profile_cell("Sun", "General Health Indicator"), "General Health, Vitality",
+                             "General Health, Vitality; Diseases: Eyesight, Migraine, Heart disease, Sunstroke, Fever",
+                             "S6 p. 10: the Sun's diseases (audit of 24 Dec 2026)"))
 for _node, _fields in NODE_FIELDS.items():
     for _f, _v in _fields.items():
         PROFILE_PATCHES.append(Patch("Planet Profile", profile_cell(_node, _f), "(later session)" if _f in NODE_LATER else None,
