@@ -373,5 +373,87 @@ class RahuKetuOnThePage(unittest.TestCase):
             self.assertIn(w, self.r["rahukaal"])
 
 
+class BhavaData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.c = page_consts("BHAVA_SLIDES", "BHAVA_KARAKA_SLIDES", "BHAVA_REL_S22", "BHAVA_INFO")
+
+    def test_her_pages_for_each_house(self):
+        b = self.c["BHAVA_SLIDES"]
+        self.assertEqual(sorted(int(h) for h in b), list(range(1, 13)))
+        srcs = [src for v in b.values() for src, _ in v]
+        self.assertGreaterEqual(len(srcs), 70)
+        self.assertEqual(len(srcs), len(set(srcs)))
+        for h, v in b.items():
+            for src, paras in v:
+                deck, page = src.split(" p.")
+                self.assertIn(int(page), range(3, 45) if deck == "S21" else range(6, 44), (h, src))
+                self.assertTrue(paras, (h, src))
+                for x in paras:
+                    self.assertIsNone(re.match(r"(KARAKATWAS|FIRST|SECOND|THIRD|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH) HOUSE", x), (h, src))
+        text = {h: " ".join(x for _, ps in v for x in ps) for h, v in b.items()}
+        self.assertIn("Second House of horoscope actually shows what is valuable for you in life?", text["2"])   # a picture page
+        self.assertIn("Long distance travel in astrology means going beyond 2000 Miles from your birth place.", text["9"])
+        self.assertIn("whichever planet goes in 12th house, even exalted, is in the bucket of losses", text["12"])
+        self.assertEqual(dict(b["8"])["S22 p.12"][:3], ["The eighth house is called the Ayur Bhava in Vedic astrology.",
+                                                          "Unexpected rise or fall in Wealth", "Accidents"])
+
+    def test_her_bhava_karakas(self):
+        k = self.c["BHAVA_KARAKA_SLIDES"]
+        self.assertEqual(k["s21"]["src"], "S21 p.45")
+        self.assertEqual(k["s21"]["karakas"], {"Sun": [1, 9, 10], "Jupiter": [2, 5, 10, 11], "Mars": [3, 6], "Moon": [4],
+                                               "Mercury": [4, 10], "Saturn": [6, 8, 10, 12], "Venus": [7]})
+        s22 = k["s22"]
+        self.assertEqual(s22["2"], ["S22 p.2", [["Jupiter", "dhana kāraka"], ["Mercury", "speech"]]])
+        self.assertEqual(s22["4"], ["S22 p.4", [["Moon", "mother"], ["Venus", "house"], ["Mercury", "education"]]])
+        self.assertEqual(s22["11"], ["S22 p.37", [["Saturn", "elder sibling"]]])
+        self.assertEqual(self.c["BHAVA_REL_S22"], {"9": ["S22 p.25", ["Younger brother's wife", "Wife's younger sibling"]]})
+
+
+@needs_browser
+class BhavaOnThePage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-05-01', '10:10');
+            await pickCity('Bengaluru');
+            await generate();
+            return await page.evaluate(() => {
+              const body = document.getElementById('bhavaBody');
+              const first = body.querySelector('table');
+              const kar = [...first.querySelectorAll('tbody tr')].map(tr => tr.cells[5].textContent);
+              const rel = [...body.querySelectorAll('table')[1].querySelectorAll('tbody tr')].map(tr => tr.cells[1].textContent);
+              const slides = [...body.querySelectorAll('details.bhava-slides')];
+              return {kar, rel, slides: slides.map(d => d.querySelector('summary').textContent),
+                      open: slides.map(d => d.open), text: body.innerText, slideText: slides.map(d => d.textContent)};
+            });
+        """)
+
+    def test_her_other_karakas_beside_each_house(self):
+        k = self.r["kar"]
+        self.assertTrue(k[1].startswith("Jupiter"), k[1])
+        self.assertIn("also Mercury (speech)", k[1])
+        self.assertIn("also Mercury (writing)", k[2])
+        self.assertIn("Mercury (education)", k[3])
+        for p in ("Sun", "Jupiter", "Mercury"):
+            self.assertIn(p, k[9].split("also")[1])
+        self.assertIn("Jupiter", k[10].split("also")[1])
+        self.assertNotIn("also", k[0])
+        self.assertNotIn("also", k[6])
+
+    def test_her_bhava_karaka_list_and_the_9th_relations(self):
+        self.assertIn("S21 p.45", self.r["text"])
+        self.assertIn("Saturn: 6th, 8th, 10th, 12th", self.r["text"])
+        self.assertIn("Younger brother's wife", self.r["rel"][8])
+        self.assertIn("S22 p.25", self.r["rel"][8])
+
+    def test_her_pages_per_house_closed(self):
+        self.assertEqual(len(self.r["slides"]), 12)
+        self.assertFalse(any(self.r["open"]))
+        self.assertIn("2nd house", self.r["slides"][1])
+        self.assertIn("Second House of horoscope actually shows what is valuable", self.r["slideText"][1])
+        self.assertIn("S21 p.18", self.r["slideText"][1])
+
+
 if __name__ == "__main__":
     unittest.main()
