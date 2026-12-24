@@ -246,7 +246,7 @@ class MuhurtaUsesCityClock(unittest.TestCase):
             await page.fill('#f-curdate', '2026-06-22');
             await page.dispatchEvent('#f-curdate', 'change');
             return await page.evaluate(() => { renderRahukaalPane(); const p = document.getElementById('pane-rahukaal');
-                return {text: p.textContent, rows: [...p.querySelectorAll('tbody tr')].map(tr => tr.firstChild.textContent)}; });
+                return {text: p.textContent, rows: [...p.querySelector('table').querySelectorAll('tbody tr')].map(tr => tr.firstChild.textContent)}; });   // the week's table (her memory table follows it)
         """)
         import re
         m = re.search(r"between\s+(\d\d:\d\d)\s+and\s+(\d\d:\d\d)", r["text"])
@@ -930,7 +930,7 @@ class MuhurtaUsesCityClock(unittest.TestCase):
             await page.fill('#f-curdate', '2026-06-22');
             await page.dispatchEvent('#f-curdate', 'change');
             return await page.evaluate(() => { renderRahukaalPane(); const p = document.getElementById('pane-rahukaal');
-                return {text: p.textContent, rows: [...p.querySelectorAll('tbody tr')].map(tr => tr.firstChild.textContent)}; });
+                return {text: p.textContent, rows: [...p.querySelector('table').querySelectorAll('tbody tr')].map(tr => tr.firstChild.textContent)}; });   // the week's table (her memory table follows it)
         """)
         import re
         m = re.search(r"between\s+(\d\d:\d\d)\s+and\s+(\d\d:\d\d)", r["text"])
