@@ -560,8 +560,11 @@ class S21Tip(unittest.TestCase):
                 self.assertNotIn(mark, line)
 
     def test_the_release_adds_the_tip_last_and_changes_nothing_else(self):
+        import early_tips_texts as early
         import session21_tip_texts as t
         data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
+        later = {s for *_, s in early.REMEDIES}                   # the release after it adds her earlier tips
+        data["remedies"] = [r for r in data["remedies"] if r["source"] not in later]
         before = {k: v for k, v in data.items()}
         before["remedies"] = [r for r in data["remedies"] if r["source"] != t.SOURCE]
         after = apply_teacher_slides.apply_s21_tip(before)
@@ -571,6 +574,58 @@ class S21Tip(unittest.TestCase):
         self.assertEqual(after["remedies"][-1], tips[-1])
         self.assertEqual({k: v for k, v in after.items() if k != "remedies"}, {k: v for k, v in before.items() if k != "remedies"})
         self.assertEqual(len(after["remedies"]), len(before["remedies"]) + 1)
+
+
+class EarlyTips(unittest.TestCase):
+    """Her tips of the day of Sessions 5, 6, 15, 19, 20, 22 and 23 (audit of 24 Dec 2026): seven Tip rows after the
+    other tips, in the order of the sessions."""
+
+    SOURCES = ["S5 p.8", "S6 p.33", "S15 p.27", "S19 p.48", "S20 p.33", "S22 p.45", "S23 p.43"]
+
+    def test_seven_tips_with_their_deck_pages(self):
+        import early_tips_texts as t
+        self.assertEqual([s for *_, s in t.REMEDIES], self.SOURCES)
+        for topic, text, houses, source in t.REMEDIES:
+            self.assertEqual((topic, houses), ("Tip", []), source)
+            for line in text.split("\n"):
+                self.assertTrue(line.strip() == line and line, (source, line))
+                self.assertTrue(line[-1] in ".:)", (source, line))
+                for mark in (" ,", " .", "  ", "continous", "cnnected", "Recieve", "fulfillment"):
+                    self.assertNotIn(mark, line, source)
+
+    def test_her_points_are_all_there(self):
+        import early_tips_texts as t
+        text = {s: x for _, x, _, s in t.REMEDIES}
+        want = {
+            "S5 p.8": ["husband and wife", "religious books in the bedroom", "black bedsheet",
+                       "electronic items under the bed", "Taj Mahal", "reflect in the mirror"],
+            "S6 p.33": ["father + confidence + punctuality + health", "Take care of your father",
+                        "If you are punctual", "Bheejakshari of the Sun", "Waking up early"],
+            "S15 p.27": ["broken items", "signify Ketu", "astrologer, barber, lawyer, tailor or cobbler",
+                         "Never invite a sanyasi to your house", "peacock feather", "ill effect of Rahu"],
+            "S19 p.48": ["symbol of your janma nakshatra", "very favourable results", "throne"],
+            "S20 p.33": ["caduceus", "healing of illness", "Ashwini-born person", "faster healing"],
+            "S22 p.45": ["fulfilment of your desires", "watch or a pen to your father or your guru",
+                         "bell (gante) to a priest", "11th house is the 3rd from the 9th"],
+            "S23 p.43": ["humiliations", "chronic disease", "8th house", "pada pooja", "Sprinkle the water",
+                         "padukas", "lotus feet"]}
+        for src, words in want.items():
+            for w in words:
+                self.assertIn(w, text[src], (src, w))
+
+    def test_the_release_adds_them_last_and_changes_nothing_else(self):
+        import early_tips_texts as t
+        data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
+        mine = {s for *_, s in t.REMEDIES}
+        before = {k: v for k, v in data.items()}
+        before["remedies"] = [r for r in data["remedies"] if r["source"] not in mine]
+        after = apply_teacher_slides.apply_early_tips(before)
+        self.assertEqual(after["remedies"], data["remedies"])
+        self.assertEqual(after["remedies"][-len(t.REMEDIES):],
+                         [dict(topic="Tip", text=x, source=s, houses=[]) for _, x, _, s in t.REMEDIES])
+        self.assertEqual({k: v for k, v in after.items() if k != "remedies"}, {k: v for k, v in before.items() if k != "remedies"})
+        self.assertEqual(len(after["remedies"]), len(before["remedies"]) + len(t.REMEDIES))
+        self.assertNotIn("S5 p.8", [r["source"] for r in before["remedies"]])     # `before` untouched
 
 
 class Yogas2024Texts(unittest.TestCase):
@@ -652,8 +707,8 @@ class Yogas2024Texts(unittest.TestCase):
 
     def test_the_json_is_the_whole_chain(self):
         data = json.loads((ROOT / "session23_rules.json").read_text(encoding="utf-8"))
-        chain = apply_teacher_slides.apply_s21_tip(apply_teacher_slides.apply_ruling_19_dec(apply_teacher_slides.apply_s31_class(
-            apply_teacher_slides.apply_s30_class(self.after))))
+        chain = apply_teacher_slides.apply_early_tips(apply_teacher_slides.apply_s21_tip(apply_teacher_slides.apply_ruling_19_dec(
+            apply_teacher_slides.apply_s31_class(apply_teacher_slides.apply_s30_class(self.after)))))
         for k in ("yogas", "yoga_about", "remedies"):
             self.assertEqual(data[k], chain[k], k)
 

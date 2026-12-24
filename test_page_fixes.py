@@ -3378,13 +3378,39 @@ class Session21Tip(unittest.TestCase):
               shown: document.querySelector('#akshara-body .s23-tips').offsetParent !== null}));
         """)
 
-    def test_last_of_the_tips_of_the_day(self):
+    def test_after_the_other_tips_of_the_day(self):
+        import early_tips_texts as early
         import session21_tip_texts as t
         self.assertTrue(self.r["shown"])
-        last = self.r["tips"][-1]
+        last = self.r["tips"][-1 - len(early.REMEDIES)]             # her earlier sessions' tips come after it
         for line in t.REMEDIES[0][1].split("\n"):
             self.assertIn(line, last)
         self.assertIn("S21 tip of the day", last)
+
+
+@needs_browser
+class EarlyTipsOfTheDay(unittest.TestCase):
+    """Audit of 24 Dec 2026: her tips of the day of Sessions 5, 6, 15, 19, 20, 22 and 23 are the last Tips of the day
+    in the Mantras tab, each point on its own line and with its deck page."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.r = run_page("""
+            await setBirth('1990-05-15', '10:10');
+            await pickCity('Bengaluru');
+            await generate();
+            await page.evaluate(() => [...document.querySelectorAll('#reportNav button')].find(b => b.textContent === 'Mantras').click());
+            return await page.evaluate(() => ({
+              tips: [...document.querySelectorAll('#akshara-body .s23-tips li')].map(li => li.innerText)}));
+        """)
+
+    def test_her_seven_tips_last_with_their_pages(self):
+        import early_tips_texts as t
+        got = self.r["tips"][-len(t.REMEDIES):]
+        for (_, text, _, source), li in zip(t.REMEDIES, got):
+            self.assertIn(source, li)
+            for line in text.split("\n"):
+                self.assertIn(line, li)
 
 
 @needs_browser
