@@ -36,6 +36,15 @@ if /i not "%~1"=="--from-copy" (
 setlocal
 cd /d "%~2"
 
+REM This folder is in OneDrive, which can hold git's files open while git tidies up after a pull or a
+REM commit; git then asks "Deletion of directory '.git/objects/..' failed. Should I try again? (y/n)" for
+REM every folder. Nothing needs tidying for a publish: skip it (gc.auto=0) and answer any such question no.
+REM Nothing is lost either way - git only leaves the old copies of files it has already packed.
+set "GIT_ASK_YESNO=false"
+set "GIT_CONFIG_COUNT=1"
+set "GIT_CONFIG_KEY_0=gc.auto"
+set "GIT_CONFIG_VALUE_0=0"
+
 echo.
 echo === Jyotisha publish ===
 echo.

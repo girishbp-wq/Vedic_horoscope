@@ -512,6 +512,17 @@ class PublishScript(unittest.TestCase):
         self.assertIn('cd /d "%~2"', self.bat)
         self.assertLess(self.bat.index('cd /d "%~2"'), self.bat.index("git pull --ff-only"))
 
+    def test_never_asks_about_deleting_git_folders(self):
+        # The folder is in OneDrive, which can hold git's object files open while git tidies up after the pull;
+        # git then asks "Deletion of directory '.git/objects/00' failed. Should I try again? (y/n)" for every
+        # folder (24 Dec 2026). No tidying-up during publish, and any such question is answered no.
+        pull = self.bat.index("git pull --ff-only")
+        for line in ('set "GIT_ASK_YESNO=false"', 'set "GIT_CONFIG_COUNT=1"', 'set "GIT_CONFIG_KEY_0=gc.auto"',
+                     'set "GIT_CONFIG_VALUE_0=0"'):
+            self.assertIn(line, self.bat)
+            self.assertLess(self.bat.index(line), pull, line)
+            self.assertGreater(self.bat.index(line), self.bat.index("setlocal"), line)   # only for this run
+
     def test_checks_the_session23_sheets_before_rebuilding_the_page(self):
         self.assertLess(self.bat.index("%PY% build_session23.py --check"), self.bat.index("%PY% scripts\\build_data.py"))
 
