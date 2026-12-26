@@ -6378,6 +6378,1630 @@
    "source": "Class 17 Dec 2026 p.60-65"
   }
  ],
+ "nakshatra_themes": [
+  {
+   "no": 1,
+   "nakshatra": "Ashwini",
+   "theme": "Quick help and fresh starts: healing, repair and renewed strength",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 1"
+  },
+  {
+   "no": 2,
+   "nakshatra": "Bharani",
+   "theme": "Carrying a responsibility until it is ready; limits that serve a purpose",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 2"
+  },
+  {
+   "no": 3,
+   "nakshatra": "Krittika",
+   "theme": "Sorting and purifying: a sharp tool that must be guided by care",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 3"
+  },
+  {
+   "no": 4,
+   "nakshatra": "Rohini",
+   "theme": "Steady growth: turning an idea into something real and fruitful",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 4"
+  },
+  {
+   "no": 5,
+   "nakshatra": "Mrigashira",
+   "theme": "The search: curiosity that looks for what truly satisfies",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 5"
+  },
+  {
+   "no": 6,
+   "nakshatra": "Ardra",
+   "theme": "The storm that clears the air: effort and renewal after upheaval",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 6"
+  },
+  {
+   "no": 7,
+   "nakshatra": "Punarvasu",
+   "theme": "Return and second chances: harmony found again in a new form",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 7"
+  },
+  {
+   "no": 8,
+   "nakshatra": "Pushya",
+   "theme": "Nourishment and good guidance, given and received",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 8"
+  },
+  {
+   "no": 9,
+   "nakshatra": "Ashlesha",
+   "theme": "The embrace: strong bonds that can support or can hold too tightly",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 9"
+  },
+  {
+   "no": 10,
+   "nakshatra": "Magha",
+   "theme": "Inheritance and position: honouring those who came before by using it well",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 10"
+  },
+  {
+   "no": 11,
+   "nakshatra": "Purva Phalguni",
+   "theme": "Joy, affection and the arts, kept healthy by restraint",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 11"
+  },
+  {
+   "no": 12,
+   "nakshatra": "Uttara Phalguni",
+   "theme": "Lasting friendship and promises that are kept",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 12"
+  },
+  {
+   "no": 13,
+   "nakshatra": "Hasta",
+   "theme": "Skilled hands guided by an alert mind",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 13"
+  },
+  {
+   "no": 14,
+   "nakshatra": "Chitra",
+   "theme": "Design and craftsmanship: beauty joined to exact measurement",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 14"
+  },
+  {
+   "no": 15,
+   "nakshatra": "Swati",
+   "theme": "Independence that bends without breaking",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 15"
+  },
+  {
+   "no": 16,
+   "nakshatra": "Vishakha",
+   "theme": "One chosen goal, pursued with full energy",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 16"
+  },
+  {
+   "no": 17,
+   "nakshatra": "Anuradha",
+   "theme": "Friendship and devotion: a goal pursued out of goodwill",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 17"
+  },
+  {
+   "no": 18,
+   "nakshatra": "Jyeshtha",
+   "theme": "Seniority used to protect others; greatness completed by humility",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 18"
+  },
+  {
+   "no": 19,
+   "nakshatra": "Mula",
+   "theme": "Going to the root of a matter and letting go of what is not essential",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 19"
+  },
+  {
+   "no": 20,
+   "nakshatra": "Purva Ashadha",
+   "theme": "Gentle strength that refreshes, adapts and does not give up",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 20"
+  },
+  {
+   "no": 21,
+   "nakshatra": "Uttara Ashadha",
+   "theme": "Lasting success through many talents working together",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 21"
+  },
+  {
+   "no": 22,
+   "nakshatra": "Shravana",
+   "theme": "Listening: learning patiently before trying to master",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 22"
+  },
+  {
+   "no": 23,
+   "nakshatra": "Dhanishta",
+   "theme": "Rhythm and practical action: many abilities keeping the same beat",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 23"
+  },
+  {
+   "no": 24,
+   "nakshatra": "Shatabhisha",
+   "theme": "Looking beneath the surface for hidden causes and for what heals",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 24"
+  },
+  {
+   "no": 25,
+   "nakshatra": "Purva Bhadrapada",
+   "theme": "A demanding change: leaving the old for something more meaningful",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 25"
+  },
+  {
+   "no": 26,
+   "nakshatra": "Uttara Bhadrapada",
+   "theme": "Calm depth: staying steady while things change",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 26"
+  },
+  {
+   "no": 27,
+   "nakshatra": "Revati",
+   "theme": "Safe completion: guiding, feeding and protecting others on the way",
+   "source": "Navgraha Astrology · 27 nakshatras book, ch. 27"
+  }
+ ],
+ "nakshatra_readings": [
+  {
+   "nakshatra": "Ashwini",
+   "kind": "about",
+   "of": "",
+   "may_show": "Swift help that gets something working again: starting, rescuing, repairing or replacing, often by an unusual route.",
+   "take_care": "Haste, recklessness, stepping in too much, or starting many things and finishing few.",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "pada",
+   "of": 1,
+   "may_show": "Action, speed and hands-on work: sport, machines, emergency work or starting a venture.",
+   "take_care": "Impatience and needless risks.",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "pada",
+   "of": 2,
+   "may_show": "Beauty, comfort and restoring things of value: skin and beauty care, fine vehicles, renovation.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "pada",
+   "of": 3,
+   "may_show": "Information and clever technique: research, diagnosis, recovering data, communication and negotiation.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "pada",
+   "of": 4,
+   "may_show": "Care and protection: nursing, looking after children or animals, counselling and helping people recover.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Lagna",
+   "may_show": "A quick, independent way of meeting life, with the urge to begin and to help.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Sun",
+   "may_show": "Leadership in care or service, quick decisions and recognition through helping.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Moon",
+   "may_show": "Quick feelings, a caring nature and an interest in healing or rescue.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Mars",
+   "may_show": "Engineering, surgery, motor sport or emergency work: precise action under time pressure.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Mercury",
+   "may_show": "Investigation, diagnosis, gathering information and technical invention.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Jupiter",
+   "may_show": "Medical or specialised teaching, and healing with a spiritual side.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Venus",
+   "may_show": "Beauty and rejuvenation work, and a liking for fine vehicles.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Saturn",
+   "may_show": "Rehabilitation, machinery and patient restoring of old things.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Rahu",
+   "may_show": "Advanced medical technology, aviation and unusual research.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "planet",
+   "of": "Ketu",
+   "may_show": "Specialised healing, hidden knowledge and uncommon solutions.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 1,
+   "may_show": "Fast action and independent starts.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 2,
+   "may_show": "Income through healing, vehicles or technical services.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 3,
+   "may_show": "Communication, short journeys and close ties with brothers and sisters.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 4,
+   "may_show": "Vehicles, restoring property, or a place of care.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 5,
+   "may_show": "An inventive mind and quick, creative learning.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 6,
+   "may_show": "Medical, technical or emergency service.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 7,
+   "may_show": "A partner or clients linked with care, transport or technical work.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 8,
+   "may_show": "Investigation, repair work and confidential knowledge.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 9,
+   "may_show": "Specialised higher study and spiritual healing.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 10,
+   "may_show": "Work built on speed, healing, rescue or rebuilding.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 11,
+   "may_show": "Gains through innovation and professional contacts.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Ashwini",
+   "kind": "house",
+   "of": 12,
+   "may_show": "Hospitals, recovery centres and journeys abroad.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 1, Ashwini"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "about",
+   "of": "",
+   "may_show": "Holding something through its difficult stage and releasing it when it is ready: duty, limits, fair judgment and completion.",
+   "take_care": "Overload, resentment, controlling others, or refusing to let go.",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "pada",
+   "of": 1,
+   "may_show": "Taking public responsibility: leading a team to a deadline or putting one's own name to the work.",
+   "take_care": "Pride in being right, and rules imposed without asking.",
+   "check": "Sun, Mars and Venus; the 9th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "pada",
+   "of": 2,
+   "may_show": "Precision and correction: quality checks, editing, records and method.",
+   "take_care": "Perfectionism, criticism and endless adjustment.",
+   "check": "Mercury, Saturn and Mars; the 6th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "pada",
+   "of": 3,
+   "may_show": "Fair exchange: negotiation, partnership, design and work with clients.",
+   "take_care": "Giving way too long and then quarrelling; overspending.",
+   "check": "Venus, Mercury and Jupiter; the 7th house",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "pada",
+   "of": 4,
+   "may_show": "Deep repair: research, confidential work, recovery and staying power.",
+   "take_care": "Power struggles, or holding on to what is finished.",
+   "check": "Mars, Saturn and Mercury; the 6th, 8th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Lagna",
+   "may_show": "Resilience, a strong sense of personal duty and enterprise built on real value.",
+   "take_care": "Balancing one's own wishes with give and take.",
+   "check": "Mars, Venus and the Moon",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Sun",
+   "may_show": "Stewardship and leadership where rules matter; answering openly for results.",
+   "take_care": "Clashes over authority; finding review hard to accept.",
+   "check": "The 9th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Moon",
+   "may_show": "Caring for others, running a household and helping people through changes.",
+   "take_care": "Feeling overburdened, or finding it hard to step back.",
+   "check": "The 4th house, the Moon's phase, Venus and Saturn",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Mars",
+   "may_show": "Technical work, making things, leading operations and removing what is faulty.",
+   "take_care": "Haste, being too forceful, and conflict over wants.",
+   "check": "The houses Mars rules, and Venus",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Mercury",
+   "may_show": "Contracts, audit, editing, licensing and careful trouble-shooting.",
+   "take_care": "Arguments over wording; paperwork left unfinished.",
+   "check": "The 2nd, 6th, 7th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Jupiter",
+   "may_show": "Legal or ethical counsel, structured teaching and care of resources.",
+   "take_care": "Being too strict about morals, or promising more than one can carry.",
+   "check": "The 5th, 6th, 9th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Venus",
+   "may_show": "Creative production, negotiated partnerships and design with commercial value.",
+   "take_care": "Costly wishes and unequal exchange.",
+   "check": "Mars, and the 2nd, 5th, 7th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Saturn",
+   "may_show": "Long-lasting work, sober responsibility and seeing things through.",
+   "take_care": "Backlogs, heavy duties and inflexibility.",
+   "check": "Mars, Venus and any cancellation of Saturn's debility",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Rahu",
+   "may_show": "Strong ambition, new systems, research and high-pressure commercial work.",
+   "take_care": "Oversized risks and the pull to bend rules.",
+   "check": "The sign lord Mars, the star lord Venus and planets with Rahu",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "planet",
+   "of": "Ketu",
+   "may_show": "Simplifying, specialised technical work, research and quiet study.",
+   "take_care": "Leaving too early, or going cold on commitments.",
+   "check": "Mars, Venus and the 8th, 10th and 12th houses",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 1,
+   "may_show": "Self-directed responsibility, initiative and creative enterprise.",
+   "take_care": "Living only through duty.",
+   "check": "Mars, Venus and the Moon",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 2,
+   "may_show": "Creating value, family resources, settling accounts and measured speech.",
+   "take_care": "Costly commitments and hard words.",
+   "check": "The 2nd lord, Jupiter and Venus",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 3,
+   "may_show": "Skill, advocacy, technical communication and practical initiative.",
+   "take_care": "Friction with colleagues; repeated revisions.",
+   "check": "The 3rd lord, Mercury and Mars",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 4,
+   "may_show": "Looking after property and people at home; renovation.",
+   "take_care": "Domestic duties and repairs.",
+   "check": "The 4th lord, the Moon and Mars",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 5,
+   "may_show": "Creative work that ripens slowly, education and research.",
+   "take_care": "Pressure and perfectionism over results.",
+   "check": "The 5th lord and Jupiter",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 6,
+   "may_show": "Service, compliance, settling disputes and putting things right.",
+   "take_care": "Workload and disputes left open.",
+   "check": "The 6th lord, Saturn and Mars",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 7,
+   "may_show": "Contracts, clients and clearly defined commitments.",
+   "take_care": "Unequal agreements.",
+   "check": "The 7th lord, Venus and the Navamsha",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 8,
+   "may_show": "Research, restoration, confidential work and shared resources.",
+   "take_care": "Complicated obligations; the same repair again and again.",
+   "check": "The 8th lord, Saturn and Mars",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 9,
+   "may_show": "Ethics, teaching, mentoring and long-term vision.",
+   "take_care": "Rigid principles; differences with mentors.",
+   "check": "The 9th lord, Jupiter and the Sun",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 10,
+   "may_show": "Authority, production, operations and delivering on time.",
+   "take_care": "High accountability and difficult changes of role.",
+   "check": "The 10th lord, the Sun and Saturn",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 11,
+   "may_show": "Returns on finished projects, negotiated gains and useful networks.",
+   "take_care": "Gains that come with obligations.",
+   "check": "The 11th lord, Venus and Jupiter",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Bharani",
+   "kind": "house",
+   "of": 12,
+   "may_show": "Closing matters, work behind the scenes and controlled spending.",
+   "take_care": "Unplanned expense; trouble letting go.",
+   "check": "The 12th lord, Saturn and Ketu",
+   "source": "Navgraha Astrology · Lecture 2, Bharani"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "about",
+   "of": "",
+   "may_show": "Controlled fire: separating what is useful from what is not, refining it, and feeding and protecting others.",
+   "take_care": "Harsh criticism, overcorrection, or rejecting something too soon.",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "pada",
+   "of": 1,
+   "may_show": "Purposeful action guided by belief or training: command, coaching and technical education.",
+   "take_care": "Conviction hardening into impatience or moral superiority.",
+   "check": "Jupiter, Mars and the Sun",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "pada",
+   "of": 2,
+   "may_show": "Method and durability: operations, machinery, food production, budgets and standards.",
+   "take_care": "Too much control; heavy work demands.",
+   "check": "Venus and Saturn",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "pada",
+   "of": 3,
+   "may_show": "Systems and teams: quality testing, process redesign, networks and community service.",
+   "take_care": "Impersonal standards that overlook people.",
+   "check": "Mercury and Saturn",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "pada",
+   "of": 4,
+   "may_show": "Compassionate care: feeding, counselling, charity and spiritual practice.",
+   "take_care": "Self-sacrifice without limits; uneven standards.",
+   "check": "Jupiter, the Moon and Venus",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Lagna",
+   "may_show": "Direct presence, protective instincts and practical judgment.",
+   "take_care": "Seeming severe under pressure.",
+   "check": "The Lagna lord, the Sun and the Navamsha",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Sun",
+   "may_show": "Disciplined leadership, authority over standards and recognition for decisive action.",
+   "take_care": "Rigidity; disputes with superiors.",
+   "check": "The Sun's dignity; the 9th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Moon",
+   "may_show": "Shared caregiving, food and provisions, and good judgment in the household.",
+   "take_care": "Emotional criticism; care divided among many.",
+   "check": "The 4th and 5th houses and the Moon's strength",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Mars",
+   "may_show": "Precise tools, work with fire or energy, technical protection and command.",
+   "take_care": "Haste and reactions out of proportion.",
+   "check": "Saturn and Mercury; the 6th, 8th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Mercury",
+   "may_show": "Editing, audit, exact speech, documentation and trouble-shooting.",
+   "take_care": "Being overcritical, or telling something too early.",
+   "check": "The 2nd, 3rd and 10th houses, and Jupiter",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Jupiter",
+   "may_show": "Mentoring, guardianship and the teaching of ethics and standards.",
+   "take_care": "Rigid moral judgments; taking on too much.",
+   "check": "The 5th and 9th houses, and the Moon",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Venus",
+   "may_show": "Food, beauty, selective design, craftsmanship and care through resources.",
+   "take_care": "Perfectionism in taste or relationships.",
+   "check": "The 2nd, 7th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Saturn",
+   "may_show": "Industrial systems, disciplined procedure, quality standards and lasting responsibility.",
+   "take_care": "Inflexible rules and heavy workloads.",
+   "check": "The house Saturn is in and those it rules",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Rahu",
+   "may_show": "Advanced or unusual technical skill, wide networks and new associations.",
+   "take_care": "Overreach, fixation or losing sight of oneself.",
+   "check": "The sign lord, the Sun and planets with Rahu",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "planet",
+   "of": "Ketu",
+   "may_show": "Precise pruning, repair, inner discipline and knowing what to discard.",
+   "take_care": "Withdrawing or cutting off abruptly.",
+   "check": "The sign lord and the house Ketu is in",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 1,
+   "may_show": "A direct manner and a selective approach.",
+   "take_care": "",
+   "check": "The Lagna lord and the Sun",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 2,
+   "may_show": "Provisions, precise speech and trade in food.",
+   "take_care": "",
+   "check": "The Moon, Mercury and Venus",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 3,
+   "may_show": "Tools, editing and operational skills.",
+   "take_care": "",
+   "check": "Mars and Mercury",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 4,
+   "may_show": "Shared caregiving, the family kitchen and upkeep of property.",
+   "take_care": "",
+   "check": "The Moon and the 4th lord",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 5,
+   "may_show": "Mentoring, structured training and care of children.",
+   "take_care": "",
+   "check": "Jupiter and the 5th lord",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 6,
+   "may_show": "Inspection, medical service and safety procedures.",
+   "take_care": "",
+   "check": "Mars, Saturn and Mercury",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 7,
+   "may_show": "Clear standards and negotiated responsibilities in partnership.",
+   "take_care": "",
+   "check": "Venus and the 7th lord",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 8,
+   "may_show": "Forensic or repair work, and care with sensitive information.",
+   "take_care": "",
+   "check": "The 8th lord",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 9,
+   "may_show": "Ethical judgment, ritual and mentorship.",
+   "take_care": "",
+   "check": "Jupiter and the Sun",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 10,
+   "may_show": "Industrial, technical, food, care or managerial work.",
+   "take_care": "",
+   "check": "The 10th lord",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 11,
+   "may_show": "Coordinating many contributors and running quality systems.",
+   "take_care": "",
+   "check": "The 11th lord",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Krittika",
+   "kind": "house",
+   "of": 12,
+   "may_show": "Hospitals, spiritual service, remedial work or work abroad.",
+   "take_care": "",
+   "check": "The 12th lord",
+   "source": "Navgraha Astrology · Lecture 3, Krittika"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "about",
+   "of": "",
+   "may_show": "What gets steady attention grows: patient cultivation of a home, a skill, a resource or a business.",
+   "take_care": "Overgrowth: possessiveness, favouritism, or using up what sustains one.",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "pada",
+   "of": 1,
+   "may_show": "Active cultivation: starting projects, building, clearing ground and competing for customers.",
+   "take_care": "Pushing growth faster than resources allow.",
+   "check": "Mars and its link with the Moon",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "pada",
+   "of": 2,
+   "may_show": "Lasting value: a brand, property, an art or savings built up over time.",
+   "take_care": "Fixed preferences that block change.",
+   "check": "Venus and the house of the lord placed here",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "pada",
+   "of": 3,
+   "may_show": "Growth through exchange: sales, logistics, media, teaching and many clients.",
+   "take_care": "Spreading too thin.",
+   "check": "Mercury and the houses it rules",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "pada",
+   "of": 4,
+   "may_show": "Nurtured growth: home services, food, children's development and recurring needs.",
+   "take_care": "Dependency, or attention unevenly shared.",
+   "check": "The Moon",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Lagna",
+   "may_show": "Building durable skills, relationships and comfortable surroundings.",
+   "take_care": "Fixed preferences; investing too much in comfort.",
+   "check": "Venus and the Moon",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Sun",
+   "may_show": "Building up an institution, setting standards and sponsoring talent.",
+   "take_care": "Favouritism, or insisting on credit.",
+   "check": "Venus, Saturn and the 10th and 11th houses",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Moon",
+   "may_show": "Emotional security, nurturing, and work serving homes, food or the public.",
+   "take_care": "Growing dependent on one source of comfort.",
+   "check": "The Moon's phase and the house it rules",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Mars",
+   "may_show": "Growth through machinery, land, building and practical initiative.",
+   "take_care": "Haste and overextension.",
+   "check": "Venus, and the 4th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Mercury",
+   "may_show": "Trade, distribution, stock, customer knowledge and earning from ideas.",
+   "take_care": "Too many lines at once; promising too much.",
+   "check": "The 2nd, 7th and 11th houses, and Saturn",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Jupiter",
+   "may_show": "Cultivating knowledge, students, institutions and family resources.",
+   "take_care": "Growth without limits straining the budget.",
+   "check": "Venus, the Moon and the 5th and 9th houses",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Venus",
+   "may_show": "Refined, desirable things and places: design, jewellery, hospitality, interiors.",
+   "take_care": "Comfort-seeking and spending on looks.",
+   "check": "The 7th house for relationships, the 10th for work",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Saturn",
+   "may_show": "Slow, solid growth: infrastructure, storage, land and long-term care.",
+   "take_care": "Delays, heavy obligations and rigid sharing of resources.",
+   "check": "Venus, the Moon and Saturn's Navamsha",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Rahu",
+   "may_show": "Stronger demand, brand visibility, and new technology or trade.",
+   "take_care": "Speculative growth and an appetite that is hard to satisfy.",
+   "check": "Venus and the Rahu-Ketu axis",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "planet",
+   "of": "Ketu",
+   "may_show": "A narrow specialist craft, quiet production and simplifying.",
+   "take_care": "Losing interest in something that still needs care.",
+   "check": "Venus, planets with Ketu, and Rahu opposite",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 1,
+   "may_show": "Cultivating skills, appearance, resources and stability.",
+   "take_care": "",
+   "check": "Venus, the Moon and the Navamsha",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 2,
+   "may_show": "Savings, voice, food, family enterprise and valuable goods.",
+   "take_care": "",
+   "check": "The 2nd lord, and real income and duties",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 3,
+   "may_show": "Skill development, marketing, transport and sales.",
+   "take_care": "",
+   "check": "The 3rd lord, Mercury and Mars",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 4,
+   "may_show": "Home, land, vehicles, food security and caregiving.",
+   "take_care": "",
+   "check": "The 4th lord, the Moon and Mars",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 5,
+   "may_show": "Children, education, creative production and growing ideas.",
+   "take_care": "",
+   "check": "The 5th lord and Jupiter",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 6,
+   "may_show": "Service, maintenance, nutrition and steady routine work.",
+   "take_care": "",
+   "check": "The 6th lord, Saturn and Mercury",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 7,
+   "may_show": "Client relationships, trade in products and shared values.",
+   "take_care": "",
+   "check": "The 7th lord and the Navamsha",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 8,
+   "may_show": "Joint assets, renewal, research and care of what is handed down.",
+   "take_care": "",
+   "check": "The 8th lord, Saturn and Jupiter",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 9,
+   "may_show": "Mentorship, educational institutions and long-distance trade.",
+   "take_care": "",
+   "check": "The 9th lord and Jupiter",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 10,
+   "may_show": "A profession in production, value, resource management or care.",
+   "take_care": "",
+   "check": "The 10th lord and actual skills",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 11,
+   "may_show": "Growing an audience, networks, sales and repeated gains.",
+   "take_care": "",
+   "check": "The 11th lord, Mercury and Saturn",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Rohini",
+   "kind": "house",
+   "of": 12,
+   "may_show": "Spending, retreat, protected places, storage or resources abroad.",
+   "take_care": "",
+   "check": "The 12th lord, the Moon and Saturn",
+   "source": "Navgraha Astrology · Lecture 4, Rohini"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "about",
+   "of": "",
+   "may_show": "A search that ends in satisfaction: noticing signs, comparing, and finding what really answers the need.",
+   "take_care": "Endless comparing, restlessness, or changing the goal each time.",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "pada",
+   "of": 1,
+   "may_show": "Choosing and presenting quality: premium products, brands and leading a team's search.",
+   "take_care": "Wanting recognition more than the right fit.",
+   "check": "The Sun, Venus and the 2nd, 5th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "pada",
+   "of": 2,
+   "may_show": "Technical refinement: testing, classification, measurement and fine craft.",
+   "take_care": "Checking again and again.",
+   "check": "Mercury",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "pada",
+   "of": 3,
+   "may_show": "Exchange and agreement: contacts, pricing, sales, negotiation and design research.",
+   "take_care": "Letting the search depend on others' approval.",
+   "check": "Venus",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "pada",
+   "of": 4,
+   "may_show": "Deep inquiry: technical research, risk analysis and confidential problem-solving.",
+   "take_care": "Fixation, secrecy or a combative approach.",
+   "check": "Mars, and the 6th, 8th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Lagna",
+   "may_show": "An investigative approach: observe, compare, locate, then act.",
+   "take_care": "Changing aims; unease with uncertainty.",
+   "check": "The Lagna lord, Mars and the Moon",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Sun",
+   "may_show": "Leading the search for a reliable solution, with a network of experts.",
+   "take_care": "Clinging to a favourite answer, or wanting credit for it.",
+   "check": "Mars, the sign lord and the 9th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Moon",
+   "may_show": "Sensitive understanding of what people need, and restorative routines.",
+   "take_care": "Shifting interests; needing constant reassurance.",
+   "check": "The Moon's phase, the sign lord and the 4th house",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Mars",
+   "may_show": "Energetic investigation, sourcing and finding the way.",
+   "take_care": "Impatience, and chasing past the useful point.",
+   "check": "Mercury, Saturn and the houses Mars rules",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Mercury",
+   "may_show": "Collecting data, interviewing, sourcing, analysis and technical communication.",
+   "take_care": "Too many options; messages passed on unchecked.",
+   "check": "Jupiter, Saturn and Mars",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Jupiter",
+   "may_show": "Research, teaching, expert guidance and advanced study.",
+   "take_care": "Overconfidence in a theory that is not yet tested.",
+   "check": "The 5th, 9th and 10th houses, Mars and Mercury",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Venus",
+   "may_show": "A search for fine materials, flavours, designs or the right partner.",
+   "take_care": "Over-comparing and unrealistic preferences.",
+   "check": "The 2nd and 7th houses, and the Moon",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Saturn",
+   "may_show": "Systematic observation, repeated tests, logistics and patience.",
+   "take_care": "Slow decisions; fear of missing a detail.",
+   "check": "The 6th, 10th and 11th houses, and the sign lord",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Rahu",
+   "may_show": "New technology, sourcing abroad, unexplored markets and unusual networks.",
+   "take_care": "Chasing novelty and following misleading leads.",
+   "check": "The sign lord, Mars, Mercury and Jupiter",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "planet",
+   "of": "Ketu",
+   "may_show": "Narrow expertise and drawing out the essential from what is complex.",
+   "take_care": "Dropping a search abruptly; overlooking practical needs.",
+   "check": "Mars, Jupiter and the 8th and 12th houses",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 1,
+   "may_show": "An exploring outlook and goals that evolve.",
+   "take_care": "",
+   "check": "The Lagna lord",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 2,
+   "may_show": "Comparing prices, sourcing, ingredients and collecting.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 3,
+   "may_show": "Interviews, fieldwork, navigation, tools and writing.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 4,
+   "may_show": "Looking for the right home, place of study or emotional security.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 5,
+   "may_show": "Inquiry, prototypes and learning through research.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 6,
+   "may_show": "Testing, trouble-shooting and solving practical problems.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 7,
+   "may_show": "Comparing offers, seeking collaborators and negotiating.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 8,
+   "may_show": "Investigation, weighing risk and confidential information.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 9,
+   "may_show": "Seeking teachers, specialist study and travel for knowledge.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 10,
+   "may_show": "Research, sourcing, technical processes, communication or restorative service.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 11,
+   "may_show": "Finding suppliers, contacts and information.",
+   "take_care": "Goals that keep changing.",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Mrigashira",
+   "kind": "house",
+   "of": 12,
+   "may_show": "Remote sourcing, research abroad, rest and the cost of a search.",
+   "take_care": "",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 5, Mrigashira"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "about",
+   "of": "",
+   "may_show": "Determined effort at an unstable point: finding the real fault, facing it and building a workable new order.",
+   "take_care": "Reacting out of proportion, dwelling on troubles, or breaking without rebuilding.",
+   "check": "",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "pada",
+   "of": 1,
+   "may_show": "A search for meaning and wider knowledge: research, teaching, law or the environment.",
+   "take_care": "Conviction running ahead of the evidence.",
+   "check": "Jupiter and Mercury; the 5th and 9th houses",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "pada",
+   "of": 2,
+   "may_show": "Method and endurance: engineering, maintenance, audit and long repair work.",
+   "take_care": "Frustration with limits; effort without visible progress.",
+   "check": "Saturn",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "pada",
+   "of": 3,
+   "may_show": "Systems and groups: digital platforms, large organisations and shared research.",
+   "take_care": "Feeling apart from the group; leaning too much on technical fixes.",
+   "check": "Mercury and Saturn; the 3rd and 11th houses",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "pada",
+   "of": 4,
+   "may_show": "Compassion and imagination: healing support, reflective writing and work behind the scenes.",
+   "take_care": "Mixing up intuition and fact.",
+   "check": "Jupiter and Mercury",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Lagna",
+   "may_show": "A problem-solving outlook, adaptability and a wish for accurate explanations.",
+   "take_care": "Identifying with crises; impatience with uncertainty.",
+   "check": "Mercury and the Moon",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Sun",
+   "may_show": "Leadership in reform, incident management, oversight or public communication.",
+   "take_care": "Conflict with authority; defensive pride.",
+   "check": "The 9th and 10th houses, and Saturn",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Moon",
+   "may_show": "Putting feelings into words, supporting others and adapting to changes at home.",
+   "take_care": "Dwelling on worries; needs left unspoken.",
+   "check": "The Moon's phase and strength, and the 4th lord",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Mars",
+   "may_show": "Engineering, emergency logistics and targeted repair.",
+   "take_care": "Impatience, needless confrontation and shortcuts.",
+   "check": "Saturn, Mercury and the 3rd, 6th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Mercury",
+   "may_show": "Diagnosis, reporting, software, research and technical trade.",
+   "take_care": "Rumour, overanalysis and decisions that keep changing.",
+   "check": "Planets with Mercury, combustion and the Navamsha",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Jupiter",
+   "may_show": "Technical education, research ethics, arbitration and restorative institutions.",
+   "take_care": "Conclusions overstated beyond the facts.",
+   "check": "The 5th, 9th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Venus",
+   "may_show": "Negotiation, restoring harmony and creative treatment of difficult themes.",
+   "take_care": "Unsettled preferences and friction in relationships.",
+   "check": "The 7th lord, and the 2nd, 4th, 7th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Saturn",
+   "may_show": "Maintenance, compliance, infrastructure and disciplined research.",
+   "take_care": "Long strain, rigidity and a gloomy view.",
+   "check": "Mercury, and the 6th, 8th and 10th houses",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Rahu",
+   "may_show": "Advanced technology, networks across borders and inventive problem-solving.",
+   "take_care": "Obsession, exaggerated claims and growing dissatisfaction.",
+   "check": "Mercury and planets with Rahu",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "planet",
+   "of": "Ketu",
+   "may_show": "Fine fault-finding, focused research, and contemplative or restorative work.",
+   "take_care": "Withdrawing abruptly or ignoring the context.",
+   "check": "Mercury and Rahu opposite",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 1,
+   "may_show": "Adaptability, a technical turn of mind and a changing way of presenting oneself.",
+   "take_care": "",
+   "check": "The Lagna lord, the Sun and the Moon",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 2,
+   "may_show": "Direct speech, technical earnings and rethinking family finances.",
+   "take_care": "",
+   "check": "The 2nd lord, Jupiter and Mercury",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 3,
+   "may_show": "Reporting, writing, networks and persistent building of skills.",
+   "take_care": "",
+   "check": "The 3rd lord, Mars and Mercury",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 4,
+   "may_show": "Repairs, reorganising or moving home, and open family talk.",
+   "take_care": "",
+   "check": "The 4th lord, the Moon and Mars",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 5,
+   "may_show": "Learning by experiment, research and inventive expression.",
+   "take_care": "",
+   "check": "The 5th lord, Jupiter and Mercury",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 6,
+   "may_show": "Trouble-shooting, compliance, emergency or medical service.",
+   "take_care": "",
+   "check": "The 6th lord, Mars and Saturn",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 7,
+   "may_show": "Technical clients, hard negotiations and expectations reset together.",
+   "take_care": "",
+   "check": "The 7th lord, Venus and Jupiter",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 8,
+   "may_show": "Forensic work, insurance claims, investigation and research.",
+   "take_care": "",
+   "check": "The 8th lord, Saturn and Mercury",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 9,
+   "may_show": "Critical inquiry, ethics, scientific study and reform.",
+   "take_care": "",
+   "check": "The 9th lord, Jupiter and the Sun",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 10,
+   "may_show": "Engineering, diagnostics, communication, operations or reform.",
+   "take_care": "",
+   "check": "The 10th lord, the Sun, Saturn and Mercury",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 11,
+   "may_show": "Digital communities, technical teams and revised goals.",
+   "take_care": "",
+   "check": "The 11th lord, Mercury and Rahu",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  },
+  {
+   "nakshatra": "Ardra",
+   "kind": "house",
+   "of": 12,
+   "may_show": "Research behind the scenes, international systems and restorative retreat.",
+   "take_care": "",
+   "check": "The 12th lord, Saturn and Jupiter",
+   "source": "Navgraha Astrology · Lecture 6, Ardra"
+  }
+ ],
  "reference": {
   "BHAVA_INFO": {
    "1": {

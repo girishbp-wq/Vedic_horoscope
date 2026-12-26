@@ -74,9 +74,11 @@ SHEETS = {
     PREFIX + "ChartReadings": ["Kind", "Planet", "With", "House", "Condition", "Text", "Status", "Source"],
     PREFIX + "DegreeStages": ["From", "To", "Stage", "Applies", "AfterAge", "Text", "Source"],
     PREFIX + "Yogas": ["Key", "Name", "Group", "Definition", "Results", "Source"],
+    PREFIX + "NakshatraThemes": ["No", "Nakshatra", "Theme", "Source"],
+    PREFIX + "NakshatraReadings": ["Nakshatra", "Kind", "Of", "MayShow", "TakeCare", "Check", "Source"],
 }
 LONG_COLUMNS = ("Nature", "Rule", "Text", "Points", "Extra", "Conjunction", "Aspect", "Source", "OtherNames", "IfWeak",
-                "IfStrong", "Relation", "Definition", "Results")
+                "IfStrong", "Relation", "Definition", "Results", "Theme", "MayShow", "TakeCare", "Check")
 
 README_LINES = [
     "Session 23 rules — editable source of truth (sheets whose names start with S23_)",
@@ -84,7 +86,7 @@ README_LINES = [
     "Status column: taught = the teacher's own content (slides / recording);  curated = drafted by blending her karakatwas, not yet taught;  blend = generated from templates;  standard = a standard rule the teacher has not stated yet.",
     "Houses are comma lists (1, 4, 7, 10). Points: one paragraph per blank-line-separated block; Extra: one line each.",
     "Keep the S23_ClassRules rows grouped in the order of the ten classes (Kendra … Trishadaya): the Excel calculator joins their texts in sheet order.",
-    "S23_Chart, S23_Classes_Calc, S23_Roles_Calc, S23_Dasha_Calc, S23_DashaTree_Calc, S23_Predict_Calc, S23_LifeArea_Calc, S23_Bhava_Calc, S23_Yoga_Calc, S23_Varga_Calc and S23_Ref_Calc are the live calculator (formulas) — set the signs on S23_Chart; pick an area of life in B2 of S23_LifeArea_Calc, or a house in B2 of S23_Bhava_Calc; S23_Yoga_Calc lists her yogas of 2024 (S23_Yogas) that the chart has; S23_DashaTree_Calc lists every daśā period down to Sookshma — open and close the levels with Excel's outline buttons 1 2 3 4 or + / −; S23_Dasha_Calc marks the troublesome daśās — the lords of the 3rd, 5th and 7th stars from the birth star; S23_Varga_Calc shows Parāśara's sixteen divisional charts (D1 … D60) — enter the Lagna's degree in C3 of S23_Chart and pick a chart in B2 to list its houses.",
+    "S23_Chart, S23_Classes_Calc, S23_Roles_Calc, S23_Dasha_Calc, S23_DashaTree_Calc, S23_Predict_Calc, S23_LifeArea_Calc, S23_Bhava_Calc, S23_Yoga_Calc, S23_Varga_Calc, S23_Nakshatra_Calc and S23_Ref_Calc are the live calculator (formulas) — set the signs on S23_Chart; pick an area of life in B2 of S23_LifeArea_Calc, or a house in B2 of S23_Bhava_Calc; S23_Yoga_Calc lists her yogas of 2024 (S23_Yogas) that the chart has; S23_DashaTree_Calc lists every daśā period down to Sookshma — open and close the levels with Excel's outline buttons 1 2 3 4 or + / −; S23_Dasha_Calc marks the troublesome daśās — the lords of the 3rd, 5th and 7th stars from the birth star; S23_Varga_Calc shows Parāśara's sixteen divisional charts (D1 … D60) — enter the Lagna's degree in C3 of S23_Chart and pick a chart in B2 to list its houses.",
     "When a later session teaches a graha, replace its 'curated' rows and set Status to taught.",
     "Sessions 23 (2024 deck) to 27: S23_BhavaNature (benefic/malefic in each house), S23_AspectMeaning, S23_LifeAreas "
     "(Ready Reckoner), S23_Conditions (sentences that hold only for some charts; Key is one of a fixed list) and S23_Remedies. "
@@ -104,6 +106,10 @@ README_LINES = [
     "Yogas (her 2024 decks, S29 and S30): S23_Yogas holds each yoga's Name, Group, Definition and Results; Key is the "
     "yoga the engines look for (one row each, keep the Key as it is) or 'about' for her lines on yogas in general "
     "(Results only). S23_Yoga_Calc shows which yogas the chart on S23_Chart has.",
+    "Planets in nakshatras (Navgraha Astrology, not from her classes): S23_NakshatraThemes holds one line for each of the "
+    "27 nakshatras; S23_NakshatraReadings the full readings (Ashwini to Ardra so far) — Kind is about / pada / planet / "
+    "house, Of the pada 1-4, the graha or Lagna, or the house 1-12 (blank for about). S23_Nakshatra_Calc reads them for "
+    "the chart on S23_Chart. To add a nakshatra, add its rows; keep the spelling of S23_NakshatraThemes.",
 ]
 
 
@@ -149,6 +155,9 @@ def rules_to_rows(rules):
         PREFIX + "Yogas": [[br.YOGA_ABOUT_KEY, "", "", "", r["text"], r["source"]] for r in rules.get("yoga_about", [])]
                           + [[r["key"], r["name"], r["group"], r["definition"], r["results"], r["source"]]
                              for r in rules.get("yogas", [])],
+        PREFIX + "NakshatraThemes": [[r["no"], r["nakshatra"], r["theme"], r["source"]] for r in rules.get("nakshatra_themes", [])],
+        PREFIX + "NakshatraReadings": [[r["nakshatra"], r["kind"], r["of"], r["may_show"], r["take_care"], r["check"], r["source"]]
+                                       for r in rules.get("nakshatra_readings", [])],
     }
 
 
@@ -215,6 +224,12 @@ NTH_LORDS = [f"{n}{'st' if n == 1 else 'nd' if n == 2 else 'rd' if n == 3 else '
 READING_SPECS = PLANETS + ["benefic", "malefic"] + NTH_LORDS
 READING_CONDITIONS = ["", "exalted", "debilitated"]
 CLASS_RULE_WHENS = ["", "not weak"]
+# S23_NakshatraReadings: what "Of" may hold for each Kind
+NAKSHATRA_NAMES = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha",
+                   "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha",
+                   "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha",
+                   "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"]
+NAKSHATRA_KINDS = {"about": [""], "pada": [1, 2, 3, 4], "planet": ["Lagna"] + PLANETS, "house": list(range(1, 13))}
 DEGREE_ZERO_STAGE = "At 0 degree"        # the 0°00' row sits inside the infant band
 META = {"source": "Sessions 23 (2024 and 2026 decks) to 29 slides + recording", "version": 3,
         "statuses": ["taught", "curated", "blend", "standard"]}
@@ -508,6 +523,21 @@ def read_workbook(path_or_wb):
                                  "definition": rd.text(sh, i, "Definition", r[3]),
                                  "results": rd.text(sh, i, "Results", r[4]), "source": _s(r[5])})
     _expect(rd, PREFIX + "Yogas", [x["key"] for x in out["yogas"]], br.YOGA_KEYS, lambda k: f"the yoga {k}")
+    out["nakshatra_themes"], out["nakshatra_readings"] = [], []
+    for sh, i, r in rd.rows("NakshatraThemes"):
+        out["nakshatra_themes"].append({"no": rd.num(sh, i, "No", r[0], 1, 27),
+                                        "nakshatra": rd.pick(sh, i, "Nakshatra", r[1], NAKSHATRA_NAMES),
+                                        "theme": rd.text(sh, i, "Theme", r[2]), "source": _s(r[3])})
+    _expect(rd, PREFIX + "NakshatraThemes", [x["nakshatra"] for x in out["nakshatra_themes"]], NAKSHATRA_NAMES,
+            lambda k: f"the nakshatra {k}")
+    for sh, i, r in rd.rows("NakshatraReadings"):
+        kind = rd.pick(sh, i, "Kind", _s(r[1]), list(NAKSHATRA_KINDS))
+        of = int(r[2]) if _s(r[2]).replace(".0", "").isdigit() else _s(r[2])
+        if kind in NAKSHATRA_KINDS and of not in NAKSHATRA_KINDS[kind]:
+            rd.bad(sh, i, f"Of {of!r} does not fit Kind {kind} ({', '.join(str(x) or '(blank)' for x in NAKSHATRA_KINDS[kind])})")
+        out["nakshatra_readings"].append({"nakshatra": rd.pick(sh, i, "Nakshatra", r[0], NAKSHATRA_NAMES), "kind": kind, "of": of,
+                                          "may_show": rd.text(sh, i, "MayShow", r[3]), "take_care": _s(r[4]), "check": _s(r[5]),
+                                          "source": _s(r[6])})
     swaps = [frozenset((x["lord_of"], x["sits_in"])) for x in out["bhava_lord_in"] if x["exchange"]]
     for k in sorted({k for k in swaps if swaps.count(k) > 1}, key=sorted):
         a, b = sorted(k)
@@ -516,7 +546,8 @@ def read_workbook(path_or_wb):
                                ("graha_rashi", "GrahaRashi", ("planet", "rashi")),
                                ("conditions", "Conditions", ("key", "planet", "house")),
                                ("aspect_meaning", "AspectMeaning", ("planet", "aspect", "from_house")),
-                               ("chart_readings", "ChartReadings", ("kind", "planet", "with", "house", "condition"))):
+                               ("chart_readings", "ChartReadings", ("kind", "planet", "with", "house", "condition")),
+                               ("nakshatra_readings", "NakshatraReadings", ("nakshatra", "kind", "of"))):
         seen = [tuple(x[f] for f in fields) for x in out[key]]
         for k in sorted({k for k in seen if seen.count(k) > 1}, key=str):
             rd.bad(PREFIX + sheet, None, f"{seen.count(k)} rows for {' / '.join('any' if v is None else str(v) for v in k)} (keep one)")

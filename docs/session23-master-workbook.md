@@ -583,6 +583,25 @@ Only the page has this view: on the workbook, `S23_Bhava_Calc` with the house in
 Like the other calculator sheets it shows the first 4 of her sentences ("(more on the page)" after them), the dignity
 without its small note and no source references; the page shows everything.
 
+## Planets in nakshatras — Navgraha Astrology (26 Dec 2026)
+The page has a new section, **Planets in Nakṣatras**, after Janma Nakṣatra: the Lagna and each graha with its nakshatra,
+pada, Navamsha (and whether it is vargottama), the nakshatra's theme, and the lords to weigh with the house each is in.
+For Ashwini, Bharani, Krittika, Rohini, Mrigashira and Ardra it adds what the nakshatra, the pada, the planet and the
+house may show, with what to take care of and what to check. It comes from the Navgraha Astrology lectures, in our own
+words, and is kept apart from the class teachings.
+
+**To get it into your workbook:** pull `main`, close the workbook, run `py make_session23_xlsx.py --install`, open the
+workbook in Excel, save it once and close it. Do this before the next `publish`: until the two new sheets are there,
+publish stops and says they are missing. Your edits and the chart on `S23_Chart` stay.
+
+- `S23_NakshatraThemes` — the one-line theme of each of the 27 nakshatras.
+- `S23_NakshatraReadings` — the full readings. `Kind` is `about`, `pada`, `planet` or `house`; `Of` is the pada (1–4), the
+  graha or `Lagna`, or the house (1–12), and is blank for `about`. `TakeCare` and `Check` may be blank.
+- `S23_Nakshatra_Calc` — the readings for the chart on `S23_Chart`, one row for the Lagna and each graha.
+
+**To add a later nakshatra** add its 27 rows (1 about, 4 pada, 10 planet, 12 house) to `S23_NakshatraReadings` and
+publish. The page, Python and Excel all pick them up; no code changes.
+
 ## The sheets
 | Sheet | What it is |
 |---|---|
@@ -600,6 +619,7 @@ without its small note and no source references; the page shows everything.
 | `S23_ChartReadings` | Session 28: her Chart 3 sentences. `Kind` is `in` (Planet in House, With in the same sign), `aspects` (Planet aspects House, With too), `aspects lord` (Planet aspects the lord of House) or `aspects planet` (Planet aspects the planet in With; House blank). Planet / With: a planet, `benefic`, `malefic` or `Nth lord` (`8th lord`); `Condition` blank, `exalted` or `debilitated` |
 | `S23_Yogas` | her yogas of 2024 (S29, S30) and of her class of 17 Dec 2026 (Viparīta Rāja, Yoga Kāraka): `Key` (keep it as it is; `about` = her lines on yogas in general), Name, Group, Definition, Results, Source |
 | `S23_DegreeStages` | Session 28: the degree bands (From up to, not including, To), her sentence for each, `Applies` = `any` or `malefic` (Mars, Saturn, Rāhu, Ketu), `AfterAge` = the age from which the planet gives its results |
+| `S23_NakshatraThemes`, `S23_NakshatraReadings` | Navgraha Astrology: the theme of each nakshatra, and the full readings of the first six (read by `S23_Nakshatra_Calc`) |
 | `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender, Retrograde and Born by day on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa, and the troublesome 3rd, 5th and 7th stars with the periods of their lords; `S23_DashaTree_Calc` every period down to Sookshma, opened and closed with Excel's outline buttons; `S23_Yoga_Calc` her yogas of 2024 in the chart; `S23_Varga_Calc` the sixteen divisional charts (Lagna's degree in C3 of `S23_Chart`; the chart to list by house in B2); `S23_Chart` columns I–M each point's nakṣatra, pada, star lord, KP sub lord and D9 |
 
 ## Python
@@ -609,12 +629,13 @@ Sessions 24-27 `context`, `chart_conditions`, `aspect_meaning`, `life_area` and 
 `strength_detail`, `chart_readings`, `degree_stage`, `sub_periods`, `dasha_chain`, `dasha_tree` (every period to a level), `tara_lords` and `tara_periods` (the troublesome daśās), and for the bhāva-by-bhāva
 view `planet_facts` and `bhava_reading`, and for the class of 22 Oct 2026 `planet_remedies` (her Mars remedies), and for her 2024 decks `yogas`.
 `varga.py` gives Parāśara's sixteen divisional charts: `varga_sign`, `varga_chart` and `all_vargas`; `nakshatra.py` the
-nakṣatra, pada, star lord and KP sub lord of a longitude.
+nakṣatra, pada, star lord and KP sub lord of a longitude; `nakshatra_readings.placement_readings` the Navgraha Astrology
+readings of the Lagna and the grahas.
 
 ## A standalone copy
 `python make_session23_xlsx.py --export Session23_Rules.xlsx` writes a separate workbook with the same sheets
 (handy for sharing); the master stays the source of truth.
 
 ## Checks
-`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl test_nakshatra test_nakshatra_cross_impl test_patch_master_workbook`
+`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl test_nakshatra test_nakshatra_cross_impl test_nakshatra_readings test_patch_master_workbook`
 — compares Python, the page and the Excel formulas on random charts and on the teacher's own example charts.

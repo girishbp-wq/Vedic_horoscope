@@ -27,6 +27,7 @@ import session30_class_texts as t30c
 import session31_class_texts as t31c
 import session21_tip_texts as t21tip
 import early_tips_texts as early
+import navgraha_nakshatra_texts as nav
 import session28_29_teacher_texts as t28
 import yogas_2024_texts as y24
 
@@ -345,10 +346,25 @@ def apply_early_tips(rules):
     return rules
 
 
+def apply_navgraha(rules):
+    """A copy of `rules` (as apply_early_tips() returns them) with the planets in the nakshatras of the Navgraha Astrology
+    course (request of 26 Dec 2026) as two new tables before `reference`: a theme for each of the 27 nakshatras, and the
+    full readings of the first six. Not from her classes; none of her rows change."""
+    new = {"nakshatra_themes": [dict(no=n, nakshatra=k, theme=x, source=s) for n, k, x, s in nav.THEMES],
+           "nakshatra_readings": [dict(nakshatra=n, kind=k, of=o, may_show=m, take_care=c, check=q, source=s)
+                                  for n, k, o, m, c, q, s in nav.READINGS]}
+    out = {}
+    for k, v in copy.deepcopy(rules).items():
+        if k == "reference":
+            out.update(new)
+        out[k] = v
+    return {**out, **new}
+
+
 def apply_all(previous):
     """Every release step on `previous`, in order: what session23_rules.json holds (bar the reference tables)."""
-    return apply_early_tips(apply_s21_tip(apply_ruling_19_dec(apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
-        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous))))))))))))))
+    return apply_navgraha(apply_early_tips(apply_s21_tip(apply_ruling_19_dec(apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
+        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous)))))))))))))))
 
 
 def main():
