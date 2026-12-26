@@ -163,8 +163,24 @@ const ctx = vm.createContext({Math});
 ctx.ord = n => n + ({1: 'st', 2: 'nd', 3: 'rd'}[n] || 'th');
 vm.runInContext(src, ctx);
 ctx.__job = JSON.parse(fs.readFileSync(0, 'utf8'));
-console.log(vm.runInContext('JSON.stringify(__job.map(c => navgrahaReadings(c.sid, c.lagna)))', ctx));
+if (process.argv[2] === 'html') {
+  const el = {innerHTML: ''};
+  ctx.document = {getElementById: id => id === 'navgrahaBody' ? el : null};
+  ctx._esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  ctx.s23Src = t => t ? `[${t}]` : '';
+  ctx.GLYPH9 = new Proxy({}, {get: () => '*'});
+  console.log(JSON.stringify(ctx.__job.map(c => { ctx.__c = c; vm.runInContext('renderNavgrahaSection(__c.sid, __c.lagna)', ctx); return el.innerHTML; })));
+} else console.log(vm.runInContext('JSON.stringify(__job.map(c => navgrahaReadings(c.sid, c.lagna)))', ctx));
 """
+
+
+def run_node(job, *args):
+    p = subprocess.run([NODE, "-e", NODE_HARNESS, str(INDEX), *args], input=json.dumps(job), capture_output=True, text=True,
+                       encoding="utf-8", timeout=120)
+    assert p.returncode == 0, p.stderr[-800:]
+    out = json.loads(p.stdout)
+    assert "error" not in out, out
+    return out
 
 
 @unittest.skipUnless(NODE, "node not installed")
@@ -175,14 +191,28 @@ class PageEngine(unittest.TestCase):
         job = [{"sid": {p: lon(c, p) for p in GRAHAS}, "lagna": c["lagna"] * 30 + c["lagna_deg"]} for c in cs]
         job += [dict(j, lagna=None) for j in job[:20]]
         want = [readings(c) for c in cs] + [nr.placement_readings(RULES, None, None, c["signs"], c["degs"]) for c in cs[:20]]
-        p = subprocess.run([NODE, "-e", NODE_HARNESS, str(INDEX)], input=json.dumps(job), capture_output=True, text=True,
-                           encoding="utf-8", timeout=120)
-        self.assertEqual(p.returncode, 0, p.stderr[-800:])
-        got = json.loads(p.stdout)
-        self.assertNotIn("error", got)
+        got = run_node(job)
         self.assertEqual(len(got), len(want))
         for i, (g, w) in enumerate(zip(got, want)):
             self.assertEqual(g, w, i)
+
+    def test_what_the_section_shows(self):
+        lons = dict(zip(GRAHAS, [2, 44, 25, 200, 100, 54, 300, 70, 350]))              # the Sun in Ashwini, Ketu in Revati
+        full, no_lagna = run_node([{"sid": lons, "lagna": 135}, {"sid": lons, "lagna": None}], "html")
+        card = lambda h, p: h.split(f'data-point="{p}"')[1].split('<div class="nav-card"')[0]
+        self.assertEqual((full.count('class="nav-card"'), no_lagna.count('class="nav-card"')), (10, 9))
+        for h in (full, no_lagna):
+            self.assertNotRegex(h, r"undefined|null|NaN")
+            self.assertIn("not predictions", h)
+            self.assertIn("Navgraha Astrology course", h)
+        sun, ketu = card(full, "Sun"), card(full, "Ketu")
+        for x in ("Ashwini pada 1", "9th house", "vargottama", "Leadership in care or service", "[Navgraha Astrology · Lecture 1, Ashwini]"):
+            self.assertIn(x, sun)
+        here = sun.split("Sun here:")[1].split("</li>")[0]
+        self.assertNotRegex(here, "Take care|Check")                                    # the lecture gives none for the Sun
+        self.assertIn("Safe completion", ketu)
+        self.assertNotIn("<li>", ketu)                                                  # theme only: no empty headings
+        self.assertNotIn("house", card(no_lagna, "Sun").split("Lords to weigh")[1])
 
     def test_the_section_and_its_block_are_there_once(self):
         page = INDEX.read_text(encoding="utf-8")
