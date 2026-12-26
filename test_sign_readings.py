@@ -164,6 +164,7 @@ class PageEngine(unittest.TestCase):
             await setBirth('1990-01-01', '10:30');
             await pickCity('Mumbai');
             await generate();
+            await page.click('#reportNav button:has-text("Summary")');
             return await page.evaluate(() => {
               const sec = id => document.getElementById(id).closest('details'), signs = sec('navSignsBody');
               return {tab: document.querySelector('#reportNav button.active').textContent, shown: signs.offsetParent !== null,

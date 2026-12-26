@@ -1200,6 +1200,34 @@ body { overflow-x: hidden; overflow-x: clip; }   /* clip, not hidden: the body m
     color:var(--maroon); margin:18px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
 }
 @media (max-width:680px){ #reportNav{ top:0; padding:6px; } #reportNav button{ padding:8px 12px; font-size:10.5px; } #btn-generate{ margin-left:0; width:100%; } }
+/* ===== Your Reading (2026-12) ===== */
+#rr-body{ max-width:860px; margin:0 auto; }
+#rr-body h3{ font-family:'Cinzel',serif; font-size:19px; color:var(--maroon); margin:0 0 6px; letter-spacing:.02em; }
+#rr-body h3:focus{ outline:none; }
+#rr-body h4{ font-size:17px; font-weight:700; color:var(--ink); margin:14px 0 2px; }
+#rr-body h5{ font-size:15px; font-weight:700; color:var(--maroon); margin:16px 0 4px; }
+#rr-body p{ margin:4px 0 10px; }
+#rr-body ul{ margin:4px 0 10px; padding-left:20px; }
+.rr-block{ padding:22px 0; border-top:1px solid var(--line); scroll-margin-top:12px; }
+.rr-toc{ display:flex; flex-wrap:wrap; gap:2px 16px; padding:10px 0 16px; font-size:15px; }
+.rr-toc a{ color:var(--maroon-2); text-underline-offset:3px; padding:3px 0; }
+.rr-tools, .rr-more{ display:flex; flex-wrap:wrap; gap:8px; }
+#rr-body button{ font:inherit; font-size:15px; font-weight:600; color:var(--maroon); background:transparent; border:1px solid var(--line); border-radius:8px; padding:7px 14px; min-height:40px; cursor:pointer; }
+#rr-body button:hover{ border-color:var(--saffron); }
+#rr-body button:focus-visible, .rr-toc a:focus-visible{ outline:3px solid var(--saffron); outline-offset:2px; }
+.rr-level{ font-size:14px; font-style:italic; color:#6d5f3c; }
+.rr-note{ font-size:15px; color:#5f5233; }
+.rr-when{ font-weight:500; font-size:15px; color:#6d5f3c; white-space:nowrap; }
+.rr-dl{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:6px 24px; margin:6px 0; }
+.rr-dl dt{ font-size:14px; color:#6d5f3c; } .rr-dl dd{ margin:0; font-weight:600; }
+.rr-two, .rr-themes{ display:grid; grid-template-columns:1fr 1fr; gap:0 32px; }
+.rr-evidence{ margin-top:12px; padding:2px 0 4px 16px; border-left:3px solid var(--gold); font-size:16px; }
+.rr-evidence[hidden]{ display:none; }
+.rr-why{ list-style:none; padding-left:0 !important; } .rr-why li{ margin-bottom:8px; } .rr-why q{ font-style:italic; } .rr-why span{ display:block; color:#5f5233; }
+.rr-next{ list-style:none; padding-left:0 !important; } .rr-next li{ margin-bottom:10px; }
+.rr-yoga{ margin-bottom:18px; }
+@media (max-width:680px){ .rr-two, .rr-themes{ grid-template-columns:1fr; } #rr-body h3{ font-size:17px; } .rr-tools button{ flex:1 1 100%; } .rr-when{ white-space:normal; } }
+@media print{ .rr-tools, .rr-toc, .rr-toggle, .rr-more{ display:none !important; } .rr-block{ break-inside:auto; } #rr-body h3, #rr-body h4{ break-after:avoid; } }
 </style>
 </head>
 <body>
@@ -1368,6 +1396,15 @@ body { overflow-x: hidden; overflow-x: clip; }   /* clip, not hidden: the body m
       </div>
 
       <div class="summary-strip" id="summary-strip"></div>
+
+      <details class="section" open>
+        <summary>
+          <span class="section-num">✦</span>
+          <span class="section-title">Your Reading</span>
+          <span class="section-sub">This chart in plain language · the astrology behind each statement is one click away</span>
+        </summary>
+        <div class="section-body" id="rr-body"></div>
+      </details>
 
       <details class="section" open>
         <summary>
@@ -6443,6 +6480,11 @@ function generate() {
 
   currentChart = { chart, lagnaRashi, moonRashi, name, dob, tob, placeName, lagnaLon, JD };
   renderPredictive();
+  renderReadable({ sid: chart.sidereal, lagnaLon, JD, dob, tob, ay: ayanType, retro: retroSet, day_birth: s23DayBirth(lat, lon, tz, y, m, d, localHours) }, [
+    ["Name", name || "(not given)"], ["Born", fmtDate(dob, tob, placeName)],
+    ["Coordinates", `${fmtCoord(lat, "lat")}, ${fmtCoord(lon, "lon")}`], ["Time zone", fmtUtcOffset(tz)],
+    ["Ayanāṁśa", `${ayanName}, ${ayanVal}${posNote}`], ["Houses", "Whole sign, counted from the Lagna"],
+    ["Lagna", `${lagnaRashi.sanskrit} (${lagnaRashi.english}) ${fmtDeg(lagnaRashiInfo.deg)}`], ["Daśā", "Vimśottarī, 365.25-day years"]]);
   saveForm();     // remember these details on this device
   saveToSheet();  // optional: log to your Google Sheet if an endpoint is configured
   document.getElementById("report").classList.add("show");
@@ -6689,7 +6731,7 @@ normalizeCoordField("f-lat","lat");   // fix any decimal restored from a previou
 normalizeCoordField("f-lon","lon");
 
 /* ---- build stamp: set by `build_session23.py --stamp "what changed"` (publish.bat does it when the page changes) ---- */
-const TOOL_VERSION = "2026-12-26 · planets in signs";
+const TOOL_VERSION = "2026-12-26 · your reading: plain-language report";
 (function(){
   try { console.log("%cJyotisha — build " + TOOL_VERSION, "color:#6b1d2b;font-weight:700"); } catch(e){}
   function _setBadge(){ var _b = document.getElementById("buildBadge"); if(_b) _b.textContent = "build " + TOOL_VERSION; }
@@ -9468,6 +9510,749 @@ function renderS23Dasha(D, roles, now){
 }
 /* SESSION23-RENDER-END */
 
+/* READABLE-ENGINE-START — hand-written (docs/superpowers/specs/2026-12-26-readable-report-design.md). The reading in plain language:
+   it takes the chart the page has already calculated, and relates, weighs and words it. It calculates no positions of its own.
+   Every statement is {t, why}: the sentence shown, and the astrology it came from. Its two yoga rules that are not from her
+   classes (Dhana, the kinds of Parivartana) have a Python twin, readable_rules.py (test_readable_report.py keeps them identical). */
+const RR_LEVEL = {strong:"Strongly supported within the selected astrological rules", moderate:"Moderately supported",
+  mixed:"Mixed indications", verify:"Requires further verification"};
+/* what each house stands for, in everyday words */
+const RR_FIELD = {1:"your own initiative and personal presence", 2:"family, speech and savings", 3:"communication, skill and personal effort",
+  4:"home, land and inner contentment", 5:"learning, creativity and advice", 6:"service, problem-solving and daily discipline",
+  7:"partnerships, clients and the public", 8:"research, shared resources and deep change", 9:"higher knowledge, teaching and guidance",
+  10:"career, responsibility and public standing", 11:"networks, gains and long-term goals", 12:"retreat, distant places and inner life"};
+const RR_SHORT = {1:"the self", 2:"savings", 3:"personal effort", 4:"property", 5:"learning", 6:"daily service", 7:"partnership", 8:"deep change", 9:"higher knowledge",
+  10:"career", 11:"gains", 12:"time away"};
+/* the rising sign, by its lord-free temperament */
+const RR_LAGNA = {
+  1:"You come across as direct, quick to start and willing to go first.", 2:"You come across as steady, patient and practical, and you like things that last.",
+  3:"You come across as curious, talkative and quick to see more than one side.", 4:"You come across as caring and protective, and you read the mood of a room easily.",
+  5:"You come across as warm, dignified and self-directed, and people tend to notice when you take charge.", 6:"You come across as careful, observant and useful, with an eye for what can be improved.",
+  7:"You come across as courteous, fair-minded and good at finding common ground.", 8:"You come across as intense, private and determined, and you prefer depth to small talk.",
+  9:"You come across as open, principled and optimistic, with a wish to understand the larger picture.", 10:"You come across as serious, organised and patient, and you respect results that are earned.",
+  11:"You come across as independent, thoughtful and a little unconventional, with an interest in ideas and groups.", 12:"You come across as gentle, imaginative and receptive, and you sense more than you say."};
+const RR_MOON = {
+  1:"Emotionally you react quickly, recover quickly and need room to act.", 2:"Emotionally you look for calm, comfort and people who stay.",
+  3:"Emotionally you process life by talking, reading and thinking it through.", 4:"Emotionally you are loyal and tender, and family matters touch you deeply.",
+  5:"Emotionally you are generous and proud, and you give your best when you feel appreciated.", 6:"Emotionally you settle by putting things in order, and you may worry over details.",
+  7:"Emotionally you seek harmony and find it hard to be at ease during conflict.", 8:"Emotionally you feel strongly, keep much of it to yourself and rarely forget.",
+  9:"Emotionally you need meaning, movement and something to look forward to.", 10:"Emotionally you are restrained and dependable, and you may carry more than you show.",
+  11:"Emotionally you value friendship and freedom, and you like some distance to think.", 12:"Emotionally you are sensitive, compassionate and intuitive, and you need quiet time to clear what you absorb from others."};
+/* Mercury by the element of its sign: how one learns, decides and speaks */
+const RR_MIND = {Agni:"You learn by doing, decide fast and speak with conviction, so a pause before the final word helps.", Prithvi:"You learn step by step, decide on evidence and speak to the point.",
+  Vayu:"You learn through discussion, weigh several options and explain ideas easily.", Jala:"You learn by absorbing, decide by feel as much as by fact and speak with sensitivity."};
+const RR_ELEMENT = {Agni:"Fire is prominent, which adds enthusiasm, courage and a wish to inspire.", Prithvi:"Earth is prominent, which adds realism, patience and care with resources.",
+  Vayu:"Air is prominent, which adds ideas, conversation and a social outlook.", Jala:"Water is prominent, which adds feeling, imagination and depth."};
+const RR_SAVE = {well:"What you put aside is likely to last, so begin early and add regularly.", mixed:"Holding on to money takes more planning than earning it, so automatic saving is worth setting up.", strained:"Reserves can drain through sudden needs, so keep an emergency fund before taking risks."};
+const RR_LOVE = {well:"Affection comes easily to you, and you know how to make others feel welcome.", mixed:"You care deeply, although you may show it more in deeds than in words, or only when you feel safe.", strained:"You may give more than you ask for, so saying what you need is part of a healthy bond."};
+/* the lord of an area's main house, by the house it sits in */
+const RR_LORD = {
+ self:{1:"Your life direction is largely self-made: you do best when you set the course yourself", 2:"You find your footing through family, what you say and what you build up over time",
+  3:"You grow by trying things yourself, learning skills and speaking up", 4:"A settled home and peace of mind are the base from which you do your best work",
+  5:"You come alive when you create, learn and advise", 6:"You find yourself by solving problems and being of use, often after some struggle",
+  7:"You discover much about yourself through close partnerships and dealings with others", 8:"Your path includes periods of deep change that push you to look beneath the surface",
+  9:"Your life direction points towards higher knowledge, principles and guiding others", 10:"You define yourself strongly through your work and the responsibility you take on",
+  11:"You move forward through friends, networks and clear long-term goals", 12:"You need solitude, distance or inner work to feel fully yourself"},
+ wealth:{1:"money follows your own initiative and reputation", 2:"steady saving and careful handling of family resources are your most dependable route",
+  3:"income is linked to skills, communication and your own effort", 4:"savings tend to move into home, land or other fixed assets",
+  5:"knowledge, advice and creative ability can be turned into savings", 6:"income comes through service, competition or solving other people's problems, so debts need watching",
+  7:"partners, clients or trade have a clear part in what you earn", 8:"finances can move unevenly and involve shared, inherited or insured money, so reserves matter",
+  9:"knowledge, teaching, guidance or work with a principle behind it supports your finances", 10:"your savings grow mainly through your profession and position",
+  11:"income and savings feed each other, which favours steady accumulation", 12:"money tends to flow outwards, to distant places, causes or comforts, so a savings plan matters"},
+ career:{1:"you shape your own working role, and your personality is part of what you offer", 2:"work connects with finance, speech, food, teaching or a family line",
+  3:"work grows through communication, skill, media, sales or hands-on effort", 4:"work connects with property, vehicles, education or a base close to home",
+  5:"work draws on intelligence, advice, teaching or creative ability", 6:"work suits service, analysis, health, law or settings where problems need solving",
+  7:"work involves clients, partners, contracts or the public", 8:"work leads towards research, investigation, transformation or managing other people's resources, often with changes of direction",
+  9:"work leads towards teaching, advising, law, publishing, higher education or travel", 10:"career is a natural centre of gravity in your life, with room for real authority",
+  11:"work brings gains through networks, large organisations or several projects at once", 12:"work may involve foreign links, institutions, research or a behind-the-scenes role"},
+ business:{1:"you are inclined to back your own judgement and start things yourself", 2:"your enterprise works best when it builds on family support, savings or your voice",
+  3:"you have the drive to work for yourself and to keep going through setbacks", 4:"a business with a home base, property or vehicles suits the pattern",
+  5:"your ventures do best when they sell ideas, teaching or creative work", 6:"your effort is competitive and thrives on solving hard problems, though disputes and loans need care",
+  7:"your effort turns readily into partnerships, sales and client work", 8:"your effort goes into deep or specialised work, and enterprise can come in stops and starts",
+  9:"your enterprise is strongest when it carries knowledge, guidance or a long-distance link", 10:"your initiative goes straight into your profession, which favours running your own practice",
+  11:"your effort converts well into gains, networks and repeat business", 12:"your effort may be spent abroad, online or behind the scenes, and costs need a close eye"},
+ property:{1:"owning and shaping your own place matters to you and depends on your own initiative", 2:"family resources and savings are linked with home and land",
+  3:"property comes through your own effort and may involve siblings or several moves", 4:"home and land are well-rooted themes, and a settled base suits you",
+  5:"property can come through sound judgement, investment or your children's needs", 6:"property may involve loans, repairs or paperwork, so clear documents matter",
+  7:"property is linked with your partner or with joint ownership", 8:"property may come through inheritance, shared funds or a period of change, and titles should be checked with care",
+  9:"property is linked with good fortune, elders or a place of learning", 10:"your profession is the main support for buying and improving property",
+  11:"property can become a source of gain, or grow through long-term planning", 12:"property may lie far from your birthplace, or cost more than first planned"},
+ marriage:{1:"partnership is personal and central: you look for someone who engages with who you are", 2:"partnership is tied to family life, shared values and shared finances",
+  3:"partnership grows through conversation, shared projects and mutual encouragement", 4:"partnership centres on home, comfort and emotional security",
+  5:"affection, shared interests and joy hold the partnership together", 6:"partnership asks for patience in daily routines and a fair way to settle differences",
+  7:"partnership has a strong place of its own in your life", 8:"partnership can be deep and transforming, and it asks for honesty about money and private matters",
+  9:"partnership is linked with shared beliefs, learning or travel", 10:"partnership and career influence each other, so time together needs planning",
+  11:"friendship and shared goals are the glue of the partnership", 12:"partnership needs privacy and generosity, and may involve distance at times"},
+ children:{1:"children, students or creative work are close to your sense of who you are", 2:"family continuity and the passing on of values matter in your bond with the young",
+  3:"you connect with the young through play, skills and talk", 4:"a warm home is central to how you nurture others",
+  5:"teaching, creativity and bonds with the young have a strong place in the chart", 6:"caring for the young may involve extra effort, routine and patience",
+  7:"your partner plays a large part in family and creative matters", 8:"family matters may bring deep feelings and some unexpected turns, and patience helps",
+  9:"you pass on principles and learning, and the young may do the same for you", 10:"children, students or creative output are linked with your public role",
+  11:"the young, or your own ideas, are linked with friendships and long-term hopes", 12:"your care for the young may include distance, privacy or quiet sacrifice"},
+ spirit:{1:"the search for meaning is part of who you are and shows in how you live", 2:"values learnt in the family, sacred words or recitation carry your inner life",
+  3:"you explore belief through your own effort, reading and writing", 4:"inner peace comes through home, devotion and quiet contentment",
+  5:"study, mantra and teaching open the way", 6:"service and disciplined practice are your way in",
+  7:"other people, a partner or a teacher, awaken your inner questions", 8:"you are drawn to what is hidden: research, symbolic systems and the deeper questions of life",
+  9:"philosophy, teachers and traditional knowledge have a strong and natural place in your life", 10:"your principles are meant to show in your work and public conduct",
+  11:"communities of learning and like-minded friends support your growth", 12:"meditation, retreat and letting go come naturally"},
+ abroad:{1:"distant places and different cultures are woven into your personal path", 2:"links with distant places affect family life and resources",
+  3:"frequent journeys and communication across distance are likely themes", 4:"home and distance are connected, and living away from your birthplace is a natural possibility",
+  5:"study, teaching or creative work can be the reason for travel", 6:"work or service may be the reason for time away",
+  7:"clients, partners or marriage may link you with distant places", 8:"journeys tend to coincide with research or periods of change",
+  9:"travel is linked with study, teaching or pilgrimage", 10:"your profession is the likeliest reason for travel or time abroad",
+  11:"friends, networks and gains may come from distant places", 12:"distance, foreign settings and quiet retreats have a clear place in the chart"},
+ health:{1:"daily habits show quickly in how you feel, so routine is your best friend", 2:"food, regular meals and rest for the voice are the habits to look after",
+  3:"movement, breathing and breaks from constant activity help you", 4:"emotional calm and good sleep at home restore you",
+  5:"enjoyment, creativity and moderation keep you in balance", 6:"you do well with a clear routine and prompt attention to small things",
+  7:"balance between your needs and other people's demands is the key", 8:"rest after intense periods matters, and stress should not be left to build up",
+  9:"time outdoors, walking and a sense of purpose lift your energy", 10:"work can take more than its share, so recovery time has to be planned",
+  11:"company and shared activity motivate you, while over-commitment drains you", 12:"sleep, quiet and time away from screens or crowds restore you"}
+};
+/* what a planet adds to an area */
+const RR_ADDS = {
+ self:{Sun:"confidence and a wish to lead", Moon:"sensitivity and care for others", Mars:"courage and drive", Mercury:"a quick, analytical mind", Jupiter:"generosity, optimism and a teaching instinct",
+  Venus:"charm and a sense of beauty", Saturn:"patience, caution and stamina", Rahu:"ambition and an appetite for the unusual", Ketu:"detachment and a sharp, searching eye"},
+ wealth:{Sun:"authority, government or a visible position", Moon:"the public, food, travel or care", Mars:"land, engineering or decisive action", Mercury:"trade, writing, analysis and advice", Jupiter:"teaching, counselling and sound guidance",
+  Venus:"arts, design, hospitality or luxury goods", Saturn:"long service, organisation and patient investment", Rahu:"technology, foreign links or unusual markets", Ketu:"specialised or behind-the-scenes knowledge"},
+ career:{Sun:"leadership and administration", Moon:"work with people, care or the public", Mars:"engineering, technical or operational work", Mercury:"analysis, writing, commerce and consulting", Jupiter:"teaching, advising and mentoring",
+  Venus:"design, the arts, relationships and refined service", Saturn:"organisation, structure and long-term responsibility", Rahu:"technology, foreign companies and new fields", Ketu:"research, precision and specialised skills"},
+ business:{Sun:"a name people trust", Moon:"a feel for what the public wants", Mars:"nerve and speed", Mercury:"negotiation, sales and quick figures", Jupiter:"good judgement and goodwill",
+  Venus:"tact and a pleasing product", Saturn:"systems and staying power", Rahu:"a taste for risk and new markets", Ketu:"a specialist niche"},
+ property:{Sun:"a home with status", Moon:"comfort and attachment to the home", Mars:"land, building and renovation", Mercury:"careful paperwork and a place to study", Jupiter:"space, protection and growth",
+  Venus:"beauty, vehicles and comforts", Saturn:"older or durable property, gained slowly", Rahu:"unusual or distant property", Ketu:"simplicity and little attachment to possessions"},
+ marriage:{Sun:"pride and a partner with a strong will", Moon:"tenderness and changing moods", Mars:"passion and plain speaking", Mercury:"humour, talk and friendship", Jupiter:"trust, ethics and shared growth",
+  Venus:"affection, grace and enjoyment", Saturn:"commitment, realism and a slower start", Rahu:"attraction to someone different", Ketu:"a need for space and a less worldly bond"},
+ children:{Sun:"pride in what they achieve", Moon:"a nurturing touch", Mars:"energy and high standards", Mercury:"playfulness and love of learning", Jupiter:"wisdom, blessing and encouragement",
+  Venus:"affection and artistic interests", Saturn:"responsibility and patience", Rahu:"unusual talents and strong hopes", Ketu:"quiet, intuitive bonds"},
+ spirit:{Sun:"a search for truth and self-knowledge", Moon:"devotion and intuition", Mars:"disciplined practice", Mercury:"study of texts and symbolic systems", Jupiter:"philosophy, faith and the wish to teach",
+  Venus:"devotion through beauty and music", Saturn:"solitude, simplicity and long practice", Rahu:"interest in unusual paths", Ketu:"meditation, insight and letting go"},
+ abroad:{Sun:"official or senior roles", Moon:"love of change and travel", Mars:"active or technical postings", Mercury:"trade, study and correspondence", Jupiter:"teaching, learning and pilgrimage",
+  Venus:"pleasure, art and comfort in new places", Saturn:"long stays with real responsibilities", Rahu:"strong pull towards foreign cultures", Ketu:"retreats and places of prayer"},
+ health:{Sun:"vitality that responds to sunlight and regular hours", Moon:"energy that follows mood and sleep", Mars:"high energy that needs exercise and cooling off", Mercury:"an active nervous system that needs pauses", Jupiter:"good recovery, with moderation in food",
+  Venus:"a love of comfort that benefits from balance", Saturn:"endurance that depends on rest and warmth", Rahu:"restlessness that calms with routine", Ketu:"sensitivity that calls for quiet"}
+};
+/* the ten areas. main: the house whose lord leads; houses: all that are read; lead / adds: how the parts are worded */
+const RR_AREAS = [
+ {key:"self", noun:"your own direction", title:"Personality and life purpose", main:1, houses:[1,5,9], karakas:["Sun","Moon"], also:["Mercury","Jupiter"], varga:9, topic:"your character and direction",
+  adds:"Your nature also carries ", themes:["leadership","independence","analytical","communication","higher","discipline","caring"],
+  yogas:["hamsa","bhadra","ruchaka","malavya","sasa","maha_bhagya","budha_aditya"],
+  grade:{well:"This direction is well supported, so confidence tends to grow with experience.", mixed:"The support is real but uneven, so your confidence may vary with the setting you are in.", strained:"This part of the chart asks for conscious work, and self-belief is built step by step."}},
+ {key:"wealth", noun:"savings", title:"Wealth and income", main:2, houses:[2,5,9,11], karakas:["Jupiter"], also:["Venus","Mercury"], varga:2, topic:"money",
+  adds:"The planets involved point to earnings from ", themes:["knowledge_income","multi_income","advisory","property"],
+  yogas:["dhana","lakshmi","vasumati","chandra_mangala","guru_mangala","akhanda_samrajya","gaja_kesari","sakata"],
+  grade:{well:"The ruler of savings is well placed, which favours building reserves over time.", mixed:"Earning ability and holding on to money are two separate skills here, and the second needs a plan.", strained:"Savings need protection: simple budgets, modest risk and written agreements suit this chart."}},
+ {key:"career", noun:"career", title:"Career and profession", main:10, houses:[10,6,2], karakas:["Sun","Saturn"], also:["Mercury","Mars","Jupiter"], varga:10, topic:"career",
+  adds:"Your working style draws on ", themes:["leadership","analytical","teaching","advisory","discipline","service"],
+  yogas:["raja","dharma_karmadhipati","amala","simhasana","yoga_karaka","pancha_mahapurusha","viparita_raja"],
+  grade:{well:"The career ruler is well placed, so recognition tends to follow sustained work.", mixed:"Progress is likely to come in phases, with strong periods followed by times of adjustment.", strained:"The career path may include detours, and specialised skill is what turns them to advantage."}},
+ {key:"business", noun:"independent effort", title:"Business and entrepreneurship", main:3, houses:[3,7,10,11], karakas:["Mercury"], also:["Mars","Saturn","Rahu"], varga:10, topic:"enterprise",
+  adds:"In dealings with others you bring ", themes:["enterprise","advisory","communication","multi_income"],
+  yogas:["dhana","raja","bhadra","chandra_mangala"],
+  grade:{well:"The drive to act independently is strong enough to sustain a venture.", mixed:"A venture is best begun small, tested and then expanded.", strained:"It is wiser to keep a dependable income beside any venture until it has proved itself."}},
+ {key:"property", noun:"home and property", title:"Property, home and assets", main:4, houses:[4,2,11], karakas:["Mars"], also:["Saturn","Jupiter","Venus"], varga:4, topic:"property and home",
+  adds:"Around home and assets the chart adds ", themes:["property"],
+  yogas:["malavya","lakshmi","yoga_karaka"],
+  grade:{well:"The ruler of home and land is strong, a traditional support for long-term assets.", mixed:"Assets are more likely to build up gradually than in one step.", strained:"Property decisions deserve extra checking and no hurry."}},
+ {key:"marriage", noun:"partnership", title:"Marriage and partnership", main:7, houses:[7,2], karakas:["Venus"], also:["Jupiter"], varga:9, topic:"partnership",
+  adds:"The bond itself carries ", themes:["partnership"],
+  yogas:["malavya","gaja_kesari"],
+  grade:{well:"The partnership ruler is well placed, a good sign for stability.", mixed:"There is both warmth and some friction to work through, as in most long partnerships.", strained:"Partnership asks for patience, clear words and realistic expectations; it is a place of growth rather than ease."}},
+ {key:"children", noun:"children and creative life", title:"Children and family", main:5, houses:[5,2,4], karakas:["Jupiter"], also:["Moon"], varga:7, topic:"children and family",
+  adds:"With the young you bring ", themes:["teaching","caring"],
+  yogas:["saraswati","gaja_kesari"],
+  grade:{well:"Traditional texts treat this as a warm and encouraging pattern for family and creative life.", mixed:"Joy and responsibility come together here, and neither cancels the other.", strained:"Tradition reads this as an area that rewards patience and care; it does not decide what will happen."}},
+ {key:"spirit", noun:"higher knowledge", title:"Spirituality and higher knowledge", main:9, houses:[9,5,8,12], karakas:["Jupiter","Ketu"], also:["Moon","Sun"], varga:9, topic:"spiritual life and learning",
+  adds:"Your inner life is coloured by ", themes:["higher","spiritual","research","teaching"],
+  yogas:["hamsa","saraswati","dharma_karmadhipati","guru_chandala"],
+  grade:{well:"The ruler of higher knowledge is strong, so study and guidance can become a lasting part of life.", mixed:"Faith and questioning go together, and your understanding deepens by testing it.", strained:"Meaning is found through your own search more than through inherited answers."}},
+ {key:"abroad", noun:"distant places", title:"Foreign travel and residence", main:12, houses:[12,9,7,3], karakas:["Rahu"], also:["Moon"], varga:4, topic:"travel and life abroad",
+  adds:"Time away is coloured by ", themes:["foreign"],
+  yogas:["vimala"],
+  grade:{well:"Time spent away is likely to be constructive.", mixed:"Travel is supported, while a permanent move is less clearly shown.", strained:"Plans that involve distance need good preparation, money set aside and flexible dates."}},
+ {key:"health", noun:"daily health habits", title:"Health and wellbeing", main:6, houses:[1,6], karakas:["Sun","Moon"], also:["Saturn"], varga:9, topic:"wellbeing",
+  adds:"Traditional wellness themes include ", themes:["discipline"],
+  yogas:["deha_pushti","deha_kashta","harsha"],
+  grade:{well:"Discipline comes easily enough to be your main support.", mixed:"Regular habits make a visible difference for you.", strained:"Pacing yourself is more useful here than pushing through."}}
+];
+/* the themes. noun: used inside sentences; line: the card's sentence by level */
+const RR_THEMES = {
+ leadership:{title:"Leadership", noun:"leadership", strong:"You are comfortable setting direction, and others tend to look to you when a decision is needed.", moderate:"You can lead well when the subject matters to you, more by example than by title.", mixed:"The wish to lead is present, but it works best when you share responsibility."},
+ independence:{title:"Independent thinking", noun:"independent thinking", strong:"You trust your own judgement and prefer to test an idea yourself before accepting it.", moderate:"You like room to do things your own way, and you use it sensibly.", mixed:"You value independence, though you may hesitate before acting on it."},
+ analytical:{title:"Analytical and technical ability", noun:"analytical and technical ability", strong:"You see how things work, spot what is wrong and explain it clearly.", moderate:"You have a practical, analytical side that grows with training.", mixed:"Your mind is sharp but easily overloaded, so method matters."},
+ communication:{title:"Communication", noun:"communication", strong:"Speaking, writing or presenting is one of your natural tools.", moderate:"You express yourself well once you know your subject.", mixed:"You have something to say, and choosing the right moment improves how it lands."},
+ teaching:{title:"Teaching and mentoring", noun:"teaching and mentoring", strong:"Passing on what you know comes naturally, and people learn well from you.", moderate:"You have a mentoring streak that shows once you have experience to share.", mixed:"You can guide others, and your own learning is not finished either."},
+ advisory:{title:"Consultancy and advice", noun:"consultancy and advice", strong:"Your judgement itself is something others may be willing to pay for.", moderate:"Advising clients or colleagues suits you as part of a wider role.", mixed:"You give good advice, but clear terms and boundaries are needed."},
+ knowledge_income:{title:"Income from knowledge", noun:"income from knowledge", strong:"What you know, more than what you own, is a main source of earnings.", moderate:"Study, teaching or expertise can add to your income.", mixed:"Knowledge can earn for you, though the returns may be uneven."},
+ enterprise:{title:"Entrepreneurship", noun:"enterprise", strong:"You have the nerve, energy and market sense to build something of your own.", moderate:"Independent work suits you, especially when it grows from a skill you already have.", mixed:"There is enterprise here, and it needs careful planning and patient funding."},
+ multi_income:{title:"More than one source of income", noun:"several streams of income", strong:"The chart favours several streams of income over one.", moderate:"A second stream of income is a realistic theme.", mixed:"Several sources of income are possible, and spreading yourself thin is the risk."},
+ property:{title:"Property and long-term assets", noun:"property and lasting assets", strong:"Land, home and long-term assets are well supported.", moderate:"Property can be built up with planning and time.", mixed:"Property matters to you, but it comes with conditions to work through."},
+ higher:{title:"Higher knowledge", noun:"higher knowledge", strong:"Philosophy, study and the search for principles are central to your life.", moderate:"You keep returning to study and larger questions.", mixed:"You are drawn to deeper knowledge and question it at the same time."},
+ spiritual:{title:"Spirituality", noun:"spirituality", strong:"Meditation, devotion or quiet reflection is a real need for you.", moderate:"A quiet spiritual interest supports you, especially in demanding times.", mixed:"Inner life matters to you, though daily pressures compete with it."},
+ research:{title:"Research and hidden subjects", noun:"research and symbolic knowledge such as astrology", strong:"You are drawn to what lies beneath the surface: research, investigation and symbolic knowledge such as astrology.", moderate:"You enjoy digging into complex subjects others leave alone.", mixed:"You have a taste for deep subjects, and need to come up for air between them."},
+ service:{title:"Service and problem-solving", noun:"service and problem-solving", strong:"You are at your best when you repair, heal or improve something for others.", moderate:"Being useful gives you satisfaction and a place in any team.", mixed:"You give a great deal, and need to guard your own time."},
+ arts:{title:"Art and refinement", noun:"art and refinement", strong:"Beauty, design, music or gracious living are real talents and not only tastes.", moderate:"An artistic sense adds quality to what you do.", mixed:"You have an artistic side that needs time and encouragement."},
+ discipline:{title:"Discipline and endurance", noun:"discipline and endurance", strong:"You can carry long tasks to the end, and time is on your side.", moderate:"You become more effective with age, structure and routine.", mixed:"You can work very hard, and need to learn when to stop."},
+ partnership:{title:"Partnership", noun:"partnership", strong:"Working and living closely with others brings out much of your best.", moderate:"Good partners, at home or at work, help you forward.", mixed:"Partnership teaches you a lot, partly through disagreement."},
+ caring:{title:"Care and emotional understanding", noun:"care for others", strong:"You understand people quickly and they feel safe with you.", moderate:"You notice what others need and respond to it.", mixed:"You feel a great deal, and need boundaries to stay well."},
+ foreign:{title:"Distance and other cultures", noun:"distance and other cultures", strong:"Travel, foreign links or life away from your birthplace are strong themes.", moderate:"Contact with other places and cultures widens your options.", mixed:"Distance attracts you, though it brings costs or separations."}
+};
+const RR_PERIOD = {
+ Sun:{nature:"visibility, responsibility and self-respect", good:"It favours stepping forward, dealing with authority and taking responsibility.", care:"Pride and overwork are the things to watch."},
+ Moon:{nature:"the mind, home life, the public and change", good:"It favours care, public contact and a richer inner life.", care:"Mood, sleep and too many changes need attention."},
+ Mars:{nature:"energy, land, courage and decisive action", good:"It favours decisive work, property matters and technical projects.", care:"Haste and arguments are the things to watch."},
+ Mercury:{nature:"learning, trade, writing and analysis", good:"It favours study, business, writing and advice.", care:"Scattered attention and small print need care."},
+ Jupiter:{nature:"growth, teaching, children and wisdom", good:"It favours learning, teaching and widening your horizons.", care:"Over-optimism and over-commitment are the things to watch."},
+ Venus:{nature:"relationships, comfort, art and vehicles", good:"It favours relationships, creative work and quality of life.", care:"Spending and avoidance of difficult talks need care."},
+ Saturn:{nature:"work, structure, patience and duty", good:"It favours steady work, organisation and lasting foundations.", care:"Delay and tiredness call for patience and rest."},
+ Rahu:{nature:"ambition, technology, foreign matters and the unfamiliar", good:"It favours new fields, technology and foreign links.", care:"Shortcuts and unclear motives need care."},
+ Ketu:{nature:"detachment, research, insight and letting go", good:"It favours research, simplification and spiritual practice.", care:"Loss of interest or sudden withdrawal is the thing to watch."}
+};
+/* yogas shown in the reading: what each is traditionally said to give, in own words */
+const RR_YOGA_MEANING = {
+ raja:"authority, position and rise in life", dhana:"the ability to earn and build wealth", saraswati:"learning, eloquence and skill in the arts", budha_aditya:"intelligence, clear expression and skill at work",
+ gaja_kesari:"good judgement, a good name and helpful support", lakshmi:"fortune, comfort and ethical prosperity", viparita_raja:"gain that comes after difficulty, or through other people's reverses",
+ neecha_bhanga:"a weakness that turns into strength through effort", pancha_mahapurusha:"an outstanding quality shown through one planet", parivartana:"two parts of life that work through each other"};
+const RR_YOGA_ALSO = {sakata:"ups and downs of fortune", deha_kashta:"a need to look after the body", deha_pushti:"a sturdy, well-nourished body", guru_chandala:"questioning teachers and tradition", dharma_karmadhipati:"work joined with principle",
+ yoga_karaka:"one planet that serves both position and fortune", harsha:"resilience against illness and rivals", vimala:"independence and modest living", amala:"a clean name in one's work", simhasana:"a seat of authority", vasumati:"growing prosperity",
+ chandra_mangala:"earning through energy and enterprise", guru_mangala:"energy guided by judgement", akhanda_samrajya:"lasting command of resources", maha_bhagya:"general good fortune", hamsa:"wisdom and respect", bhadra:"intellect and eloquence",
+ ruchaka:"courage and command", malavya:"grace, comfort and attraction", sasa:"authority through endurance"};
+const RR_YOGA_ORDER = ["raja","dhana","lakshmi","saraswati","budha_aditya","gaja_kesari","viparita_raja","neecha_bhanga","pancha_mahapurusha","parivartana"];
+const RR_YOGA_NAME = {dhana:"Dhana Yoga", parivartana:"Parivartana Yoga", raja:"Rāja Yoga"};
+const RR_YOGA_RULE = {
+ dhana:"The lord of the 2nd or the 11th is joined with another of the lords of the 1st, 2nd, 5th, 9th and 11th: together in one house, aspecting each other, or in each other's signs.",
+ parivartana:"Two planets sit in each other's signs. It is Dainya when a 6th, 8th or 12th house is involved, Khala when the 3rd is, and Mahā otherwise."};
+const RR_STANDARD = "Standard rule, not from her classes";
+const RR_YEAR = 365.25*864e5;
+function rrS(t, why){ return {t, why}; }
+function rrCap(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+function rrUniq(xs){ return xs.filter((x,i)=>xs.indexOf(x)===i); }
+function rrList(xs){                                  // items that are phrases themselves are kept apart with semicolons
+  if(xs.length<2 || !xs.some(x=>/ and |, /.test(x))) return s23And(xs);
+  return xs.length===2 ? `${xs[0]}, as well as ${xs[1]}` : `${xs.slice(0,-1).join("; ")}; and ${xs[xs.length-1]}`;
+}
+function rrAn(p){ return s23Cap(s23Nm(p)); }
+/* A planet as the reading sees it. The grade comes only from the page's own two lists (see the design note). */
+function rrPlanet(ctx, p){
+  const sg=ctx.signs, sign=sg[p], house=s23HouseOf(ctx.lagna, sign), d=planetDignity(p, sign+1, ctx.degs[p]);
+  const base=s23StrengthDetail(ctx, p), all=s23StrengthOverall(ctx, p), up=all.stronger.slice(), down=all.weaker.slice();
+  const top=S23_OWN_OR_EXALTED.includes(d.label), combust=s23Combust(ctx, p), eclipsed=combust && p!=="Rahu" && p!=="Ketu" && sg.Rahu===sign;
+  if(!down.length && base.word!=="strong") for(const r of base.reasons) if(!up.includes(r) && r!==d.label) down.push(r);
+  const grade = eclipsed || (d.flag==="debilitated" && down.length>=up.length) ? "strained"
+    : base.word==="strong" && up.length>down.length && d.flag!=="debilitated" ? "well"
+    : down.length>up.length && !top ? "strained" : "mixed";
+  return {planet:p, sign, rashi:RASHI[sign].sanskrit, english:RASHI[sign].english, house, deg:ctx.degs[p], dignity:d.label, flag:d.flag, top, combust, eclipsed, retro:!!ctx.retro[p] && p!=="Rahu" && p!=="Ketu",
+    rules:s23LordsHouses(ctx.lagna, p), grade, up, down, words:{session29:base.word, overall:all.word},
+    company:S23_PLANETS.filter(q=>q!==p && sg[q]===sign), aspectedBy:s23AspectsOn(ctx, sign).filter(a=>a.by!==p).map(a=>a.by),
+    aspects:s23AspectSigns(p, sign).map(([h,t])=>({count:h, house:s23HouseOf(ctx.lagna, t)}))};
+}
+function rrPlace(x){                                 // "Venus in Meena (exalted), in the 8th"
+  const own={exalted:"exalted", mtr:"in its Mūlatrikoṇa", own:"in its own sign", debilitated:"debilitated", friend:"in a friend's sign", enemy:"in an enemy's sign", neutral:"in a neutral sign"}[x.flag];
+  return `${rrAn(x.planet)} in ${x.rashi} (${x.english})${own?`, ${own}`:""}, in the ${ord(x.house)} house`;
+}
+function rrRules(x){ return x.rules.length ? `ruler of the ${s23And(x.rules.map(ord))}` : "a node, which rules no house"; }
+
+/* ---- the two yoga rules that are not hers: mirrored by readable_rules.py ---- */
+const RR_DHANA_HOUSES = [1,2,5,9,11];
+function rrDhana(ctx){
+  const lg=ctx.lagna, sg=ctx.signs, out=[], lords=rrUniq(RR_DHANA_HOUSES.map(h=>s23HouseLord(lg, h)));
+  const holds=p=>s23LordsHouses(lg, p).filter(h=>RR_DHANA_HOUSES.includes(h)), money=p=>holds(p).some(h=>h===2||h===11);
+  S23_PLANETS.forEach((a,i)=>{ for(const b of S23_PLANETS.slice(i+1)){
+    if(!lords.includes(a) || !lords.includes(b) || sg[a]===undefined || sg[b]===undefined || !(money(a)||money(b))) continue;
+    const how=[];
+    if(sg[a]===sg[b]) how.push("conjunction");
+    if(s23AspectsSign(sg, a, sg[b]) && s23AspectsSign(sg, b, sg[a])) how.push("mutual aspect");
+    if(RASHI[sg[a]].lord===b && RASHI[sg[b]].lord===a) how.push("exchange");
+    if(how.length) out.push({a, b, a_rules:holds(a), b_rules:holds(b), how});
+  }});
+  return out;
+}
+function rrParivartana(ctx){
+  const lg=ctx.lagna, sg=ctx.signs, out=[];
+  for(let x=1; x<=12; x++) for(let y=x+1; y<=12; y++){
+    const a=s23HouseLord(lg,x), b=s23HouseLord(lg,y);
+    if(a===b || sg[a]===undefined || sg[b]===undefined) continue;
+    if(s23HouseOf(lg,sg[a])!==y || s23HouseOf(lg,sg[b])!==x) continue;
+    out.push({a, b, houses:[x,y], kind:[x,y].some(h=>[6,8,12].includes(h)) ? "Dainya" : [x,y].includes(3) ? "Khala" : "Mahā"});
+  }
+  return out;
+}
+
+/* ---- the chart, gathered once ---- */
+function rrFacts(input){
+  const ctx=input.ctx, P={};
+  for(const p of S23_PLANETS) P[p]=rrPlanet(ctx, p);
+  const lord=h=>P[s23HouseLord(ctx.lagna, h)], occ=h=>s23Occ(ctx.lagna, ctx.signs)[h];
+  const aspectsHouse=(p,h)=>P[p].aspects.some(a=>a.house===h);
+  const together=(a,b)=>a!==b && P[a].sign===P[b].sign;
+  const tied=(a,b)=>together(a,b) || aspectsHouse(a, P[b].house) || aspectsHouse(b, P[a].house);
+  const touches=(p,h)=>P[p].house===h || P[p].rules.includes(h) || aspectsHouse(p,h);
+  const links=(a,b)=>{ const la=s23HouseLord(ctx.lagna,a), lb=s23HouseLord(ctx.lagna,b); return la===lb ? [`${rrAn(la)} rules both the ${ord(a)} and the ${ord(b)}`] : s23PacLinks(ctx, a, b); };
+  const vlons=Object.assign({Lagna:input.lagnaLon}, input.sid), V={};
+  const varga=n=>V[n] || (V[n]=vargaChart(vlons, n));
+  const yogas={}; for(const y of s23Yogas(ctx)) yogas[y.key]=y;
+  return {ctx, input, P, lord, occ, aspectsHouse, together, tied, touches, links, varga, yogas, dhana:rrDhana(ctx), exchanges:rrParivartana(ctx), edge:(d=>d<0.25||d>29.75)(rashiOf(input.lagnaLon).deg)};
+}
+/* A planet in a divisional chart: lifted, held or lowered there. The dignity is by sign (no degrees in a varga). */
+function rrVarga(F, n, p){
+  const v=F.varga(n), sign=v.signs[p], d=planetDignity(p, sign+1), house=v.houses[p], same=sign===F.P[p].sign;
+  if(n===2) return {planet:p, sign, state:"held", text:`${rrAn(p)} falls in the ${sign===4?"Sun's":"Moon's"} Horā`};
+  const up=["exalted","own","mtr"].includes(d.flag) || (n===9 && same), low=d.flag==="debilitated", bad=[6,8,12].includes(house);
+  const state = low || (bad && !up) ? "lowered" : up || (d.flag==="friend" && [1,4,5,7,9,10,11].includes(house)) ? "lifted" : "held";
+  return {planet:p, sign, house, state, text:`${rrAn(p)} is in ${RASHI[sign].sanskrit} (${d.flag==="node"?"a node":d.label.toLowerCase()}), the ${ord(house)} from the D${n} Lagna${n===9 && same?"; the same sign as at birth (Vargottama)":""}`};
+}
+
+/* ---- themes: independent conditions for and against, never a single placement ---- */
+function rrThemes(F){
+  const {P, lord, occ, tied, together, touches, aspectsHouse, yogas}=F, lg=F.ctx.lagna+1, L=lord(1), out=[];
+  const at=(p,...hs)=>hs.includes(P[p].house), well=p=>P[p].grade==="well", low=p=>P[p].grade==="strained";
+  const is=(...ns)=>ns.includes(lg), count=hs=>hs.reduce((n,h)=>n+occ(h).length,0), formed=k=>!!(yogas[k]&&yogas[k].formed);
+  const pl=p=>rrPlace(P[p]), rise=`the Lagna is ${RASHI[lg-1].sanskrit} (${RASHI[lg-1].english})`;
+  const tie=(a,b)=>F.links(a,b).filter(x=>!/ aspects the /.test(x) || / lord aspects the .* lord$/.test(x) && F.links(a,b).filter(y=>/ lord aspects the .* lord$/.test(y)).length===2), links=tie;
+  const lk=(a,b)=>links(a,b)[0];
+  const lk2=(a,b)=>links(a,b).filter(x=>!/ lord in the /.test(x))[0], one=lord(2).planet===lord(11).planet;   // no fact is counted twice
+  const R=(key, pro, con)=>{
+    const f=pro.filter(x=>x[0]).map(x=>rrCap(x[1])), c=(con||[]).filter(x=>x[0]).map(x=>rrCap(x[1]));
+    if(f.length<2) return;
+    const net=f.length-c.length, level= f.length>=4 && net>=3 ? "strong" : net>=2 ? "moderate" : net>=0 ? "mixed" : "verify";
+    out.push({key, title:RR_THEMES[key].title, noun:RR_THEMES[key].noun, for:f, against:c, level, weight:net+f.length/pro.length*2, share:f.length/pro.length, text:RR_THEMES[key][level==="verify"?"mixed":level]});
+  };
+  R("leadership",[[well("Sun")||P.Sun.top,pl("Sun")],[at("Sun",1,9,10,11),`the Sun works through the ${ord(P.Sun.house)} house`],[["Sun","Mars"].includes(L.planet),`${rrAn(L.planet)} rules the Lagna`],
+    [formed("raja"),"a Rāja Yoga is formed"],[well("Mars")&&at("Mars",1,3,5,9,10,11),pl("Mars")],[touches("Jupiter",1),"Jupiter supports the Lagna"]],
+    [[low("Sun"),`the Sun is under strain: ${P.Sun.down.join(", ")}`],[L.grade==="strained",`the Lagna lord ${L.planet} is under strain`]]);
+  R("independence",[[[1,3,9,10].includes(L.house),`the Lagna lord ${L.planet} is in the ${ord(L.house)}`],[L.top,`the Lagna lord ${L.planet} is ${L.dignity.toLowerCase()}`],[is(1,5,8,9,11),rise],[occ(1).some(p=>["Sun","Mars","Rahu","Jupiter"].includes(p)),`${s23And(occ(1))} in the Lagna`],[lord(3).grade==="well","the 3rd lord, of initiative, is strong"],[touches("Mars",1)||together("Mars",L.planet),"Mars energises the Lagna or its lord"]],
+    [[L.grade==="strained",`the Lagna lord ${L.planet} is under strain`],[touches("Saturn",1)&&!P.Saturn.rules.includes(1),"Saturn's touch on the Lagna adds caution"]]);
+  R("analytical",[[tied("Mercury","Mars"),"Mercury and Mars are linked: reasoning with technical drive"],[together("Sun","Mercury"),"the Sun and Mercury are together"],[P.Mercury.top,pl("Mercury")],[is(3,6),rise],[tied("Mercury","Saturn"),"Mercury and Saturn are linked: method and patience"],[tied("Mercury","Ketu"),"Mercury and Ketu are linked: precision"],[at("Mercury",1,3,5,8,9,10),`Mercury is in the ${ord(P.Mercury.house)}`],[["Mars","Mercury","Saturn"].includes(lord(10).planet)||occ(10).some(p=>["Mars","Mercury","Saturn"].includes(p)),"a technical planet is linked with the 10th"]],
+    [[P.Mercury.flag==="debilitated","Mercury is debilitated"],[low("Mercury"),`Mercury is under strain: ${P.Mercury.down.join(", ")}`]]);
+  R("communication",[[at("Mercury",1,2,3,5,9,10,11),`Mercury is in the ${ord(P.Mercury.house)}`],[P.Mercury.rules.some(h=>[2,3].includes(h)),`Mercury rules the ${s23And(P.Mercury.rules.map(ord))}`],[aspectsHouse("Jupiter",P.Mercury.house)||together("Jupiter","Mercury"),"Jupiter supports Mercury"],[is(3,7),rise],[lord(3).grade==="well","the 3rd lord is strong"],[lord(2).grade==="well","the 2nd lord, of speech, is strong"],[P.Mercury.top,pl("Mercury")]],
+    [[low("Mercury"),`Mercury is under strain: ${P.Mercury.down.join(", ")}`],[occ(2).some(p=>["Saturn","Ketu","Rahu"].includes(p)),`${s23And(occ(2).filter(p=>["Saturn","Ketu","Rahu"].includes(p)))} in the 2nd makes speech sharp or reserved`]]);
+  R("teaching",[[at("Jupiter",1,2,4,5,9,10,11),`Jupiter is in the ${ord(P.Jupiter.house)}`],[aspectsHouse("Jupiter",5)||aspectsHouse("Jupiter",9),"Jupiter aspects the 5th or the 9th, the houses of learning"],[tied("Jupiter","Mercury"),"Jupiter and Mercury are linked"],[links(5,9).length>0,lk(5,9)],[at("Mercury",5,9)||at("Sun",5,9),"the Sun or Mercury is in a house of learning"],[P.Jupiter.rules.some(h=>[5,9].includes(h)),`Jupiter rules the ${s23And(P.Jupiter.rules.map(ord))}`],[lord(9).grade==="well","the 9th lord is strong"]],
+    [[P.Jupiter.flag==="debilitated","Jupiter is debilitated"],[low("Jupiter"),`Jupiter is under strain: ${P.Jupiter.down.join(", ")}`]]);
+  R("advisory",[[at("Jupiter",7,10,11)||P.Jupiter.rules.some(h=>[7,10].includes(h)),"Jupiter rules or occupies a house of career, clients or gains"],[at("Mercury",7,10,11)||P.Mercury.rules.some(h=>[7,10,11].includes(h)),"Mercury rules or occupies a house of career, clients or gains"],[aspectsHouse("Jupiter",7)||aspectsHouse("Jupiter",10),"Jupiter aspects the house of clients or of career"],[links(9,11).length>0,lk(9,11)],[links(5,10).length>0,lk(5,10)],[links(9,10).length>0,lk(9,10)],[at("Mercury",5,9)&&[5,9,1].includes(P.Jupiter.house),"Mercury and Jupiter both occupy houses of counsel"],[!one&&links(2,9).length>0,lk(2,9)]],
+    [[lord(10).grade==="strained",`the 10th lord ${lord(10).planet} is under strain`]]);
+  R("knowledge_income",[[[5,9].includes(lord(2).house),`the 2nd lord ${lord(2).planet} is in the ${ord(lord(2).house)}`],[!one&&[5,9].includes(lord(11).house),`the 11th lord ${lord(11).planet} is in the ${ord(lord(11).house)}`],[!!(lk2(2,9)||lk2(9,11)),lk2(2,9)||lk2(9,11)],[!!(lk2(2,5)||lk2(5,11)),lk2(2,5)||lk2(5,11)],[["Jupiter","Mercury"].includes(lord(2).planet)||["Jupiter","Mercury"].includes(lord(11).planet),"Jupiter or Mercury, planets of knowledge, rules a house of income"],[touches("Jupiter",2)&&touches("Jupiter",11)||occ(11).some(p=>["Jupiter","Mercury"].includes(p)),"Jupiter or Mercury is linked with the 11th, of gains"]],
+    [[lord(2).grade==="strained",`the 2nd lord ${lord(2).planet} is under strain`],[lord(11).planet!==lord(2).planet&&lord(11).grade==="strained",`the 11th lord ${lord(11).planet} is under strain`]]);
+  R("enterprise",[[well("Mars"),pl("Mars")],[lord(3).grade!=="strained"&&[1,3,7,10,11].includes(lord(3).house),`the 3rd lord ${lord(3).planet} is in the ${ord(lord(3).house)}`],[at("Rahu",3,6,10,11),`Rahu is in the ${ord(P.Rahu.house)}, where it adds ambition`],[links(3,10).length+links(3,11).length>0,lk(3,10)||lk(3,11)],[links(7,10).length+links(7,11).length>0,lk(7,10)||lk(7,11)],[P.Mercury.rules.some(h=>[7,10,11].includes(h))||at("Mercury",3,7,10,11),"Mercury, the planet of trade, is linked with a house of business"],[P.Sun.top||L.top,"the Sun or the Lagna lord is strong enough to lead"]],
+    [[lord(3).grade==="strained",`the 3rd lord ${lord(3).planet} is under strain`],[lord(7).planet!==lord(3).planet&&lord(7).grade==="strained",`the 7th lord ${lord(7).planet} is under strain`]]);
+  R("multi_income",[[occ(11).length>=2,`${s23And(occ(11))} are in the 11th`],[lord(2).planet===lord(11).planet,`${rrAn(lord(2).planet)} rules both the 2nd and the 11th`],[lord(11).company.length>=2,`the 11th lord ${lord(11).planet} is with ${s23And(lord(11).company)}`],[F.dhana.length>=2,`${F.dhana.length} separate Dhana combinations`],[RASHI[s23HouseSign(lg-1,11)].mode==="Dwisabhava"||RASHI[s23HouseSign(lg-1,2)].mode==="Dwisabhava","a dual sign falls on a house of income"],[links(3,11).length>0,lk(3,11)],[links(10,11).length>0,lk(10,11)]],
+    [[lord(11).grade==="strained",`the 11th lord ${lord(11).planet} is under strain`]]);
+  R("property",[[lord(4).grade==="well",`the 4th lord ${lord(4).planet} is strong`],[lord(4).planet!=="Mars"&&(well("Mars")||P.Mars.top),"Mars, the significator of land, is strong"],[aspectsHouse(lord(4).planet,4),`the 4th lord ${lord(4).planet} aspects its own house`],[touches("Jupiter",4)||touches("Venus",4),"a benefic supports the 4th"],[links(4,9).length+links(4,11).length>0,lk(4,9)||lk(4,11)],[rrVarga(F,4,lord(4).planet).state==="lifted",`in the D4, ${rrVarga(F,4,lord(4).planet).text}`]],
+    [[lord(4).grade==="strained",`the 4th lord ${lord(4).planet} is under strain`],[occ(4).some(p=>["Saturn","Rahu","Ketu"].includes(p)),`${s23And(occ(4).filter(p=>["Saturn","Rahu","Ketu"].includes(p)))} in the 4th unsettles it`]]);
+  R("higher",[[occ(9).length>=2,`${s23And(occ(9))} are in the 9th`],[lord(9).grade==="well",`the 9th lord ${lord(9).planet} is strong`],[aspectsHouse("Jupiter",9)||at("Jupiter",9),"Jupiter supports the 9th"],[at("Jupiter",1,5),`Jupiter is in the ${ord(P.Jupiter.house)}`],[L.house===9,`the Lagna lord ${L.planet} is in the 9th`],[lord(9).house===1||lord(9).house===5||lord(9).house===9,`the 9th lord is in the ${ord(lord(9).house)}`],[is(9,12),rise]],
+    [[lord(9).grade==="strained",`the 9th lord ${lord(9).planet} is under strain`]]);
+  R("spiritual",[[at("Jupiter",1,5,9,12),`Jupiter is in the ${ord(P.Jupiter.house)}`],[at("Ketu",1,5,8,9,12),`Ketu is in the ${ord(P.Ketu.house)}`],[tied("Ketu","Jupiter")||tied("Ketu","Moon"),"Ketu is linked with Jupiter or the Moon"],[at("Moon",8,9,12)||P.Moon.sign===11,pl("Moon")],[count([8,9,12])>=4,`${count([8,9,12])} planets are in the 8th, 9th and 12th`],[[1,5,8,9,12].includes(lord(12).house),`the 12th lord ${lord(12).planet} is in the ${ord(lord(12).house)}`],[links(5,9).length+links(9,12).length>0,lk(5,9)||lk(9,12)]],
+    [[count([2,7,11])>=4,`${count([2,7,11])} planets are in the 2nd, 7th and 11th, houses of worldly life`]]);
+  R("research",[[occ(8).length>=2,`${s23And(occ(8))} are in the 8th`],[[1,5,9,10].includes(lord(8).house),`the 8th lord ${lord(8).planet} is in the ${ord(lord(8).house)}`],[at("Mercury",8)||at("Moon",8)||lord(5).house===8||lord(9).house===8,"the mind or a house of learning is linked with the 8th"],[tied("Ketu","Mercury")||tied("Ketu","Jupiter"),"Ketu sharpens Mercury or Jupiter"],[at("Ketu",1,5,8,9),`Ketu is in the ${ord(P.Ketu.house)}`],[is(8),rise],[links(8,9).length+links(5,8).length>0,lk(8,9)||lk(5,8)]]);
+  R("service",[[occ(6).length>=2,`${s23And(occ(6))} are in the 6th`],[[1,10].includes(lord(6).house),`the 6th lord ${lord(6).planet} is in the ${ord(lord(6).house)}`],[L.house===6||lord(10).house===6,"the Lagna or the career lord is in the 6th"],[is(6,4),rise],[at("Moon",6)||at("Jupiter",6)||at("Mercury",6),"a gentle planet serves in the 6th"],[links(6,10).length>0,lk(6,10)]]);
+  R("arts",[[P.Venus.top,pl("Venus")],[at("Venus",1,2,3,5,10),`Venus is in the ${ord(P.Venus.house)}`],[is(2,7),rise],[together("Venus","Moon")||together("Venus","Mercury"),"Venus is with the Moon or Mercury"],[touches("Venus",5)||touches("Venus",3),"Venus is linked with the 3rd or the 5th"]],
+    [[low("Venus"),`Venus is under strain: ${P.Venus.down.join(", ")}`]]);
+  R("discipline",[[P.Saturn.top,pl("Saturn")],[is(10,11),rise],[at("Saturn",3,6,10,11),`Saturn is in the ${ord(P.Saturn.house)}, where it gives endurance`],[aspectsHouse("Saturn",1)||at("Saturn",1),"Saturn steadies the Lagna"],[touches("Saturn",10),"Saturn is linked with the 10th"],[tied("Saturn",L.planet)&&L.planet!=="Saturn","Saturn is linked with the Lagna lord"]],
+    [[low("Saturn"),`Saturn is under strain: ${P.Saturn.down.join(", ")}`]]);
+  R("partnership",[[lord(7).grade==="well",`the 7th lord ${lord(7).planet} is strong`],[L.house===7||lord(7).house===1,"the Lagna and the 7th are linked by their lords"],[touches("Jupiter",7),"Jupiter supports the 7th"],[at("Venus",7)||well("Venus"),pl("Venus")],[is(7,2),rise],[occ(7).some(p=>["Moon","Mercury"].includes(p)),"a gentle planet is in the 7th"]],
+    [[lord(7).grade==="strained",`the 7th lord ${lord(7).planet} is under strain`],[occ(7).some(p=>["Saturn","Mars","Rahu","Ketu"].includes(p)),`${s23And(occ(7).filter(p=>["Saturn","Mars","Rahu","Ketu"].includes(p)))} in the 7th tests partnership`]]);
+  R("caring",[[is(4,12),rise],[at("Moon",1,4,5,7,10),`the Moon is in the ${ord(P.Moon.house)}`],[well("Moon")||P.Moon.top,pl("Moon")],[tied("Moon","Jupiter"),"Jupiter and the Moon are linked"],[tied("Moon","Venus"),"Venus and the Moon are linked"]],
+    [[low("Moon"),`the Moon is under strain: ${P.Moon.down.join(", ")}`]]);
+  R("foreign",[[at("Rahu",1,7,9,12),`Rahu is in the ${ord(P.Rahu.house)}`],[[7,9,12].includes(L.house),`the Lagna lord is in the ${ord(L.house)}`],[[9,12].includes(lord(4).house),`the 4th lord, of home, is in the ${ord(lord(4).house)}`],[occ(12).length>=2,`${s23And(occ(12))} are in the 12th`],[links(9,12).length>0,lk(9,12)],[links(7,12).length>0,lk(7,12)],[links(10,12).length>0,lk(10,12)]],
+    [[touches("Saturn",4)&&at("Moon",4),"the Moon in the 4th holds you to your home"]]);
+  const rank={strong:3,moderate:2,mixed:1,verify:0};
+  return out.sort((a,b)=>rank[b.level]-rank[a.level] || b.weight-a.weight || (a.key<b.key?-1:1));
+}
+
+/* ---- when an area is active ---- */
+function rrAreaTies(F, area, p){
+  const x=F.P[p], out=[], hs=area.houses.slice(0, area.key==="self"?1:2);
+  for(const h of hs){ if(x.rules.includes(h)) out.push(`rules the ${ord(h)}`); if(x.house===h) out.push(`is in the ${ord(h)}`); }
+  if(area.karakas.includes(p)) out.push("is its natural significator");
+  return out;
+}
+function rrAreaPeriods(F, area, years, max){
+  const D=F.input.D, now=F.input.now, out=[];
+  if(!D || !D.running) return out;
+  const end=new Date(now.getTime()+years*RR_YEAR);
+  for(const m of D.timeline) for(const b of m.bhuktis){
+    if(b.end<=now || b.start>=end) continue;
+    const mt=rrAreaTies(F, area, m.lord), bt=rrAreaTies(F, area, b.lord);
+    if(bt.length && (mt.length || bt.length>1 || bt[0].startsWith("rules") || bt[0].startsWith("is in")))
+      out.push({maha:m.lord, bhukti:b.lord, start:b.start, end:b.end, now:b.start<=now, both:mt.length>0, why:`${rrAn(b.lord)} ${s23And(bt)}${mt.length && m.lord!==b.lord?`; ${s23Nm(m.lord)} ${s23And(mt)}`:""}`});
+  }
+  return out.sort((a,b)=>(b.now-a.now)||(b.both-a.both)||(a.start-b.start)).slice(0,max).sort((a,b)=>a.start-b.start);
+}
+
+/* ---- a life area ---- */
+function rrReasons(xs, n){ return s23And(xs.slice(0,n||3)); }
+function rrArea(F, area, themes, yogaList, used){
+  const {P, occ, lord, ctx}=F, main=lord(area.main), key=area.key, H=area.houses, inMain=occ(area.main);
+  const summary=[], strengths=[], modifiers=[], contradictions=[], nm=h=>h===area.main ? area.noun : RR_SHORT[h];
+  summary.push(rrS(rrAreaLead(area, main), `The ${ord(area.main)} house (${RR_SHORT[area.main]}) is ruled by ${s23Nm(main.planet)}; ${rrPlace(main)}. The house it sits in shows where its results appear.`));
+  // who colours the area: planets in the house first, then those with its lord, then its lord
+  const colour=rrUniq([...inMain, main.planet, ...main.company, ...F.P[main.planet].aspectedBy.filter(p=>p==="Jupiter")]).slice(0,3);
+  const words=colour.map(p=>RR_ADDS[key][p]);
+  summary.push(rrS(`${area.adds}${rrList(words)}.`, colour.map(p=>`${rrAn(p)} ${P[p].house===area.main?`is in the ${ord(area.main)}`:p===main.planet?`rules the ${ord(area.main)}`:P[p].sign===main.sign?`is with the ${ord(area.main)} lord`:`aspects the ${ord(area.main)} lord`}`).join("; ")+"."));
+  summary.push(rrS(area.grade[main.grade], `${rrPlace(main)}. Strengthened by: ${main.up.join(", ")||"nothing in her lists"}. Weakened by: ${main.down.join(", ")||"nothing in her lists"}.`));
+  if(key==="self") summary.push(rrS(RR_MIND[RASHI[P.Mercury.sign].tatwa], `${rrPlace(P.Mercury)}: a${RASHI[P.Mercury.sign].tatwa==="Agni"?"n":""} ${RASHI[P.Mercury.sign].tatwa} sign.`));
+  // the main divisional chart
+  const vs=rrUniq([main.planet, ...area.karakas]).map(p=>rrVarga(F, area.varga, p)), v0=vs[0], vn=(VARGAS.find(v=>v.n===area.varga)||{}).name;
+  if(area.varga!==2 && v0.state!=="held"){
+    const agree=(v0.state==="lifted")===(main.grade!=="strained");
+    summary.push(rrS(RR_VARGA_LINE[key][v0.state], `D${area.varga} (${vn}): ${v0.text}. ${agree?"It agrees with the birth chart.":"It differs from the birth chart, so the reading is held in the middle."}`));
+    if(!agree) contradictions.push(`The birth chart grades the ${ord(area.main)} lord ${main.planet} as ${RR_GRADE_WORD[main.grade]}, while in the D${area.varga} it is ${v0.state==="lifted"?"well placed":"weakly placed"}.`);
+  }
+  // strengths and modifying factors, each from its own basis
+  const say=(list, t, why, id, neutral, elsewhere)=>{ const again=elsewhere || used.has(t) || (id && used.has(id)); used.add(t); if(id) used.add(id); list.push(Object.assign(rrS(t, why), {again:!!again, neutral:!!neutral})); };   // again: said under another heading, so counted here but not repeated
+  for(const h of H){
+    const x=lord(h), dup=H.indexOf(h)!==H.findIndex(k=>lord(k).planet===x.planet);
+    if(dup) continue;
+    const mine=H.filter(k=>lord(k).planet===x.planet), what=s23And(mine.map(nm)), id=`${x.planet}:${x.grade}:${mine.includes(area.main)?key:""}`, elsewhere=!mine.includes(area.main) && mine.every(k=>RR_AREAS.some(a=>a.main===k));
+    if(x.grade==="well") say(strengths, `The planet that governs ${what} is well placed.`, `${rrPlace(x)}, ${rrRules(x)}: ${rrReasons(x.up)}.`, id, false, elsewhere);
+    else if(x.grade==="strained") say(modifiers, `What governs ${what} is under some strain, so ${RR_EASE[mine[0]]}.`, `${rrPlace(x)}, ${rrRules(x)}: ${rrReasons(x.down)}.`, id, false, elsewhere);
+    else if(h===area.main) say(modifiers, `Support for ${what} is mixed: ${rrPlain(x)}.`, `${rrPlace(x)}. For: ${rrReasons(x.up)||"little"}. Against: ${rrReasons(x.down)||"little"}.`, "", true);
+  }
+  for(const p of area.karakas) if(!H.some(h=>lord(h).planet===p)){
+    const x=P[p];
+    if(x.grade==="well") say(strengths, `${rrAn(p)}, the natural significator of ${area.topic}, is strong.`, `${rrPlace(x)}: ${rrReasons(x.up)}.`, `sig:${p}`);
+    else if(x.grade==="strained") say(modifiers, `${rrAn(p)}, the natural significator of ${area.topic}, needs support.`, `${rrPlace(x)}: ${rrReasons(x.down)}.`, `sig:${p}`);
+  }
+  const ben=[...inMain, ...s23AspectsOn(ctx, s23HouseSign(ctx.lagna, area.main)).map(a=>a.by)].filter(p=>["Jupiter","Venus","Mercury","Moon"].includes(p) && p!==main.planet && P[p].flag!=="debilitated");
+  const hard=[...inMain, ...s23AspectsOn(ctx, s23HouseSign(ctx.lagna, area.main)).map(a=>a.by)].filter(p=>["Saturn","Mars","Rahu","Ketu"].includes(p) && p!==main.planet);
+  if(ben.length) say(strengths, `${rrCap(s23And(rrUniq(ben).map(s23Nm)))} ${rrUniq(ben).length>1?"lend":"lends"} ${area.noun} direct support.`, rrUniq(ben).map(p=>`${rrAn(p)} ${P[p].house===area.main?"is in":"aspects"} the ${ord(area.main)}`).join("; ")+".");
+  if(hard.length) say(modifiers, `${rrCap(s23And(rrUniq(hard).map(s23Nm)))} ${rrUniq(hard).length>1?"bring":"brings"} ${s23And(rrUniq(hard).map(p=>RR_TEST[p]))} to ${area.noun}.`, rrUniq(hard).map(p=>`${rrAn(p)} ${P[p].house===area.main?"is in":"aspects"} the ${ord(area.main)}`).join("; ")+".");
+  if(inMain.includes(main.planet)) say(strengths, `The house of ${area.noun} has its own ruler in it, which makes it more self-reliant.`, `${rrAn(main.planet)} is in the ${ord(area.main)}, its own house.`);
+  const ys=yogaList.filter(y=>y.formed && area.yogas.includes(y.key));
+  for(const y of ys.slice(0,3)) say(["deha_kashta","sakata","guru_chandala"].includes(y.key)?modifiers:strengths, `${y.name}${RR_YOGA_MEANING[y.key]||RR_YOGA_ALSO[y.key]?`, traditionally linked with ${RR_YOGA_MEANING[y.key]||RR_YOGA_ALSO[y.key]},`:""} is formed${y.strength==="strong"?" and strong":y.strength==="weak"?", though its planets are weak":", with some modifying factors"}.`, `${y.how.join(" ")} (${y.source})`, `yoga:${y.key}`);
+  const tm=themes.filter(t=>area.themes.includes(t.key) && ["strong","moderate"].includes(t.level)).slice(0,3), tn=tm.filter(t=>!used.has("theme:"+t.key)).slice(0,2);
+  if(tm.length){ const u=tn.length?tn:tm.slice(0,1); u.forEach(t=>used.add("theme:"+t.key)); strengths.unshift(Object.assign(rrS(`Several separate factors point to ${rrList(u.map(t=>t.noun))}.`, u.map(t=>`${t.title}: ${t.for.join("; ")}`).join(". ")+"."), {again:!tn.length})); }
+  if(main.up.length && main.down.length) contradictions.push(`${rrAn(main.planet)}: ${main.up.join(", ")} on one side; ${main.down.join(", ")} on the other.`);
+  if(strengths.length && modifiers.length && !contradictions.length) contradictions.push("Supporting and modifying factors come from different planets, so results may differ from one period to another.");
+  const periods=rrAreaPeriods(F, area, 12, 4);
+  const plus=strengths.length+(v0.state==="lifted"?1:0)+(main.grade==="well"?1:0), minus=modifiers.filter(x=>!x.neutral).length+(v0.state==="lowered"?1:0)+(main.grade==="strained"?1:0);
+  const level= F.edge || plus+minus<2 ? "verify" : plus>=4 && plus-minus>=2 && main.grade==="well" ? "strong" : plus>minus ? "moderate" : "mixed";
+  const show=(list, none, seen)=>{ const v=list.filter(x=>!x.again).slice(0,4); return v.length ? v : [list.length ? rrS(seen, list.map(x=>x.why).join(" ")) : none]; };
+  const shownS=show(strengths, rrS(`No single factor stands out as strong for ${area.topic}; steady effort counts for more than luck.`, "None of the houses read here has a lord, significator or benefic graded as well placed."), `The supports for ${area.topic} are described under other headings.`);
+  const shownM=show(modifiers, rrS(`No important obstacle to ${area.topic} shows up in the rules used here.`, "None of the houses read here has a strained lord or a hard planet on it."), `The cautions for ${area.topic} are described under other headings.`);
+  return {key, title:area.title, level, summary, strengths:shownS, modifiers:shownM, themes:tm, all:{strengths, modifiers}, contradictions, periods, plus, minus, main:main.planet, topic:area.topic,
+    note: key==="health" ? "Astrology is not a substitute for professional medical advice. This section describes traditional wellness themes only." : key==="children" ? "Traditional themes only. The chart cannot tell whether or when someone will have children, and this is not medical advice." : "",
+    evidence:{
+      houses:H.map(h=>({house:h, sign:RASHI[s23HouseSign(ctx.lagna,h)].sanskrit, means:RR_FIELD[h], lord:lord(h).planet, lordPlace:rrPlace(lord(h)), grade:lord(h).grade, occupants:occ(h), aspects:rrUniq(s23AspectsOn(ctx, s23HouseSign(ctx.lagna,h)).map(a=>a.by))})),
+      planets:rrUniq([...H.map(h=>lord(h).planet), ...area.karakas, ...area.also]).map(p=>P[p]),
+      links:rrUniq(H.flatMap((a,i)=>H.slice(i+1).flatMap(b=>F.links(a,b)))),
+      yogas:ys.map(y=>({name:y.name, how:y.how, source:y.source, strength:y.strength})),
+      varga:{n:area.varga, name:vn, lines:vs.map(v=>v.text)}}};
+}
+const RR_GRADE_WORD={well:"well placed", mixed:"mixed", strained:"under strain"};
+const RR_TEST={Saturn:"delay", Mars:"urgency", Rahu:"restlessness", Ketu:"detachment"};
+const RR_EASE={1:"self-care and steady confidence need attention", 2:"saving takes conscious effort", 3:"initiative comes in bursts", 4:"settling down takes time", 5:"plans benefit from a second opinion", 6:"routines are easily disturbed",
+  7:"agreements with others need care", 8:"changes may feel heavier than they look", 9:"guidance has to be chosen carefully", 10:"progress may not be in a straight line", 11:"gains arrive less evenly than expected", 12:"expenses and rest need watching"};
+function rrPlain(x){                                   // the mixed grade in everyday words
+  if(x.top) return "real ability is present, but the surroundings make it harder to use";
+  if([6,8,12].includes(x.house)) return "help is there, but it comes after effort or change";
+  if(x.down.some(d=>d.startsWith("with "))) return "good support comes together with a demanding influence";
+  return "helpful and testing influences are close to balance";
+}
+const RR_LEAD={
+  self:(m,t)=>`${t}.`, wealth:(m,t)=>`On the money side, ${t}.`, career:(m,t)=>`In your profession, ${t}.`, business:(m,t)=>`For independent work, ${t}.`, property:(m,t)=>`Where home is concerned, ${t}.`,
+  marriage:(m,t)=>`In marriage and close ties, ${t}.`, children:(m,t)=>`In family life, ${t}.`, spirit:(m,t)=>`On the spiritual side, ${t}.`, abroad:(m,t)=>`As for travel, ${t}.`, health:(m,t)=>`For everyday wellbeing, ${t}.`};
+function rrAreaLead(area, main){ return RR_LEAD[area.key](main, RR_LORD[area.key][main.house]); }
+const RR_VARGA_LINE={
+  self:{lifted:"The finer chart of inner strength is supportive and suggests that your direction becomes clearer with age.", lowered:"The finer chart of inner strength is less supportive, so self-knowledge matters as much as effort."},
+  career:{lifted:"The divisional chart of profession supports your public role.", lowered:"The divisional chart of profession shows more effort behind the scenes than others may notice."},
+  business:{lifted:"The divisional chart of profession gives your initiative room to grow.", lowered:"The divisional chart of profession advises patience before you expand."},
+  property:{lifted:"The divisional chart of home and assets favours lasting assets.", lowered:"The divisional chart of home and assets asks for care over timing and terms."},
+  marriage:{lifted:"The Navāṁśa, the traditional chart of marriage, strengthens the picture as the years go by.", lowered:"The Navāṁśa, the traditional chart of marriage, suggests that harmony is something the two of you build."},
+  children:{lifted:"The divisional chart of children is encouraging in the traditional reading.", lowered:"The divisional chart of children advises patience and few fixed expectations."},
+  spirit:{lifted:"The Navāṁśa deepens this side of life with maturity.", lowered:"The Navāṁśa suggests that your beliefs will change shape more than once."},
+  abroad:{lifted:"The divisional chart of home and residence is comfortable with distance.", lowered:"The divisional chart of home and residence keeps a pull towards familiar ground."},
+  health:{lifted:"The Navāṁśa adds staying power to your routines.", lowered:"The Navāṁśa suggests making your routines simple enough to keep."}
+};
+
+/* ---- yogas ---- */
+function rrYogaList(F){
+  const {ctx, P, yogas}=F, rows=Object.fromEntries((S23.yogas||[]).map(r=>[r.key,r])), run=[ctx.maha, ctx.bhukti].filter(Boolean), out=[];
+  const strengthOf=ps=>{ const g=ps.map(p=>P[p].grade); return g.every(x=>x==="well")?"strong":g.every(x=>x==="strained")?"weak":"mixed"; };
+  const mk=(key,o)=>out.push(Object.assign({key, name:rows[key]?rows[key].name:RR_YOGA_NAME[key], source:rows[key]?rows[key].source:RR_STANDARD, rule:rows[key]?rows[key].definition:RR_YOGA_RULE[key], hers:!!rows[key]}, o, {planets:o.planets||[], active:(o.planets||[]).filter(p=>run.includes(p))}));
+  for(const key of Object.keys(yogas)) mk(key, {formed:yogas[key].formed, how:yogas[key].how, planets:yogas[key].planets, strength:yogas[key].formed?yogas[key].strength:null, cancel:yogas[key].cancel, with:yogas[key].with});
+  const dh=F.dhana, dp=s23SortPlanets(dh.flatMap(d=>[d.a,d.b]));
+  mk("dhana",{formed:dh.length>0, how:dh.map(d=>`${rrAn(d.a)} (lord of the ${s23And(d.a_rules.map(ord))}) and ${s23Nm(d.b)} (lord of the ${s23And(d.b_rules.map(ord))}): ${s23And(d.how)}.`), planets:dp, strength:dh.length?strengthOf(dp):null, cancel:[], with:[]});
+  const ex=F.exchanges, ep=s23SortPlanets(ex.flatMap(d=>[d.a,d.b]));
+  mk("parivartana",{formed:ex.length>0, how:ex.map(d=>`${d.kind} Parivartana: the ${ord(d.houses[0])} lord ${d.a} and the ${ord(d.houses[1])} lord ${d.b} exchange signs.`), planets:ep, strength:ex.length?strengthOf(ep):null, cancel:[], with:[]});
+  return out;
+}
+function rrYogaWhyNot(F, key){                       // what the chart has instead, for a yoga that is not formed
+  const {P, lord, ctx}=F, from=(a,b)=>((P[b].sign-P[a].sign)%12+12)%12+1;
+  switch(key){
+    case "raja": return "No lord of a Kendra (1, 4, 7, 10) and lord of a Trikoṇa (1, 5, 9) are together, aspect each other or exchange signs.";
+    case "dhana": return "The lords of the 2nd and 11th are not joined with one another or with the lords of the 1st, 5th and 9th.";
+    case "lakshmi": return `${rrPlace(lord(9))}, rules the 9th; the 1st lord ${lord(1).planet} is ${P[lord(1).planet].dignity.toLowerCase()} in the ${ord(lord(1).house)}. The rule needs a 9th lord in its own or exaltation sign in a Kendra or Trikoṇa and a strong 1st lord.`;
+    case "saraswati": return `Mercury is in the ${ord(P.Mercury.house)}, Jupiter in the ${ord(P.Jupiter.house)} and Venus in the ${ord(P.Venus.house)}. All three must be in Kendras, Trikoṇas or the 2nd.`;
+    case "budha_aditya": return `The Sun is in the ${ord(P.Sun.house)} and Mercury in the ${ord(P.Mercury.house)}; they must share a sign.`;
+    case "gaja_kesari": return `Jupiter is in the ${ord(from("Moon","Jupiter"))} from the Moon; it must be in the 1st, 4th, 7th or 10th from it.`;
+    case "viparita_raja": return "No lord of the 6th, 8th or 12th is in another of these houses, and no two of these lords are joined.";
+    case "neecha_bhanga": { const low=S23_PLANETS.filter(p=>P[p].flag==="debilitated"); return low.length ? `${s23And(low)} ${low.length>1?"are":"is"} debilitated, and no cancelling condition is met.` : "No planet is debilitated, so there is nothing to cancel."; }
+    case "pancha_mahapurusha": return "Neither Mars, Mercury, Jupiter, Venus nor Saturn is in its own or exaltation sign in a Kendra.";
+    case "parivartana": return "No two planets sit in each other's signs.";
+  }
+  return "";
+}
+function rrYogas(F, list){
+  return RR_YOGA_ORDER.map(key=>{
+    const y=list.find(x=>x.key===key), P=F.P, up=[], down=[];
+    if(!y.formed) return Object.assign({}, y, {meaning:RR_YOGA_MEANING[key], whyNot:rrYogaWhyNot(F,key), level:null});
+    for(const p of y.planets){ if(P[p].up.length) up.push(`${rrAn(p)}: ${P[p].up.join(", ")}`); if(P[p].down.length) down.push(`${rrAn(p)}: ${P[p].down.join(", ")}`); }
+    for(const w of y.with||[]) if(!down.includes(w)) down.push(w);
+    if(key==="budha_aditya"){ const g=Math.abs(F.ctx.degs.Sun-F.ctx.degs.Mercury); if(g<=COMBUST_ORB) down.push(`Mercury is only ${g.toFixed(1)}° from the Sun. Standard texts call this combust and weaker; in her class combustion does not count against Mercury`); }
+    if(key==="gaja_kesari" && P.Jupiter.flag==="debilitated") down.push("Jupiter is debilitated, which lowers the yoga");
+    const strained=y.planets.filter(p=>P[p].grade==="strained").length;
+    const level = y.cancel.length || strained===y.planets.length ? "mixed" : strained===0 && y.strength==="strong" ? "strong" : strained===0 ? "moderate" : "mixed";
+    const active=y.active.length ? `Its planet${y.active.length>1?"s":""} ${s23And(y.active.map(s23Nm))} ${y.active.length>1?"are":"is"} running in the present daśā, so it is active now.`
+      : rrYogaNext(F, y.planets);
+    return Object.assign({}, y, {meaning:RR_YOGA_MEANING[key], up, down, level, activation:active});
+  });
+}
+function rrYogaNext(F, planets){
+  const D=F.input.D, now=F.input.now;
+  if(!D || !D.running) return "No daśā is running at present, so its timing is not read.";
+  const all=D.timeline.flatMap(m=>m.bhuktis.map(b=>({maha:m.lord, bhukti:b.lord, start:b.start, end:b.end}))).filter(b=>b.start>now && planets.includes(b.bhukti));
+  return all.length ? `Its planets are not running now; the next sub-period of one of them is ${all[0].maha}–${all[0].bhukti}, from ${rrMonth(all[0].start)}.` : "No further sub-period of its planets falls within the 120-year span.";
+}
+const RR_MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function rrMonth(d){ return `${RR_MONTHS[d.getMonth()]} ${d.getFullYear()}`; }
+
+/* ---- daśā ---- */
+function rrFields(hs){ return s23And(hs.map(h=>RR_SHORT[h])); }
+function rrPeriodLord(F, p, level, list, same){
+  const x=F.P[p], per=RR_PERIOD[p], house=RR_FIELD[x.house], disp=x.rules.length ? null : F.P[RASHI[x.sign].lord];
+  const verb=level==="maha" ? "This long period" : "This sub-period";
+  if(same) return {planet:p, level, grade:x.grade, facts:x, same:true, summary:[rrS("The sub-period belongs to the same planet, so the points above count twice over.", `${rrAn(p)} rules both levels.`)], areas:[], yogas:[], roles:[], natural:""};
+  const s=[rrS(`${verb} is about ${per.nature}.`, `Natural significance of ${s23Nm(p)}.`)];
+  if(x.rules.length) s.push(rrS(`In your chart it carries matters of ${rrFields(x.rules)}, and works them out through ${house}.`, `${rrAn(p)} rules the ${s23And(x.rules.map(ord))} and sits in the ${ord(x.house)}.`));
+  else s.push(rrS(`In your chart it works through ${house}, and borrows its results from ${s23Nm(disp.planet)}, which looks after ${rrFields(disp.rules)}.`, `${rrPlace(x)}. A node owns no sign: it gives the results of its sign lord, ${s23Nm(disp.planet)}, in the ${ord(disp.house)}.`));
+  s.push(rrS(x.grade==="well" ? per.good : x.grade==="strained" ? `${per.care} ${level==="maha"?"Progress comes through patience and preparation more than speed.":"Keep plans light and leave room for changes."}` : `${per.good} ${per.care}`,
+    `${rrPlace(x)}. For: ${x.up.join(", ")||"nothing in her lists"}. Against: ${x.down.join(", ")||"nothing in her lists"}.`));
+  const areas=RR_AREAS.filter(a=>rrAreaTies(F,a,p).length).map(a=>({title:a.title, main:x.rules.includes(a.main)||x.house===a.main, why:rrAreaTies(F,a,p)}));
+  return {planet:p, level, grade:x.grade, facts:x, summary:s, areas, yogas:list.filter(y=>y.formed && y.planets.includes(p)).map(y=>y.name), roles:(s23RolesAt(F.ctx.lagna, F.ctx.signs)[p]||[]).filter(r=>level==="maha"||r!=="Trishadaya lord"),
+    natural:KARAKATWAS[p] ? KARAKATWAS[p].signifies : ""};
+}
+function rrPair(F, a, b){                               // how the two period lords stand to each other
+  if(a===b) return rrS("The same planet leads both levels, so its themes come through undiluted.", `${rrAn(a)} is lord of both the Mahādaśā and the Bhukti.`);
+  const n=((F.P[b].sign-F.P[a].sign)%12+12)%12+1, why=`${rrAn(b)} is in the ${ord(n)} from ${s23Nm(a)} in the birth chart.`;
+  if(n===1) return rrS("The two period lords stand together in your chart, so their themes arrive as one package.", why);
+  if([5,9].includes(n)) return rrS("The two period lords support each other, which makes it easier to bring their themes together.", why);
+  if([4,7,10].includes(n)) return rrS("The two period lords stand at strong angles to each other: a busy time with visible results and some tension.", why);
+  if([6,8].includes(n)) return rrS("The two period lords pull in different directions, so adjustments and changes of plan are normal now.", why);
+  if([2,12].includes(n)) return rrS("The two period lords stand side by side without much contact, so one theme may have to wait for the other.", why);
+  return rrS("The two period lords cooperate through effort: what you put in is what moves things forward.", why);
+}
+function rrDasha(F, list){
+  const D=F.input.D, now=F.input.now;
+  if(!D || !D.running) return null;
+  const m=D.timeline.find(t=>t.start<=now && now<t.end), b=m.bhuktis.find(t=>t.start<=now && now<t.end) || m.bhuktis[8];
+  const maha=rrPeriodLord(F, m.lord, "maha", list), bhukti=rrPeriodLord(F, b.lord, "bhukti", list, m.lord===b.lord), pair=rrPair(F, m.lord, b.lord);
+  const next=[], span=now.getTime()+8*RR_YEAR;
+  for(const t of D.timeline) for(const x of t.bhuktis) if(x.start>now && x.start.getTime()<span && next.length<7){
+    const f=F.P[x.lord], first=t.bhuktis[0]===x;
+    next.push({maha:t.lord, bhukti:x.lord, start:x.start, end:x.end, newMaha:first, grade:f.grade,
+      text:`${f.rules.length?`Brings ${rrFields(f.rules)} to the fore`:`Stirs up ${RR_PERIOD[x.lord].nature}`}, working through ${RR_SHORT[f.house]}. ${RR_NEXT[f.grade]}`, why:`${rrPlace(f)}, ${rrRules(f)}.`,
+      mahaText:first?`A new main period of ${t.years} years begins: ${RR_PERIOD[t.lord].nature}. In your chart it works through ${RR_FIELD[F.P[t.lord].house]}.`:""});
+  }
+  return {maha:Object.assign(maha,{start:m.start,end:m.end}), bhukti:Object.assign(bhukti,{start:b.start,end:b.end}), pair, next, transit:rrTransit(F)};
+}
+const RR_NEXT={well:"The planet is well placed, a comparatively supportive time.", mixed:"Support and tests come together.", strained:"A time to consolidate, prepare and avoid hurry."};
+function rrTransit(F){
+  const T=F.input.transit; if(!T) return [];
+  const lg=F.ctx.lagna, mo=F.ctx.signs.Moon, out=[];
+  for(const p of ["Jupiter","Saturn","Rahu"]){
+    const s=rashiOf(T[p]).n-1, hl=s23HouseOf(lg,s), hm=((s-mo)%12+12)%12+1;
+    const good=p==="Jupiter"?[2,5,7,9,11].includes(hm):[3,6,11].includes(hm);
+    out.push({planet:p, houseLagna:hl, houseMoon:hm, good, text:`${p} is passing through your area of ${RR_SHORT[hl]}${p==="Saturn" && [12,1,2].includes(hm)?", during Sāḍe Sātī, a slower and more serious phase":""}: ${good?"traditionally a helpful position.":RR_TRANSIT[p]}`, why:`Transit ${p} is in ${RASHI[s].sanskrit}: the ${ord(hl)} from the Lagna and the ${ord(hm)} from the Moon.`});
+  }
+  return out;
+}
+const RR_TRANSIT={Jupiter:"growth here needs some patience.", Saturn:"this part of life asks for steady work.", Rahu:"new wishes appear here, and not all of them will last."};
+
+/* ---- executive summary: 500 to 800 words, by themes and not by houses ---- */
+function rrSummary(F, themes, areas, dasha, list){
+  const {P, lord, occ, ctx}=F, L=lord(1), lg=ctx.lagna+1, A=Object.fromEntries(areas.map(a=>[a.key,a])), out=[], T=themes.filter(t=>t.level==="strong"||t.level==="moderate");
+  const top=(T.length>=3?T:themes).slice(0,3), rest=(T.length>=3?T:themes).slice(3,6), full=[...Array(12).keys()].map(i=>i+1).map(h=>[h,occ(h).length]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+  const para=(title, xs)=>out.push({title, s:xs.filter(Boolean)});
+  const why=t=>`${t.title}: ${t.for.join("; ")}${t.against.length?`. Against: ${t.against.join("; ")}`:""}.`;
+  const byNet=areas.slice().sort((a,b)=>(b.plus-b.minus)-(a.plus-a.minus)), bestA=byNet[0], hardA=byNet[byNet.length-1];
+  const el=["Agni","Prithvi","Vayu","Jala"].map(k=>[k, S23_PLANETS.filter(p=>RASHI[P[p].sign].tatwa===k).length]).sort((a,b)=>b[1]-a[1])[0];
+  para("Overall theme",[
+    top.length?rrS(`The strongest thread in this chart is ${top[0].noun}${top.length>1?`, closely joined by ${rrList(top.slice(1).map(t=>t.noun))}`:""}.`, top.map(why).join(" ")):rrS("No single theme dominates this chart; its strengths are spread across several parts of life.","No theme has two independent supports."),
+    full.length?rrS(`Much of the chart's energy gathers around ${RR_FIELD[full[0][0]]}${full.length>1?`, and then around ${RR_FIELD[full[1][0]]}`:""}, so these parts of life keep asking for attention.`, full.slice(0,2).map(([h])=>`${s23And(occ(h))} are in the ${ord(h)}`).join("; ")+"."):rrS("The planets are spread widely, which suggests a varied life with many interests.","No house holds more than one planet."),
+    rrS(RR_ELEMENT[el[0]], `${el[1]} of the nine planets are in ${el[0]} signs.`),
+    ["strong","moderate"].includes(bestA.level) && hardA.level==="mixed"?rrS(`If one contrast runs through the chart, it is between ${bestA.topic}, where support comes readily, and ${hardA.topic}, where patience is asked for.`, `${bestA.title}: ${bestA.plus} supporting, ${bestA.minus} modifying. ${hardA.title}: ${hardA.plus} supporting, ${hardA.minus} modifying.`):rrS("Support is spread fairly evenly across the parts of life read here, so your own priorities decide a great deal.", `The widest gap is between ${bestA.title.toLowerCase()} and ${hardA.title.toLowerCase()}, and it is not wide enough to name.`)]);
+  para("Personality and temperament",[rrS(RR_LAGNA[lg], `Lagna in ${RASHI[lg-1].sanskrit} (${RASHI[lg-1].english}).`), rrS(RR_MOON[ctx.signs.Moon+1], `${rrPlace(P.Moon)}.`),
+    P.Moon.grade==="strained"?rrS("Your mind works hard, sometimes too hard, so quiet and regular rest are more than a luxury.", `The Moon: ${P.Moon.down.join(", ")}.`):P.Moon.grade==="well"?rrS("An inner steadiness helps you recover from setbacks.", `The Moon: ${P.Moon.up.join(", ")}.`):null,
+    occ(1).length?rrS(`People also notice ${rrList(occ(1).slice(0,2).map(p=>RR_ADDS.self[p]))}.`, `${s23And(occ(1))} in the Lagna.`):null]);
+  para("Life purpose and natural strengths",[rrS(`Your sense of purpose is fed by ${RR_FIELD[L.house]}.`, `The Lagna lord ${L.planet} is in the ${ord(L.house)}.`),
+    L.planet!=="Sun"?rrS(`The Sun adds a wish to be recognised through ${RR_FIELD[P.Sun.house]}.`, `${rrPlace(P.Sun)}.`):rrS("Because the Sun itself rules the chart, recognition matters to you, and it lasts longest when it is earned.", `${rrPlace(P.Sun)}, ruler of the Lagna.`),
+    rest.length?rrS(`Alongside the main themes, you can rely on ${rrList(rest.map(t=>t.noun))}.`, rest.map(why).join(" ")):null,
+    L.grade==="well"?rrS("The chart's ruler is strong, so your own effort counts for a great deal.", `${rrPlace(L)}: ${L.up.join(", ")}.`):L.grade==="strained"?rrS("These gifts mature with time; early years may feel like training for what comes later.", `${rrPlace(L)}: ${L.down.join(", ")}.`):rrS("These gifts show most clearly when you choose your surroundings with care.", `${rrPlace(L)}. For: ${L.up.join(", ")||"little"}. Against: ${L.down.join(", ")||"little"}.`)]);
+  const C=lord(10), ent=themes.find(t=>t.key==="enterprise"), adv=themes.find(t=>t.key==="advisory"), v10=F.varga(10).houses, d10=S23_PLANETS.filter(p=>v10[p]===10), cs=rrUniq([...occ(10).slice(0,2), C.planet, ...d10]).slice(0,3);
+  const cp=A.career.periods[0];
+  para("Career and business",[rrS(`Professionally, the chart leans towards ${rrList(cs.map(p=>RR_ADDS.career[p]))}. The setting is ${RR_FIELD[C.house]}.`, `The 10th lord ${C.planet} is in the ${ord(C.house)}${occ(10).length?`; ${s23And(occ(10))} in the 10th`:""}${d10.length?`; in the D10, ${s23And(d10)} in the 10th`:""}.`),
+    rrS(A.career.level==="strong"||A.career.level==="moderate"?"Position and responsibility can build up steadily.":"The route upwards is less direct, and depth of skill is your best protection.", `Career: ${RR_LEVEL[A.career.level].toLowerCase()} (${A.career.plus} supporting and ${A.career.minus} modifying factors).`),
+    ent&&["strong","moderate"].includes(ent.level)?rrS(`There is also real entrepreneurial potential${adv&&["strong","moderate"].includes(adv.level)?", most naturally as a consultant or adviser":", best begun from a skill you already own"}.`, why(ent)):rrS("Running a business is possible, but the chart does not make it the easiest route.", ent?why(ent):"Fewer than two of the enterprise conditions are met."),
+    cp?rrS(cp.now?`Timing is a separate matter: the present ${cp.maha}–${cp.bhukti} period touches career directly.`:`Timing is a separate matter: the next period that touches career directly is ${cp.maha}–${cp.bhukti}, from ${rrMonth(cp.start)}.`, `${cp.why}.`):null]);
+  const W2=lord(2), W11=lord(11), prop=themes.find(t=>t.key==="property"), multi=themes.find(t=>t.key==="multi_income"), dh=list.find(y=>y.key==="dhana");
+  para("Wealth, property and assets",[rrS(W2.planet===W11.planet?`Savings and gains share one source, ${RR_FIELD[W2.house]}, so what helps one helps the other.`:`Savings are fed by ${RR_FIELD[W2.house]}, while larger gains come through ${RR_FIELD[W11.house]}.`, `The 2nd lord ${W2.planet} is in the ${ord(W2.house)}; the 11th lord ${W11.planet} is in the ${ord(W11.house)}.`),
+    rrS(RR_SAVE[W2.grade], `The 2nd lord: ${rrPlace(W2)}. For: ${W2.up.join(", ")||"little"}. Against: ${W2.down.join(", ")||"little"}.`),
+    multi&&["strong","moderate"].includes(multi.level)?rrS("Earning from more than one direction suits you better than depending on a single salary.", why(multi)):null,
+    dh.formed?rrS(`A traditional combination for wealth is present${dh.strength==="strong"?" and strong":dh.strength==="weak"?", though its planets need support":""}.`, dh.how.join(" ")):null,
+    rrS(prop&&["strong","moderate"].includes(prop.level)?"Land or a home of your own is a sound long-term goal.":"Property is best approached slowly, with clear papers and modest borrowing.", prop?why(prop):`The 4th lord ${lord(4).planet} is ${RR_GRADE_WORD[lord(4).grade]}.`)]);
+  const S7=lord(7), V=P.Venus;
+  para("Family and relationships",[rrS(`Close relationships touch on ${RR_FIELD[S7.house]}, and the bond you look for has ${RR_ADDS.marriage[occ(7)[0]||S7.planet]}.`, `The 7th lord ${S7.planet} is in the ${ord(S7.house)}${occ(7).length?`; ${s23And(occ(7))} in the 7th`:""}.`),
+    rrS(A.marriage.level==="mixed"||A.marriage.level==="verify"?"Affection and strain both appear, so openness and patience do more than hoping for perfect harmony.":"The overall picture is supportive, provided both people have room to grow.", `Marriage: ${A.marriage.plus} supporting and ${A.marriage.minus} modifying factors; Venus is ${RR_GRADE_WORD[V.grade]}.`),
+    rrS(RR_LOVE[V.grade], `${rrPlace(V)}. For: ${V.up.join(", ")||"little"}. Against: ${V.down.join(", ")||"little"}.`),
+    rrS(`With children, students or younger relatives you show ${RR_ADDS.children[occ(5)[0]||lord(5).planet]}.`, `${occ(5).length?`${s23And(occ(5))} in the 5th`:`The 5th lord is ${lord(5).planet}`}.`)]);
+  const N=lord(9), sp=themes.find(t=>t.key==="spiritual"), rs=themes.find(t=>t.key==="research");
+  para("Spirituality and higher knowledge",[rrS(`Your search for meaning is marked by ${rrList(rrUniq([...occ(9), N.planet]).slice(0,2).map(p=>RR_ADDS.spirit[p]))}.`, `${occ(9).length?`${s23And(occ(9))} in the 9th; `:""}the 9th lord is ${N.planet}, in the ${ord(N.house)}.`),
+    sp&&sp.level==="strong"?rrS("This is a central part of the chart and deserves regular time.", why(sp)):sp&&sp.level==="moderate"?rrS("A simple, regular practice would suit you well.", why(sp)):rrS("It is likely to stay in the background unless you make room for it.", sp?why(sp):"Fewer than two of the conditions for this theme are met."),
+    rs&&["strong","moderate"].includes(rs.level)&&!top.includes(rs)&&!rest.includes(rs)?rrS("Subjects that call for investigation, including traditional knowledge, may hold your interest.", why(rs)):null]);
+  const goodP=S23_PLANETS.filter(p=>P[p].grade==="well"), badP=S23_PLANETS.filter(p=>P[p].grade==="strained"), hard=rrUniq(badP.flatMap(p=>P[p].rules)).slice(0,3), ease=rrUniq(goodP.flatMap(p=>P[p].rules)).slice(0,3);
+  const best=areas.filter(a=>a.level==="strong"||a.level==="moderate").sort((a,b)=>(b.plus-b.minus)-(a.plus-a.minus)).slice(0,2);
+  para("Opportunities and challenges",[
+    ease.length?rrS(`Your best openings lie in matters of ${rrFields(ease)}, where the ruling planets are strong.`, goodP.map(p=>`${rrPlace(P[p])}`).join("; ")+"."):best.length?rrS(`Your best openings lie in ${s23And(best.map(a=>a.topic))}, where support outweighs difficulty.`, best.map(a=>`${a.title}: ${a.plus} supporting, ${a.minus} modifying`).join("; ")+"."):rrS("Openings come through persistence more than through early luck.", "No planet is graded as well placed."),
+    hard.length?rrS(`The main tests concern ${rrFields(hard)}: plan ahead here, keep reserves and ask for good advice.`, badP.map(p=>`${rrAn(p)}: ${P[p].down.join(", ")}`).join("; ")+"."):rrS("No house ruler is under heavy strain, so the tests are more about choosing priorities than overcoming obstacles.", "No planet that rules a house is graded as strained."),
+    rrS("These are tendencies to work with and not fixed outcomes; your choices, effort and circumstances shape what becomes of them.", "Every reading here is a tendency within the selected astrological rules.")]);
+  if(dasha) para("Your current life phase",[rrS(`You are in the ${dasha.maha.planet} period until ${rrMonth(dasha.maha.end)}, and within it the ${dasha.bhukti.planet} sub-period until ${rrMonth(dasha.bhukti.end)}.`, "Vimśottarī daśā from the Moon's nakṣatra at birth."),
+    rrS(dasha.maha.planet===dasha.bhukti.planet?`Both point to ${RR_PERIOD[dasha.maha.planet].nature}.`:`The long period brings ${RR_PERIOD[dasha.maha.planet].nature} into focus, and the present stretch adds ${RR_PERIOD[dasha.bhukti.planet].nature}.`, `Natural significance of ${s23Nm(dasha.maha.planet)} and ${s23Nm(dasha.bhukti.planet)}.`),
+    rrS(dasha.maha.grade==="well"?"The birth chart supports this phase well, so it is a good time to build.":dasha.maha.grade==="strained"?"The birth chart asks for patience in this phase: inner work, preparation and simple plans serve you better than big gambles.":"The birth chart gives this phase both help and tests, so steady progress is a fair expectation.", `${rrPlace(P[dasha.maha.planet])}. For: ${P[dasha.maha.planet].up.join(", ")||"little"}. Against: ${P[dasha.maha.planet].down.join(", ")||"little"}.`),
+    (()=>{ const nm=F.input.D.timeline.find(t=>t.start>F.input.now); return nm?rrS(`The next main period, ${nm.lord}, begins in ${rrMonth(nm.start)} and turns attention to ${RR_FIELD[P[nm.lord].house]}.`, `${rrPlace(P[nm.lord])}.`):null; })(),
+    dasha.transit.length?rrS(`Overhead, for now, Jupiter is moving through your house of ${RR_SHORT[dasha.transit[0].houseLagna]} and Saturn through your house of ${RR_SHORT[dasha.transit[1].houseLagna]}; treat this as passing weather over the birth chart.`, dasha.transit.slice(0,2).map(t=>t.why).join(" ")):null]);
+  else para("Your current life phase",[rrS("No daśā is running today: today falls outside this chart's 120-year span, so timing is not read.", "Vimśottarī covers 120 years from birth.")]);
+  return out;
+}
+/* points where a small change of birth time would change the reading */
+function rrCautions(F){
+  const out=[], ld=rashiOf(F.input.lagnaLon).deg;
+  if(ld<1 || ld>29) out.push(`The Lagna is within 1° of a sign boundary (${fmtDeg(ld)}). A few minutes' change in the birth time would move every house, so check the time first.`);
+  for(const p of S23_SEVEN_GRAHAS){ const d=F.ctx.degs[p]; if(d!=null && (d<0.25 || d>29.75)) out.push(`${rrAn(p)} is very close to a sign boundary (${fmtDeg(d)}); another ayanāṁśa could place it in the next sign.`); }
+  if(F.input.age!=null && F.input.age<16) out.push("This is a young person's chart: career, marriage and money are read as themes for later life.");
+  return out;
+}
+/* the last word: natal potential, what is active now, and what is only passing, kept apart */
+function rrClosing(F, themes, areas, dasha){
+  const strong=themes.filter(t=>t.level==="strong").slice(0,4), pick=strong.length?strong:themes.filter(t=>t.level==="moderate").slice(0,3);
+  const care=areas.filter(a=>a.level==="mixed").sort((a,b)=>(a.plus-a.minus)-(b.plus-b.minus)).slice(0,2), out=[];
+  out.push({title:"What the birth chart offers", t:pick.length?`${rrCap(rrList(pick.map(t=>t.noun)))} ${pick.length>1?"have":"has"} the most separate supports and can be relied on throughout life.`:"No theme stands far above the others, so your choices count for more than any single gift."});
+  out.push({title:"What asks for care", t:care.length?`${rrCap(rrList(care.map(a=>a.topic)))} ${care.length>1?"show":"shows"} help and difficulty together; a slower pace works better there.`:"No part of life read here is marked by more difficulty than support."});
+  if(dasha) out.push({title:"What is active now", t:`The ${dasha.maha.planet}–${dasha.bhukti.planet} period brings ${s23And(rrUniq([F.P[dasha.maha.planet].house, F.P[dasha.bhukti.planet].house]).map(h=>RR_SHORT[h]))} forward; use it for what fits, and leave the rest for a later period.`});
+  return out;
+}
+/* The whole reading. input: {ctx, sid, lagnaLon, D (buildDasha), now, transit (sidereal longitudes now, or null), age} */
+function rrReport(input){
+  const F=rrFacts(input), themes=rrThemes(F), list=rrYogaList(F), used=new Set(), areas=RR_AREAS.map(a=>rrArea(F, a, themes, list, used)), dasha=rrDasha(F, list);
+  return {planets:F.P, themes, areas, yogas:rrYogas(F, list), dasha, summary:rrSummary(F, themes, areas, dasha, list), closing:rrClosing(F, themes, areas, dasha), cautions:rrCautions(F)};
+}
+/* READABLE-ENGINE-END */
+/* READABLE-RENDER-START — the first tab, "Your Reading": the model of rrReport() as HTML. Every statement's astrology sits in the
+   panel its button opens. Pure presentation; nothing is worked out here. */
+const RR_OPEN = "View astrological analysis", RR_SHUT = "Hide astrological analysis";
+function rrText(xs){ return `<p>${xs.map(s=>_esc(s.t)).join(" ")}</p>`; }
+function rrUl(xs, cls){ return xs.length ? `<ul${cls?` class="${cls}"`:""}>${xs.map(x=>`<li>${x}</li>`).join("")}</ul>` : ""; }
+function rrWhy(xs){ return `<h5>Why the reading says this</h5><ul class="rr-why">${xs.map(s=>`<li><q>${_esc(s.t)}</q><span>${_esc(s.why)}</span></li>`).join("")}</ul>`; }
+function rrLevel(k){ return k ? `<p class="rr-level" data-level="${k}">${RR_LEVEL[k]}</p>` : ""; }
+function rrPanel(id, inner){
+  return `<button type="button" class="rr-toggle" aria-expanded="false" aria-controls="rr-ev-${id}">${RR_OPEN}</button><div class="rr-evidence" id="rr-ev-${id}" hidden>${inner}</div>`;
+}
+function rrBlock(id, title, inner){ return `<section class="rr-block" id="rr-${id}" aria-labelledby="rr-h-${id}"><h3 id="rr-h-${id}" tabindex="-1">${title}</h3>${inner}</section>`; }
+function rrTable(head, rows){ return `<div class="table-scroll"><table class="rtable"><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+function rrPlanetRow(x){
+  return [`${GLYPH9[x.planet]} ${x.planet}`, `${x.rashi} ${fmtDeg(x.deg)}`, ord(x.house), x.rules.length?x.rules.map(ord).join(", "):"none",
+    _esc(x.dignity)+(x.combust?"; close to the Sun":"")+(x.eclipsed?"; eclipsed by Rāhu":"")+(x.retro?"; retrograde":""), RR_GRADE_WORD[x.grade], _esc(x.up.join(", "))||"—", _esc(x.down.join(", "))||"—"];
+}
+const RR_PLANET_HEAD=["Planet","Sign and degree","House","Rules","Dignity","Grade","Strengthens","Weakens"];
+function rrTwo(a, b){
+  return `<div class="rr-two"><div><h4>Strengths and opportunities</h4>${rrUl(a.map(s=>_esc(s.t)))}</div><div><h4>Modifying factors</h4>${rrUl(b.map(s=>_esc(s.t)))}</div></div>`;
+}
+function rrAreaHtml(a){
+  const e=a.evidence, P=e.planets;
+  const ev=rrWhy([...a.summary, ...a.strengths, ...a.modifiers])
+    +`<h5>Houses, their lords and the planets on them</h5>`+rrTable(["House","Stands for","Lord","In it","Aspected by"], e.houses.map(h=>[`${ord(h.house)} · ${h.sign}`, _esc(h.means), `${_esc(h.lordPlace)} (${RR_GRADE_WORD[h.grade]})`, h.occupants.join(", ")||"—", h.aspects.join(", ")||"—"]))
+    +`<h5>Planets: placement, dignity and strength</h5>`+rrTable(RR_PLANET_HEAD, P.map(rrPlanetRow))
+    +`<h5>Conjunctions, aspects and links between these houses</h5>`+(rrUl([...P.filter(x=>x.company.length).map(x=>`${x.planet} is with ${s23And(x.company)}.`), ...e.links.map(_esc)])||"<p>None.</p>")
+    +`<h5>Supporting yogas</h5>`+(rrUl(e.yogas.map(y=>`<strong>${_esc(y.name)}</strong> (${y.strength}): ${_esc(y.how.join(" "))}${s23Src(y.source)}`))||"<p>None of the yogas read for this area is formed.</p>")
+    +`<h5>Modifying and contradictory factors</h5>`+(rrUl([...a.all.modifiers.map(s=>_esc(s.why)), ...a.contradictions.map(_esc)])||"<p>None in the rules used here.</p>")
+    +`<h5>Divisional chart D${e.varga.n} · ${_esc(e.varga.name||"")}</h5>`+rrUl(e.varga.lines.map(l=>_esc(l)+"."))
+    +`<h5>Daśā periods that touch this area (next 12 years)</h5>`+(rrUl(a.periods.map(p=>`<strong>${p.maha}–${p.bhukti}</strong>, ${_fdate(p.start)} to ${_fdate(p.end)}${p.now?" (now)":""}: ${_esc(p.why)}.`))||"<p>No sub-period in the next 12 years is tied to this area by lordship or placement.</p>")
+    +`<p class="rnote">${a.plus} supporting and ${a.minus} modifying factors were weighed. The daśā shows when the birth chart's potential is active; it adds no promise of its own.</p>`;
+  return rrBlock(a.key, _esc(a.title), rrLevel(a.level)+rrText(a.summary)+rrTwo(a.strengths, a.modifiers)+(a.note?`<p class="rr-note">${_esc(a.note)}</p>`:"")+rrPanel(a.key, ev));
+}
+function rrPeriodHtml(p, word){
+  return `<h4>${GLYPH9[p.planet]} ${p.planet} ${word} <span class="rr-when">${_fdate(p.start)} to ${_fdate(p.end)}</span></h4>${rrText(p.summary)}`;
+}
+function rrPeriodEvidence(p, word){
+  if(p.same) return "";
+  const x=p.facts;
+  return `<h5>${p.planet} ${word}</h5>`+rrUl([`<strong>Natural significance:</strong> ${_esc(p.natural)}.`, `<strong>Rules:</strong> ${x.rules.length?x.rules.map(h=>`the ${ord(h)} (${RR_FIELD[h]})`).join("; "):"no house; it gives the results of its sign lord"}.`,
+    `<strong>Placed:</strong> ${_esc(rrPlace(x))} (${RR_FIELD[x.house]}).`, `<strong>With:</strong> ${x.company.join(", ")||"no planet"}. <strong>Aspected by:</strong> ${x.aspectedBy.join(", ")||"no planet"}.`,
+    `<strong>Strengthens:</strong> ${_esc(x.up.join(", "))||"nothing in her lists"}. <strong>Weakens:</strong> ${_esc(x.down.join(", "))||"nothing in her lists"}.`,
+    `<strong>Yogas it takes part in:</strong> ${_esc(p.yogas.join(", "))||"none of those read here"}.`, `<strong>Roles in her classes:</strong> ${p.roles.join(", ")||"none"}.`,
+    `<strong>Life areas it touches:</strong> ${p.areas.map(a=>`${_esc(a.title)} (${_esc(a.why.join(", "))})`).join("; ")||"none directly"}.`]);
+}
+function rrDashaHtml(d){
+  if(!d) return rrBlock("dasha","Current daśā",`<p>No daśā is running today: today falls outside this chart's 120-year span.</p>`);
+  const areas=rrUniq([...d.maha.areas, ...d.bhukti.areas].filter(a=>a.main).map(a=>a.title));
+  return rrBlock("dasha","Current daśā", rrPeriodHtml(d.maha,"Mahādaśā")+rrPeriodHtml(d.bhukti,"Bhukti")+rrText([d.pair])
+    +(areas.length?`<p><strong>Parts of life now active:</strong> ${_esc(areas.join(", "))}.</p>`:"")
+    +(d.transit.length?`<h4>Passing transits</h4>${rrUl(d.transit.map(t=>_esc(t.text)))}`:"")
+    +`<p class="rr-note">The birth chart shows the potential, the daśā shows which part of it is active, and transits only colour the moment. None of them guarantees an event.</p>`
+    +rrPanel("dasha", rrPeriodEvidence(d.maha,"Mahādaśā")+rrPeriodEvidence(d.bhukti,"Bhukti")+rrWhy([...d.maha.summary, ...d.bhukti.summary, d.pair, ...d.transit.map(t=>({t:t.text, why:t.why}))])));
+}
+function rrYogaHtml(y){
+  if(!y.formed) return `<li><strong>${_esc(y.name)}</strong>: not formed. ${_esc(y.whyNot)}</li>`;
+  const id="y-"+y.key;
+  return `<div class="rr-yoga" data-yoga="${y.key}"><h4>${_esc(y.name)}</h4>${rrLevel(y.level)}<p>Formed in this chart. Traditionally it stands for ${_esc(y.meaning)}. ${_esc(y.activation)}</p>`
+    +rrPanel(id, `<h5>Formation</h5>${rrUl(y.how.map(_esc))}<h5>Rule</h5><p>${_esc(y.rule)}${s23Src(y.source)}</p><h5>Supporting factors</h5>${rrUl(y.up.map(x=>_esc(x)+"."))||"<p>None.</p>"}`
+      +`<h5>Modifying factors</h5>${rrUl(y.down.map(x=>_esc(x.replace(/\.$/,""))+"."))||"<p>None.</p>"}<h5>Cancellation</h5>${rrUl((y.cancel||[]).map(_esc))||"<p>No cancelling condition among the rules used here.</p>"}`)+`</div>`;
+}
+function rrBuildHtml(r, settings){
+  const themes=r.themes.filter(t=>t.level!=="verify").slice(0,6), yes=r.yogas.filter(y=>y.formed), no=r.yogas.filter(y=>!y.formed), dl=rows=>`<dl class="rr-dl">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${_esc(v)}</dd></div>`).join("")}</dl>`;
+  const blocks=[
+    ["birth","Birth details and settings", dl(settings)+r.cautions.map(c=>`<p class="rr-note">${_esc(c)}</p>`).join("")],
+    ["summary","Executive summary", r.summary.map(p=>`<div class="rr-para"><h4>${_esc(p.title)}</h4>${rrText(p.s)}</div>`).join("")+rrPanel("summary", r.summary.map(p=>`<h4>${_esc(p.title)}</h4>${rrWhy(p.s)}`).join(""))],
+    ["themes","Key themes", themes.length ? `<div class="rr-themes">${themes.map(t=>`<div class="rr-theme"><h4>${_esc(t.title)}</h4>${rrLevel(t.level)}<p>${_esc(t.text)}</p></div>`).join("")}</div>`
+      +rrPanel("themes", themes.map(t=>`<h5>${_esc(t.title)}</h5>${rrUl(t.for.map(x=>_esc(x)+"."))}${t.against.length?`<p><strong>Against:</strong> ${_esc(t.against.join("; "))}.</p>`:""}`).join("")+`<p class="rnote">A theme is named only when at least two separate conditions support it. The wording follows how many hold and how many speak against it.</p>`)
+      : `<p>No theme has enough separate supports to be named with confidence.</p>`]];
+  let h=blocks.map(b=>rrBlock(...b)).join("")+r.areas.map(rrAreaHtml).join("")+rrDashaHtml(r.dasha);
+  const toc=[...blocks.map(b=>[b[0],b[1]]), ...r.areas.map(a=>[a.key,a.title]), ["dasha","Current daśā"]];
+  if(r.dasha){ h+=rrBlock("next","Upcoming daśā periods", `<ul class="rr-next">${r.dasha.next.map(n=>`<li><strong>${n.maha}–${n.bhukti}</strong> <span class="rr-when">${_fdate(n.start)} to ${_fdate(n.end)}</span><br>${_esc([n.mahaText, n.text].filter(Boolean).join(" "))}</li>`).join("")}</ul>`
+      +rrPanel("next", rrUl(r.dasha.next.map(n=>`<strong>${n.maha}–${n.bhukti}:</strong> ${_esc(n.why)}`)))); toc.push(["next","Upcoming daśā periods"]); }
+  h+=rrBlock("yogas","Important yogas", (yes.length?yes.map(rrYogaHtml).join(""):"<p>None of the ten yogas read here is formed.</p>")+(no.length?`<h4>Not formed in this chart</h4><ul class="rr-notformed">${no.map(rrYogaHtml).join("")}</ul>`:"")); toc.push(["yogas","Important yogas"]);
+  const s=r.closing; h+=rrBlock("closing","Bringing it together", rrUl(s.map(x=>`<strong>${_esc(x.title)}:</strong> ${_esc(x.t)}`))+`<p class="rr-note">This reading follows traditional Vedic astrology. It is not scientifically established, and it is no substitute for medical, legal or financial advice.</p>`
+    +`<h4>The full calculations</h4><div class="rr-more">${RR_TABS.map(t=>`<button type="button" class="rr-tab" data-tab="${s23Attr(t)}">${_esc(t)}</button>`).join("")}</div>`); toc.push(["closing","Bringing it together"]);
+  return `<div class="rr-tools" role="group" aria-label="Open or close the analysis"><button type="button" data-rr="open">Expand all interpretations</button><button type="button" data-rr="shut">Collapse all interpretations</button></div>`
+    +`<nav class="rr-toc" aria-label="In this reading">${toc.map(([id,t])=>`<a href="#rr-${id}">${_esc(t)}</a>`).join("")}</nav>`+h;
+}
+const RR_TABS=["Planetary Details","Bhāvas (Houses)","Charts","Divisional Charts","Daśā–Bhukti","Transit","Predictive & Remedies"];
+function rrSet(btn, open){
+  btn.setAttribute("aria-expanded", open?"true":"false"); btn.textContent=open?RR_SHUT:RR_OPEN;
+  const el=document.getElementById(btn.getAttribute("aria-controls")); if(el) el.hidden=!open;
+}
+function rrWire(el){
+  el.onclick=e=>{
+    const b=e.target.closest("button"), a=e.target.closest(".rr-toc a");
+    if(a){ e.preventDefault(); const t=el.querySelector(a.getAttribute("href")); if(t){ t.scrollIntoView({block:"start"}); t.querySelector("h3").focus({preventScroll:true}); } return; }
+    if(!b) return;
+    if(b.classList.contains("rr-toggle")) rrSet(b, b.getAttribute("aria-expanded")!=="true");
+    else if(b.dataset.rr) el.querySelectorAll(".rr-toggle").forEach(t=>rrSet(t, b.dataset.rr==="open"));
+    else if(b.dataset.tab){ const n=[...document.querySelectorAll("#reportNav button")].find(x=>x.textContent===b.dataset.tab); if(n){ n.click(); document.getElementById("reportNav").scrollIntoView({block:"start"}); n.focus({preventScroll:true}); } }
+  };
+}
+/* c: {sid, lagnaLon, JD, dob, tob, retro, day_birth, ay}; settings: rows of [label, text] for the first block */
+function rrInput(c, now){
+  now=now||new Date();
+  const {pbr, degs, waxing}=s23Inputs(c.sid), D=buildDasha(c.sid.Moon, c.dob, c.tob, c.JD), o=s23Opts({retro:c.retro, dasha:D, day_birth:c.day_birth});
+  const JD=julianDay(now.getUTCFullYear(), now.getUTCMonth()+1, now.getUTCDate(), now.getUTCHours()+now.getUTCMinutes()/60);
+  return {ctx:s23Ctx(rashiOf(c.lagnaLon).n, pbr, degs, waxing, o), sid:c.sid, lagnaLon:c.lagnaLon, D, now, transit:computeChart(JD, c.ay).sidereal, age:o.age};
+}
+function renderReadable(c, settings){
+  const el=document.getElementById("rr-body"); if(!el) return;
+  try{ el.innerHTML=rrBuildHtml(rrReport(rrInput(c)), settings); rrWire(el); }
+  catch(e){ console.error("Your Reading failed", e); el.innerHTML=`<p>This reading could not be prepared. The calculations in the other tabs are not affected.</p>`; }
+}
+/* READABLE-RENDER-END */
+
 function renderPredictive(){
   if(!currentChart || !currentChart.chart) return;
   const sid=currentChart.chart.sidereal;
@@ -9566,6 +10351,7 @@ function runUxRefine(){
     const panel=document.querySelector('#report .panel'); if(!panel) return;
     const sections=[...panel.querySelectorAll('details.section')]; if(!sections.length) return;
     const GROUPS=[
+      ["Your Reading",["Your Reading"]],
       ["Summary",["Nakṣatra","Planets in Signs","Janma Lagna","Janma Rāśi","Tithi"]],
       ["Charts",["Rāśi Chakra"]],
       ["Divisional Charts",["Divisional"]],

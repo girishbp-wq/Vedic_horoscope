@@ -13,7 +13,7 @@ A Vedic horoscope page (`index.html`, published by GitHub Pages from `main`) bui
   `PLANET-PROFILE`, `NODE-COMPARISON`, `FACE-MAPPING`, ...). A hand edit inside one of those blocks is lost at the next
   publish unless `patch_master_workbook.py` makes the same change in the workbook (see the Sun's patches there).
   Hand-maintained blocks that publish never touches: `EARLY-DECKS`, `SESSION23-ENGINE`, `SESSION23-RENDER`,
-  `VARGA`, `ASHTAKAVARGA`, `NAKSHATRA-KP`, `NAVGRAHA`, `NAVSIGNS`.
+  `VARGA`, `ASHTAKAVARGA`, `NAKSHATRA-KP`, `NAVGRAHA`, `NAVSIGNS`, `READABLE-ENGINE`, `READABLE-RENDER`.
 - **Her classes from Session 23 on** are one texts module per class (`session2*_class_texts.py`,
   `session3*_class_texts.py`, `yogas_2024_texts.py`, `early_tips_texts.py`, ...), every row with its source
   ("S24 p.38", "Class 17 Dec 2026"). Each is a release step in `apply_teacher_slides.apply_all`;
@@ -29,6 +29,11 @@ A Vedic horoscope page (`index.html`, published by GitHub Pages from `main`) bui
   Lagna's helpful / mixed / difficult grahas are from the same course: `navgraha_sign_texts.py` -> `S23_SignReadings` /
   `S23_LagnaRoles` -> `sign_readings.py`, the `NAVSIGNS` block and `S23_Sign_Calc` (`test_sign_readings.py`). Keep both
   labelled apart.
+- **Your Reading** (the first tab) is the plain-language report: `READABLE-ENGINE` relates and words what the other engines work
+  out, `READABLE-RENDER` shows it (`docs/superpowers/specs/2026-12-26-readable-report-design.md`, `test_readable_report.py`). It is on
+  the page only. It adds two standard yoga rules that are not hers, Dhana and the kinds of Parivartana, with a Python twin in
+  `readable_rules.py` and no Excel sheet yet. Every sentence is `{t, why}`; a new sentence needs its `why`. No KP, no guarantees, no
+  frightening or medical claims.
 - **The guide for the owner** is `docs/session23-master-workbook.md`: every change the owner must act on gets a
   section there with the steps.
 

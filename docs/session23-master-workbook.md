@@ -653,3 +653,9 @@ readings of the Lagna and the grahas, and `sign_readings.sign_readings` those of
 ## Checks
 `python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl test_nakshatra test_nakshatra_cross_impl test_nakshatra_readings test_sign_readings test_patch_master_workbook`
 — compares Python, the page and the Excel formulas on random charts and on the teacher's own example charts.
+
+## Your Reading (26 December 2026)
+The page opens on a new first tab, **Your Reading**: a plain-language report of the chart, with the astrology behind each part under
+"View astrological analysis". It is worked out on the page from the calculations already there. The workbook needs no change and there
+is nothing to install: pull `main` in GitHub Desktop. `publish` leaves this tab alone. Two of its yogas, Dhana and Parivartana, are standard
+rules and not from her classes; they are on the page and in `readable_rules.py`, and not in the workbook.
