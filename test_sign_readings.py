@@ -17,6 +17,7 @@ import build_session23 as b23
 import navgraha_sign_texts as t
 import sign_readings as sr
 import varga as vg
+from test_page_fixes import needs_browser, run_page
 from test_nakshatra_readings import GRAHAS, INDEX, NODE, NODE_HARNESS, RULES, SOFFICE, chart, charts
 
 RASHI = [r["sanskrit"] for r in RULES["reference"]["RASHI"]]
@@ -156,6 +157,21 @@ class PageEngine(unittest.TestCase):
         self.assertIn("Lesson", card(full, "Lagna"))
         self.assertNotIn("Vrishaba Lagna", card(full, "Rahu"))
         self.assertNotRegex(no_lagna, r"nav-lagna-roles|\d(st|nd|rd|th) house")
+
+    @needs_browser
+    def test_it_is_on_the_summary_tab_after_the_planets_in_nakshatras(self):
+        got = run_page("""
+            await setBirth('1990-01-01', '10:30');
+            await pickCity('Mumbai');
+            await generate();
+            return await page.evaluate(() => {
+              const sec = id => document.getElementById(id).closest('details'), signs = sec('navSignsBody');
+              return {tab: document.querySelector('#reportNav button.active').textContent, shown: signs.offsetParent !== null,
+                      after: signs.previousElementSibling === sec('navgrahaBody'),
+                      cards: signs.querySelectorAll('.nav-sign-card').length};
+            });
+        """)
+        self.assertEqual(got, {"tab": "Summary", "shown": True, "after": True, "cards": 10})
 
     def test_the_section_and_its_block_are_there_once(self):
         page = INDEX.read_text(encoding="utf-8")

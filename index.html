@@ -4809,7 +4809,7 @@ function renderNavSignsSection(sidereal, lagnaLon){
       +`<p class="s23-rule"><strong>Theme:</strong> ${_esc(r.theme)}.${from(src[r.point+"|"+r.sign])}</p>`
       +`<ul class="rlist">${li("Strengths",r.strengths)}${li("Take care",r.take_care)}${li(r.point==="Lagna"?"Lesson":"Best use",r.best_use)}</ul>`
       +(r.role?`<p class="s23-rule"><strong>For ${_esc(lagna.sign)} Lagna:</strong> ${r.role} (${r.rules}).</p>`:"")
-      +`<p class="s23-rule"><strong>Sign lord to weigh:</strong> ${_esc(r.lord)}.</p></div>`;
+      +`<p class="s23-rule"><strong>Lord to weigh:</strong> Sign lord ${_esc(r.lord)}.</p></div>`;
   }
   el.innerHTML=h;
 }
@@ -9566,7 +9566,7 @@ function runUxRefine(){
     const panel=document.querySelector('#report .panel'); if(!panel) return;
     const sections=[...panel.querySelectorAll('details.section')]; if(!sections.length) return;
     const GROUPS=[
-      ["Summary",["Nakṣatra","Janma Lagna","Janma Rāśi","Tithi"]],
+      ["Summary",["Nakṣatra","Planets in Signs","Janma Lagna","Janma Rāśi","Tithi"]],
       ["Charts",["Rāśi Chakra"]],
       ["Divisional Charts",["Divisional"]],
       ["Planetary Details",["Graha Placements","Graha Drishti","Tatwa","Chara","Exaltation","Kuja","Classification"]],
