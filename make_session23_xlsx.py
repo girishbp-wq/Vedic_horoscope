@@ -38,6 +38,8 @@ Calculator sheets (all formulas — change the signs on S23_Chart and everything
                     twelve houses of the chart picked in B2 (15 Dec 2026)
   S23_Nakshatra_Calc the Lagna and the nine grahas in their nakshatras (Navgraha Astrology, nakshatra_readings.py): theme,
                     principle, pada, planet and house readings, and the lords to weigh (26 Dec 2026)
+  S23_Sign_Calc     the Lagna and the nine grahas in their signs (Navgraha Astrology, sign_readings.py): theme, strengths,
+                    what to take care of, best use, the role for this Lagna, and the sign lord (26 Dec 2026)
   S23_Ref_Calc      lookup tables copied from the page (rāśi table, dignity degrees and grid, daśā constants)
 
 The text rows are looked up in the S23_ data sheets (GrahaInBhava, ClassRules, DignityEffect, Digbala, ChartReadings,
@@ -67,7 +69,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 PREFIX = b23.PREFIX
 JSON_PATH = ROOT / "session23_rules.json"
 CALC_NAMES = ["Chart", "Classes_Calc", "Roles_Calc", "Dasha_Calc", "DashaTree_Calc", "Predict_Calc", "LifeArea_Calc", "Bhava_Calc", "Yoga_Calc",
-              "Varga_Calc", "Nakshatra_Calc", "Ref_Calc"]
+              "Varga_Calc", "Nakshatra_Calc", "Sign_Calc", "Ref_Calc"]
 CALC_SHEETS = [PREFIX + n for n in CALC_NAMES]
 
 # ---- layout contract (used by the tests) -------------------------------------------------------
@@ -106,6 +108,10 @@ NAKR_LAST = 1000                             # Nakshatra_Calc looks in rows 2-10
 NAKR_COLS = dict(point=1, house=2, nakshatra=3, pada=4, star_lord=5, navamsha=6, navamsha_lord=7, vargottama=8, theme=9,
                  about=10, pada_text=13, planet=16, house_text=19, lords=22)     # each text: may show, take care, check
 NAKR_HELP_COL0 = 24                          # Nakshatra_Calc: hidden, the row of each of the four texts, then the sign lord
+SIGNR_ROW0 = 4                               # Sign_Calc: Lagna then the nine grahas in rows 4-13 (header row 3)
+SIGNR_LAST = 300                             # Sign_Calc looks in rows 2-300 of S23_SignReadings and S23_LagnaRoles
+SIGNR_COLS = dict(point=1, house=2, sign=3, role=4, rules=5, theme=6, strengths=7, take_care=8, best_use=9, lord=10)
+SIGNR_HELP_COL0 = 12                         # Sign_Calc: hidden, the row of the text, then the sign lord
 TREE_ROW0 = 4                                # DashaTree_Calc: bhava_rules.dasha_tree(…, 4) from this row (header row 3)
 TREE_COLS = dict(level=1, lord=2, path=3, start=4, end=5, years=6, now=7)
 PREDICT_ROW0 = 3                             # Predict_Calc (header row 2); 9 planets
@@ -2524,6 +2530,54 @@ def nakshatra_from_sheet(ws):
     return out
 
 
+# ---- Sign_Calc -------------------------------------------------------------------------------------
+def _sign_sheet(ws, rules):
+    """The Lagna and the nine grahas in their signs (sign_readings.py), one row each."""
+    c, last = SIGNR_COLS, SIGNR_ROW0 + 9
+    row_col, lord_col = L(SIGNR_HELP_COL0), L(SIGNR_HELP_COL0 + 1)
+    rng = lambda sheet, col: f"S23_{sheet}!${col}$2:${col}${SIGNR_LAST}"
+    ws["A1"] = "Planets in signs — Navgraha Astrology (from S23_Chart; texts on S23_SignReadings and S23_LagnaRoles)"
+    ws["A1"].font = Font(bold=True, size=13, color="6B1D2B")
+    ws["A2"] = ("Possibilities to weigh with the whole chart, not predictions. Rahu and Ketu have no role in the course's table: "
+                "weigh their sign lord. For the Lagna, Best use is the sign's lesson.")
+    _head(ws, SIGNR_ROW0 - 1, ["Point", "House", "Sign", "For this Lagna", "Rules", "Theme", "Strengths (may show)",
+                               "Take care", "Best use", "Sign lord to weigh"])
+    _head(ws, SIGNR_ROW0 - 1, ["Text row", "Sign lord"], col0=SIGNR_HELP_COL0)
+    lords = [r["lord"] for r in rules["reference"]["RASHI"]]
+    for k, body in enumerate(vg.BODIES):
+        r, src = SIGNR_ROW0 + k, 3 if k == 0 else PLANET_ROW0 + k - 1
+        put = lambda col, v: ws.cell(row=r, column=col, value=v)
+        put(c["point"], body)
+        put(c["house"], 1 if k == 0 else f"=S23_Chart!$E${src}")
+        put(c["sign"], f"=S23_Chart!$B${src}")
+        owns = [f"MOD({i}-S23_Chart!$D$3,12)+1" for i, x in enumerate(lords) if x == body]
+        if owns:
+            put(c["role"], f'=IFERROR(INDEX({rng("LagnaRoles", "C")},MATCH(1,INDEX(({rng("LagnaRoles", "A")}=S23_Chart!$B$3)'
+                           f'*({rng("LagnaRoles", "B")}=$A{r}),0),0))&"","")')
+            both = [_ord(f"({f}({','.join(owns)}))") for f in ("MIN", "MAX")]
+            words = f'"rules the "&{both[0]}&" and "&{both[1]}&" houses"' if len(owns) == 2 else f'"rules the "&{both[0]}&" house"'
+            put(c["rules"], f'=IF($D{r}="","",{words})')
+        put(SIGNR_HELP_COL0, f'=IFERROR(MATCH(1,INDEX(({rng("SignReadings", "A")}=$A{r})*({rng("SignReadings", "B")}=$C{r}),0),0),0)')
+        for name, col in zip(("theme", "strengths", "take_care", "best_use"), "CDEF"):
+            put(c[name], f'=IF(${row_col}{r}=0,"",INDEX({rng("SignReadings", col)},${row_col}{r})&"")')
+        put(SIGNR_HELP_COL0 + 1, f"=INDEX(S23_Ref_Calc!$D$3:$D$14,S23_Chart!$D${src}+1)")
+        lord = f"${lord_col}{r}"
+        put(c["lord"], f'={lord}&IF({lord}=$A{r},": itself",": "&'
+                       + _ord(f"INDEX($B${SIGNR_ROW0}:$B${last},MATCH({lord},$A${SIGNR_ROW0}:$A${last},0))") + '&" house")')
+        for col in range(1, c["lord"] + 1):
+            ws.cell(row=r, column=col).alignment = WRAP
+    for name, col in c.items():
+        ws.column_dimensions[L(col)].width = {"point": 11, "house": 8, "sign": 13, "role": 14, "rules": 22, "lord": 22}.get(name, 36)
+    for col in (row_col, lord_col):
+        ws.column_dimensions[col].hidden = True
+    ws.freeze_panes = ws.cell(row=SIGNR_ROW0, column=2)
+
+
+def signs_from_sheet(ws):
+    """S23_Sign_Calc read back as sign_readings.sign_readings() gives it (tests)."""
+    return [{name: ws.cell(row=SIGNR_ROW0 + k, column=col).value or "" for name, col in SIGNR_COLS.items()} for k in range(10)]
+
+
 # ---- assembly --------------------------------------------------------------------------------------
 def build_calc_sheets(wb, rules):
     """(Re)create the calculator sheets at the end of `wb`; the data sheets and everything else stay as they are."""
@@ -2542,6 +2596,7 @@ def build_calc_sheets(wb, rules):
     _yoga_sheet(sheets["Yoga_Calc"], rules)
     _varga_sheet(sheets["Varga_Calc"])
     _nakshatra_sheet(sheets["Nakshatra_Calc"])
+    _sign_sheet(sheets["Sign_Calc"], rules)
     _ref_sheet(sheets["Ref_Calc"], rules)
     for ws in sheets.values():
         ws.sheet_properties.tabColor = "2E7D78"
@@ -2588,7 +2643,8 @@ def shipped_versions():
     Mahāpuruṣa entry, and with it, as shipped on 10 Dec 2026 before that day's class (apply_2024_yogas), then
     with that day's class (apply_s30_class), then the class of 17 Dec 2026 (apply_s31_class), then the ruling of
     19 Dec 2026 on Vāsi Yoga (apply_ruling_19_dec), then her Session 21 tip (apply_s21_tip), then her earlier sessions'
-    tips (apply_early_tips, audit of 24 Dec 2026) — the data until the planets in nakshatras (26 Dec 2026)."""
+    tips (apply_early_tips, audit of 24 Dec 2026), then the planets in nakshatras (apply_navgraha) — the data until the
+    planets in signs (both 26 Dec 2026)."""
     import apply_teacher_slides as a
     first = json.loads(PREVIOUS_JSON.read_text(encoding="utf-8"))
     s23_27 = a.apply(first)
@@ -2605,7 +2661,8 @@ def shipped_versions():
             a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29))),
             a.apply_ruling_19_dec(a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29)))),
             a.apply_s21_tip(a.apply_ruling_19_dec(a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29))))),
-            a.apply_early_tips(a.apply_s21_tip(a.apply_ruling_19_dec(a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29))))))]
+            a.apply_early_tips(a.apply_s21_tip(a.apply_ruling_19_dec(a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29)))))),
+            a.apply_navgraha(a.apply_early_tips(a.apply_s21_tip(a.apply_ruling_19_dec(a.apply_s31_class(a.apply_s30_class(a.apply_2024_yogas(s29)))))))]
 
 
 def _from_before_new_columns(name, row, missing):
@@ -2653,6 +2710,8 @@ def _keyed(sheet, rows):
             k = (r[0], r[1], r[2], r[3], r[4])
         elif short == "NakshatraThemes":
             k = r[1]
+        elif short in ("SignReadings", "LagnaRoles"):
+            k = (r[0], r[1])
         elif short == "NakshatraReadings":
             k = (r[0], r[1], r[2])
         elif short == "Yogas" and r[0] != br.YOGA_ABOUT_KEY:

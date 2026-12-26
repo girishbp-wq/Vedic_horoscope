@@ -28,6 +28,7 @@ import session31_class_texts as t31c
 import session21_tip_texts as t21tip
 import early_tips_texts as early
 import navgraha_nakshatra_texts as nav
+import navgraha_sign_texts as navs
 import session28_29_teacher_texts as t28
 import yogas_2024_texts as y24
 
@@ -353,6 +354,11 @@ def apply_navgraha(rules):
     new = {"nakshatra_themes": [dict(no=n, nakshatra=k, theme=x, source=s) for n, k, x, s in nav.THEMES],
            "nakshatra_readings": [dict(nakshatra=n, kind=k, of=o, may_show=m, take_care=c, check=q, source=s)
                                   for n, k, o, m, c, q, s in nav.READINGS]}
+    return _before_reference(rules, new)
+
+
+def _before_reference(rules, new):
+    """A copy of `rules` with the tables of `new` before `reference` (at the end when there is none)."""
     out = {}
     for k, v in copy.deepcopy(rules).items():
         if k == "reference":
@@ -361,10 +367,19 @@ def apply_navgraha(rules):
     return {**out, **new}
 
 
+def apply_navgraha_signs(rules):
+    """A copy of `rules` (as apply_navgraha() returns them) with the grahas in the twelve signs and what each is to each
+    Lagna, from the same course (second release, 26 Dec 2026), as two new tables. None of her rows change."""
+    return _before_reference(rules, {
+        "sign_readings": [dict(planet=p, rashi=r, theme=t, strengths=s, take_care=c, best_use=b, source=x)
+                          for p, r, t, s, c, b, x in navs.READINGS],
+        "lagna_roles": [dict(lagna=l, planet=p, role=r, source=x) for l, p, r, x in navs.ROLES]})
+
+
 def apply_all(previous):
     """Every release step on `previous`, in order: what session23_rules.json holds (bar the reference tables)."""
-    return apply_navgraha(apply_early_tips(apply_s21_tip(apply_ruling_19_dec(apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
-        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous)))))))))))))))
+    return apply_navgraha_signs(apply_navgraha(apply_early_tips(apply_s21_tip(apply_ruling_19_dec(apply_s31_class(apply_s30_class(apply_2024_yogas(apply_s29_class(apply_s28_class(apply_s27_class(
+        apply_s26_class(apply_s25_class(apply_s24_class(apply_s28_29(apply(previous))))))))))))))))
 
 
 def main():

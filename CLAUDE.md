@@ -13,7 +13,7 @@ A Vedic horoscope page (`index.html`, published by GitHub Pages from `main`) bui
   `PLANET-PROFILE`, `NODE-COMPARISON`, `FACE-MAPPING`, ...). A hand edit inside one of those blocks is lost at the next
   publish unless `patch_master_workbook.py` makes the same change in the workbook (see the Sun's patches there).
   Hand-maintained blocks that publish never touches: `EARLY-DECKS`, `SESSION23-ENGINE`, `SESSION23-RENDER`,
-  `VARGA`, `ASHTAKAVARGA`, `NAKSHATRA-KP`, `NAVGRAHA`.
+  `VARGA`, `ASHTAKAVARGA`, `NAKSHATRA-KP`, `NAVGRAHA`, `NAVSIGNS`.
 - **Her classes from Session 23 on** are one texts module per class (`session2*_class_texts.py`,
   `session3*_class_texts.py`, `yogas_2024_texts.py`, `early_tips_texts.py`, ...), every row with its source
   ("S24 p.38", "Class 17 Dec 2026"). Each is a release step in `apply_teacher_slides.apply_all`;
@@ -25,7 +25,10 @@ A Vedic horoscope page (`index.html`, published by GitHub Pages from `main`) bui
   beside the workbook's data and never overrides it. `docs/early-decks-audit.md` is the audit behind them.
 - **Planets in nakshatras** come from another course (Navgraha Astrology), not her classes: `navgraha_nakshatra_texts.py`
   (own words, a source on every row) -> `S23_NakshatraThemes` / `S23_NakshatraReadings` -> `nakshatra_readings.py`, the
-  page's hand-maintained `NAVGRAHA` block and `S23_Nakshatra_Calc` (`test_nakshatra_readings.py`). Keep them labelled apart.
+  page's hand-maintained `NAVGRAHA` block and `S23_Nakshatra_Calc` (`test_nakshatra_readings.py`). **Planets in signs** and the
+  Lagna's helpful / mixed / difficult grahas are from the same course: `navgraha_sign_texts.py` -> `S23_SignReadings` /
+  `S23_LagnaRoles` -> `sign_readings.py`, the `NAVSIGNS` block and `S23_Sign_Calc` (`test_sign_readings.py`). Keep both
+  labelled apart.
 - **The guide for the owner** is `docs/session23-master-workbook.md`: every change the owner must act on gets a
   section there with the steps.
 

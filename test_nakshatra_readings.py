@@ -81,7 +81,7 @@ class Texts(unittest.TestCase):
 
     def test_her_tables_are_untouched(self):
         import make_session23_xlsx as mx
-        before = mx.shipped_versions()[-1]
+        before = mx.shipped_versions()[-2]
         after = a.apply_navgraha(before)
         self.assertEqual({k: after[k] for k in before}, before)
         self.assertEqual(set(after) - set(before), {"nakshatra_themes", "nakshatra_readings"})

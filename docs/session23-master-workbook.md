@@ -602,6 +602,19 @@ publish stops and says they are missing. Your edits and the chart on `S23_Chart`
 **To add a later nakshatra** add its 27 rows (1 about, 4 pada, 10 planet, 12 house) to `S23_NakshatraReadings` and
 publish. The page, Python and Excel all pick them up; no code changes.
 
+## Planets in signs — Navgraha Astrology (26 Dec 2026)
+A second section from the same course, **Planets in Signs**, after Planets in Nakṣatras: for the Lagna and each graha its
+sign and house, the theme, strengths, what to take care of and the best use (the course gives no best use for the grahas in
+Vṛṣabha), and the sign lord to weigh. For your Lagna it sorts the seven grahas as helpful, mixed or difficult, with the
+houses each rules. That table is kept as the course prints it; it leaves out Rahu and Ketu.
+
+**To get it into your workbook:** the same steps as for Planets in nakshatras above. If you have not done those yet, one
+`py make_session23_xlsx.py --install` brings both. Do it before the next `publish`.
+
+- `S23_SignReadings` — one row for the Lagna and each graha in each sign (120 rows). Only `BestUse` may be blank.
+- `S23_LagnaRoles` — `helpful`, `mixed` or `difficult` for each Lagna and graha (84 rows).
+- `S23_Sign_Calc` — the readings for the chart on `S23_Chart`.
+
 ## The sheets
 | Sheet | What it is |
 |---|---|
@@ -620,6 +633,7 @@ publish. The page, Python and Excel all pick them up; no code changes.
 | `S23_Yogas` | her yogas of 2024 (S29, S30) and of her class of 17 Dec 2026 (Viparīta Rāja, Yoga Kāraka): `Key` (keep it as it is; `about` = her lines on yogas in general), Name, Group, Definition, Results, Source |
 | `S23_DegreeStages` | Session 28: the degree bands (From up to, not including, To), her sentence for each, `Applies` = `any` or `malefic` (Mars, Saturn, Rāhu, Ketu), `AfterAge` = the age from which the planet gives its results |
 | `S23_NakshatraThemes`, `S23_NakshatraReadings` | Navgraha Astrology: the theme of each nakshatra, and the full readings of the first six (read by `S23_Nakshatra_Calc`) |
+| `S23_SignReadings`, `S23_LagnaRoles` | Navgraha Astrology: the grahas in the twelve signs, and what each is to each Lagna (read by `S23_Sign_Calc`) |
 | `S23_Chart` + `S23_*_Calc` + `S23_Ref_Calc` | the live calculator: set the Lagna, signs, degrees, Gender, Retrograde and Born by day on `S23_Chart`; pick an area of life in B2 of `S23_LifeArea_Calc`, or a house in B2 of `S23_Bhava_Calc`. `S23_Predict_Calc` shows each planet's strength (strong / weak / mixed / depends, and why), degree stage, the first 4 of her Chart 3 sentences that hold (the page shows them all) and her Mars remedies; `S23_Dasha_Calc` the running Pratyantara, Sookshma and Prāṇa, and the troublesome 3rd, 5th and 7th stars with the periods of their lords; `S23_DashaTree_Calc` every period down to Sookshma, opened and closed with Excel's outline buttons; `S23_Yoga_Calc` her yogas of 2024 in the chart; `S23_Varga_Calc` the sixteen divisional charts (Lagna's degree in C3 of `S23_Chart`; the chart to list by house in B2); `S23_Chart` columns I–M each point's nakṣatra, pada, star lord, KP sub lord and D9 |
 
 ## Python
@@ -630,12 +644,12 @@ Sessions 24-27 `context`, `chart_conditions`, `aspect_meaning`, `life_area` and 
 view `planet_facts` and `bhava_reading`, and for the class of 22 Oct 2026 `planet_remedies` (her Mars remedies), and for her 2024 decks `yogas`.
 `varga.py` gives Parāśara's sixteen divisional charts: `varga_sign`, `varga_chart` and `all_vargas`; `nakshatra.py` the
 nakṣatra, pada, star lord and KP sub lord of a longitude; `nakshatra_readings.placement_readings` the Navgraha Astrology
-readings of the Lagna and the grahas.
+readings of the Lagna and the grahas, and `sign_readings.sign_readings` those of their signs.
 
 ## A standalone copy
 `python make_session23_xlsx.py --export Session23_Rules.xlsx` writes a separate workbook with the same sheets
 (handy for sharing); the master stays the source of truth.
 
 ## Checks
-`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl test_nakshatra test_nakshatra_cross_impl test_nakshatra_readings test_patch_master_workbook`
+`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl test_nakshatra test_nakshatra_cross_impl test_nakshatra_readings test_sign_readings test_patch_master_workbook`
 — compares Python, the page and the Excel formulas on random charts and on the teacher's own example charts.
