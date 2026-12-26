@@ -659,3 +659,9 @@ The page opens on a new first tab, **Your Reading**: a plain-language report of 
 "View astrological analysis". It is worked out on the page from the calculations already there. The workbook needs no change and there
 is nothing to install: pull `main` in GitHub Desktop. `publish` leaves this tab alone. Two of its yogas, Dhana and Parivartana, are standard
 rules and not from her classes; they are on the page and in `readable_rules.py`, and not in the workbook.
+
+### Refined (26 December 2026)
+Again nothing to install: pull `main`. New on the tab: "Strengths and challenges" after the summary, money and career answered question by question, each
+yoga with its conditions and tests of strength, and a daśā table. The aspects of Rāhu and Ketu that she teaches stay everywhere else on the page; in this
+reading they are noted and not weighed. The header has two buttons: **Concise report (PDF)**, about 13 pages, and **Complete technical report (PDF)**, about 200.
+If the form is set to another ayanāṁśa than Lahiri, the reading says what that changes.

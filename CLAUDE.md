@@ -32,7 +32,8 @@ A Vedic horoscope page (`index.html`, published by GitHub Pages from `main`) bui
 - **Your Reading** (the first tab) is the plain-language report: `READABLE-ENGINE` relates and words what the other engines work
   out, `READABLE-RENDER` shows it (`docs/superpowers/specs/2026-12-26-readable-report-design.md`, `test_readable_report.py`). It is on
   the page only. It adds two standard yoga rules that are not hers, Dhana and the kinds of Parivartana, with a Python twin in
-  `readable_rules.py` and no Excel sheet yet. Every sentence is `{t, why}`; a new sentence needs its `why`. No KP, no guarantees, no
+  `readable_rules.py` and no Excel sheet yet. Every sentence is `{t, basis, why}` made by `rrSay` from calculated facts; a new sentence needs its `basis`, and the tests re-derive
+  it. Nothing rests on a node's aspect; levels are weighed (`docs/superpowers/specs/2026-12-26-reading-refinement-design.md`). No KP, no guarantees, no
   frightening or medical claims.
 - **The guide for the owner** is `docs/session23-master-workbook.md`: every change the owner must act on gets a
   section there with the steps.
