@@ -2644,6 +2644,7 @@ def _std_yoga_sheet(ws, rules):
     ws.row_dimensions[2].height, ws.row_dimensions[6].height = 32, 48
     for name in (STDY_DHANA_CELL, STDY_PARI_CELL):
         ws[name].alignment, ws[name].font = WRAP, Font(bold=True)
+        ws.cell(row=ws[name].row, column=1).alignment = WRAP
         ws.merge_cells(start_row=ws[name].row, start_column=2, end_row=ws[name].row, end_column=c["kind"])
         ws.row_dimensions[ws[name].row].height = 32
     for name, col in c.items():
