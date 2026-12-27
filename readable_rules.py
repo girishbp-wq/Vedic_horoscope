@@ -3,7 +3,7 @@
 
 Both are standard Parāśari rules the owner asked for, and the page labels them so. index.html computes the same between
 READABLE-ENGINE-START and READABLE-ENGINE-END (rrDhana, rrParivartana); test_readable_report.py keeps the two identical.
-Neither has an Excel sheet yet. The rest of the reading words what the existing engines work out and adds no rule.
+In the workbook they are on S23_StdYoga_Calc (test_standard_yogas.py). The rest of the reading words what the existing engines work out and adds no rule.
 """
 import bhava_rules as br
 

@@ -615,6 +615,14 @@ houses each rules. That table is kept as the course prints it; it leaves out Rah
 - `S23_LagnaRoles` — `helpful`, `mixed` or `difficult` for each Lagna and graha (84 rows).
 - `S23_Sign_Calc` — the readings for the chart on `S23_Chart`.
 
+## Dhana Yoga and the kinds of Parivartana (27 Dec 2026)
+The two standard yoga rules of the page's **Your Reading** tab are now in the workbook too, on a new sheet `S23_StdYoga_Calc`. The top
+two lines say what the chart on `S23_Chart` has; the table below shows each pair of planets and why. They are not from her classes, so
+they stay apart from her yogas on `S23_Yoga_Calc`. The sheet shows what is formed, not how strong it is; the page weighs that.
+
+**To get it into your workbook:** pull `main`, close the workbook, run `py make_session23_xlsx.py --install`, then open the workbook,
+save once and close. No text on the page changes.
+
 ## The sheets
 | Sheet | What it is |
 |---|---|
@@ -651,14 +659,14 @@ readings of the Lagna and the grahas, and `sign_readings.sign_readings` those of
 (handy for sharing); the master stays the source of truth.
 
 ## Checks
-`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl test_nakshatra test_nakshatra_cross_impl test_nakshatra_readings test_sign_readings test_patch_master_workbook`
+`python -m unittest test_session23_data test_teacher_slides test_bhava_rules test_teacher_charts test_session23_cross_impl test_varga test_varga_cross_impl test_nakshatra test_nakshatra_cross_impl test_nakshatra_readings test_sign_readings test_standard_yogas test_patch_master_workbook`
 — compares Python, the page and the Excel formulas on random charts and on the teacher's own example charts.
 
 ## Your Reading (26 December 2026)
 The page opens on a new first tab, **Your Reading**: a plain-language report of the chart, with the astrology behind each part under
 "View astrological analysis". It is worked out on the page from the calculations already there. The workbook needs no change and there
 is nothing to install: pull `main` in GitHub Desktop. `publish` leaves this tab alone. Two of its yogas, Dhana and Parivartana, are standard
-rules and not from her classes; they are on the page and in `readable_rules.py`, and not in the workbook.
+rules and not from her classes; they are on the page, in `readable_rules.py` and, since 27 December, on `S23_StdYoga_Calc`.
 
 ### Refined (26 December 2026)
 Again nothing to install: pull `main`. New on the tab: "Strengths and challenges" after the summary, money and career answered question by question, each

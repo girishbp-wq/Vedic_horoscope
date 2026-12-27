@@ -40,6 +40,8 @@ Calculator sheets (all formulas — change the signs on S23_Chart and everything
                     principle, pada, planet and house readings, and the lords to weigh (26 Dec 2026)
   S23_Sign_Calc     the Lagna and the nine grahas in their signs (Navgraha Astrology, sign_readings.py): theme, strengths,
                     what to take care of, best use, the role for this Lagna, and the sign lord (26 Dec 2026)
+  S23_StdYoga_Calc  two standard yoga rules that are not from her classes (readable_rules.py): Dhana Yoga, and the kinds of
+                    Parivartana, for each pair of the seven sign lords (27 Dec 2026)
   S23_Ref_Calc      lookup tables copied from the page (rāśi table, dignity degrees and grid, daśā constants)
 
 The text rows are looked up in the S23_ data sheets (GrahaInBhava, ClassRules, DignityEffect, Digbala, ChartReadings,
@@ -63,13 +65,14 @@ from openpyxl.worksheet.properties import Outline
 
 import build_session23 as b23
 import bhava_rules as br
+import readable_rules as rd
 import varga as vg
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PREFIX = b23.PREFIX
 JSON_PATH = ROOT / "session23_rules.json"
 CALC_NAMES = ["Chart", "Classes_Calc", "Roles_Calc", "Dasha_Calc", "DashaTree_Calc", "Predict_Calc", "LifeArea_Calc", "Bhava_Calc", "Yoga_Calc",
-              "Varga_Calc", "Nakshatra_Calc", "Sign_Calc", "Ref_Calc"]
+              "Varga_Calc", "Nakshatra_Calc", "Sign_Calc", "StdYoga_Calc", "Ref_Calc"]
 CALC_SHEETS = [PREFIX + n for n in CALC_NAMES]
 
 # ---- layout contract (used by the tests) -------------------------------------------------------
@@ -112,6 +115,9 @@ SIGNR_ROW0 = 4                               # Sign_Calc: Lagna then the nine gr
 SIGNR_LAST = 300                             # Sign_Calc looks in rows 2-300 of S23_SignReadings and S23_LagnaRoles
 SIGNR_COLS = dict(point=1, house=2, sign=3, role=4, rules=5, theme=6, strengths=7, take_care=8, best_use=9, lord=10)
 SIGNR_HELP_COL0 = 12                         # Sign_Calc: hidden, the row of the text, then the sign lord
+STDY_DHANA_CELL, STDY_PARI_CELL = "B4", "B5"  # StdYoga_Calc: the Dhana pairs and the exchanges of the chart, in a line each
+STDY_ROW0 = 9                                # StdYoga_Calc: the 21 pairs of the seven sign lords (header row 8)
+STDY_COLS = dict(a=1, a_rules=2, b=3, b_rules=4, conjunction=5, aspect=6, exchange=7, dhana=8, how=9, low=10, high=11, kind=12)
 TREE_ROW0 = 4                                # DashaTree_Calc: bhava_rules.dasha_tree(…, 4) from this row (header row 3)
 TREE_COLS = dict(level=1, lord=2, path=3, start=4, end=5, years=6, now=7)
 PREDICT_ROW0 = 3                             # Predict_Calc (header row 2); 9 planets
@@ -2578,6 +2584,92 @@ def signs_from_sheet(ws):
     return [{name: ws.cell(row=SIGNR_ROW0 + k, column=col).value or "" for name, col in SIGNR_COLS.items()} for k in range(10)]
 
 
+# ---- StdYoga_Calc ----------------------------------------------------------------------------------
+def _std_yoga_sheet(ws, rules):
+    """readable_rules.dhana and .parivartana in formulas: one row for each pair of the seven sign lords."""
+    ref, c = rules["reference"], STDY_COLS
+    lords = [p for p in br.PLANET_ORDER if any(r["lord"] == p for r in ref["RASHI"])]
+    pairs = [(a, b) for i, a in enumerate(lords) for b in lords[i + 1:]]
+    last = STDY_ROW0 + len(pairs) - 1
+    row = lambda p: PLANET_ROW0 + br.PLANET_ORDER.index(p)
+    sign, house = (lambda p: f"S23_Chart!$D${row(p)}"), (lambda p: f"S23_Chart!$E${row(p)}")
+    lord_of_sign = lambda s: f"INDEX(S23_Ref_Calc!$D$3:$D$14,{s}+1)"
+    lord = lambda h: lord_of_sign(f"MOD(S23_Chart!$D$3+{h - 1},12)")
+    aspects = lambda p, q: "OR(" + ",".join(f"MOD({sign(p)}+{n - 1},12)={sign(q)}" for n in ref["SPECIAL_ASPECTS"][p]) + ")"
+    is_in = lambda houses: "OR(" + ",".join(f"{{0}}={h}" for h in houses) + ")"
+    ws["A1"] = "Dhana Yoga and the kinds of Parivartana (from S23_Chart)"
+    ws["A1"].font = Font(bold=True, size=13, color="6B1D2B")
+    ws["A2"] = ("Standard rules, not from her classes: her own yogas are on S23_Yoga_Calc, and her readings for lords in each other's "
+                "houses on S23_BhavaLordIn. They show what is formed, not how strong it is. Possibilities to weigh, not predictions.")
+    ws["A4"], ws["A5"] = "Dhana Yoga", "Parivartana"
+    ws["A6"] = ("Dhana: the lord of the 2nd or the 11th is joined with another of the lords of the 1st, 2nd, 5th, 9th and 11th — together in one "
+                "house, aspecting each other, or in each other's signs. Parivartana: two planets sit in each other's signs — Dainya when a "
+                "6th, 8th or 12th house is involved, Khala when the 3rd is, and Mahā otherwise.")
+    _head(ws, STDY_ROW0 - 1, ["Planet", "Rules (of 1, 2, 5, 9, 11)", "With", "Rules (of 1, 2, 5, 9, 11)", "In one house", "Aspect each other",
+                              "In each other's signs", "Dhana Yoga", "How", "Exchange: house", "and house", "Kind of Parivartana"])
+    for k, (a, b) in enumerate(pairs):
+        r = STDY_ROW0 + k
+        at = lambda name: f"${L(c[name])}{r}"
+        put = lambda name, v: ws.cell(row=r, column=c[name], value=v)
+        yes = lambda test: f'=IF({test},"yes","")'
+        holds = lambda p: "=MID(" + "&".join(f'IF({lord(h)}="{p}",", {h}","")' for h in rd.DHANA_HOUSES) + ",3,99)"
+        put("a", a)
+        put("a_rules", holds(a))
+        put("b", b)
+        put("b_rules", holds(b))
+        put("conjunction", yes(f"{sign(a)}={sign(b)}"))
+        put("aspect", yes(f"AND({aspects(a, b)},{aspects(b, a)})"))
+        put("exchange", yes(f'AND({lord_of_sign(sign(a))}="{b}",{lord_of_sign(sign(b))}="{a}")'))
+        put("how", f'=IF({at("dhana")}="","",MID(IF({at("conjunction")}="yes",", conjunction","")&IF({at("aspect")}="yes",", mutual aspect","")'
+                   f'&IF({at("exchange")}="yes",", exchange",""),3,99))')
+        money = ",".join(f'{lord(h)}="{p}"' for h in (2, 11) for p in (a, b))
+        put("dhana", yes(f'AND({at("a_rules")}<>"",{at("b_rules")}<>"",OR({money}),'
+                         f'OR({at("conjunction")}="yes",{at("aspect")}="yes",{at("exchange")}="yes"))'))
+        for name, f in (("low", "MIN"), ("high", "MAX")):
+            put(name, f'=IF({at("exchange")}="","",{f}({house(a)},{house(b)}))')
+        either = lambda houses: "OR(" + ",".join(is_in(houses).format(at(n)) for n in ("low", "high")) + ")"
+        put("kind", f'=IF({at("exchange")}="","",IF({either((6, 8, 12))},"Dainya",IF({either((3,))},"Khala","Mahā")))')
+    rows = range(STDY_ROW0, last + 1)
+    line = lambda parts: f'=IF(({parts})="","Not formed",MID({parts},3,999))'
+    cell = lambda name, r: f"${L(c[name])}${r}"
+    ws[STDY_DHANA_CELL] = line("&".join(
+        f'IF({cell("dhana", r)}="","","; "&{cell("a", r)}&" and "&{cell("b", r)}&" ("&{cell("how", r)}&")")' for r in rows))
+    first = lambda r, x, y: f'IF({house(pairs[r - STDY_ROW0][1])}={cell("low", r)},{cell(x, r)},{cell(y, r)})'   # the lower house's lord first
+    ws[STDY_PARI_CELL] = line("&".join(
+        f'IF({cell("exchange", r)}="","","; "&{first(r, "a", "b")}&" and "&{first(r, "b", "a")}&": houses "&{cell("low", r)}&" and "'
+        f'&{cell("high", r)}&" ("&{cell("kind", r)}&")")' for r in rows))
+    for name in ("A2", "A6"):
+        ws[name].alignment = WRAP
+        ws.merge_cells(start_row=ws[name].row, start_column=1, end_row=ws[name].row, end_column=c["kind"])
+    ws.row_dimensions[2].height, ws.row_dimensions[6].height = 32, 48
+    for name in (STDY_DHANA_CELL, STDY_PARI_CELL):
+        ws[name].alignment, ws[name].font = WRAP, Font(bold=True)
+        ws.merge_cells(start_row=ws[name].row, start_column=2, end_row=ws[name].row, end_column=c["kind"])
+        ws.row_dimensions[ws[name].row].height = 32
+    for name, col in c.items():
+        ws.column_dimensions[L(col)].width = {"a": 14, "a_rules": 14, "b": 12, "b_rules": 14, "how": 28, "kind": 16}.get(name, 12)
+    ws.freeze_panes = ws.cell(row=STDY_ROW0, column=2)
+
+
+def std_yogas_from_sheet(ws):
+    """S23_StdYoga_Calc read back as readable_rules.dhana and .parivartana give them (tests)."""
+    out = {"dhana": [], "parivartana": []}
+    for r in range(STDY_ROW0, STDY_ROW0 + 21):
+        v = {name: ws.cell(row=r, column=col).value or "" for name, col in STDY_COLS.items()}
+        houses = lambda x: [int(h) for h in str(x).split(", ")]
+        if v["dhana"]:
+            out["dhana"].append({"a": v["a"], "b": v["b"], "a_rules": houses(v["a_rules"]), "b_rules": houses(v["b_rules"]),
+                                 "how": v["how"].split(", ")})
+        if v["exchange"]:
+            out["parivartana"].append({"pair": (v["a"], v["b"]), "houses": [int(v["low"]), int(v["high"])], "kind": v["kind"]})
+    line = ws[STDY_PARI_CELL].value                                  # it names the lord of the lower house first
+    for x in out["parivartana"]:
+        a, b = x.pop("pair")
+        x["a"], x["b"] = (a, b) if f"{a} and {b}:" in line else (b, a)
+    out["parivartana"].sort(key=lambda x: x["houses"])
+    return out
+
+
 # ---- assembly --------------------------------------------------------------------------------------
 def build_calc_sheets(wb, rules):
     """(Re)create the calculator sheets at the end of `wb`; the data sheets and everything else stay as they are."""
@@ -2597,6 +2689,7 @@ def build_calc_sheets(wb, rules):
     _varga_sheet(sheets["Varga_Calc"])
     _nakshatra_sheet(sheets["Nakshatra_Calc"])
     _sign_sheet(sheets["Sign_Calc"], rules)
+    _std_yoga_sheet(sheets["StdYoga_Calc"], rules)
     _ref_sheet(sheets["Ref_Calc"], rules)
     for ws in sheets.values():
         ws.sheet_properties.tabColor = "2E7D78"
